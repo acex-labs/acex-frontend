@@ -200,3 +200,42 @@ test('resetting forgets sites and regions as a whole, but only the shown boxes o
     { containers: ['site-boxes'], items: ['sto', 'upp'] },
   ])
 })
+
+// What the canvas saves: every node shown, at its position plus its layout offset.
+const saveAll = nodes => new SavedLayout(nodes.filter(n => n.data?.layout).map(n => ({
+  container: n.data.layout.container, item: n.data.layout.item, ...savedAt(n),
+})))
+// Where a node lies on the canvas: its position, plus its box's when it is in one.
+const onCanvas = (nodes, id) => {
+  const n = nodes.find(x => x.id === id)
+  const parent = n.parentId && nodes.find(x => x.id === n.parentId)
+  return { x: n.position.x + (parent?.position.x ?? 0), y: n.position.y + (parent?.position.y ?? 0) }
+}
+
+test('saving what is shown after moving one node keeps every node where it was left', () => {
+  const flow = new TopologyFlow({ layers: graph.layers })
+  const model = new TopologyModel(graph)
+  const before = flow.devices(model, { kicker: () => '' }).nodes
+  const moved = before.map(n => (n.id === 'node:sto-acc' ? { ...n, position: { x: n.position.x + 400, y: n.position.y + 250 } } : n))
+
+  const after = flow.devices(model, { kicker: () => '', saved: saveAll(moved) }).nodes
+
+  for (const n of moved.filter(x => x.type !== 'cluster')) {
+    assert.deepEqual(onCanvas(after, n.id), onCanvas(moved, n.id), n.id)
+  }
+})
+
+test('saving the sites perspective after moving one site keeps the others where they were', () => {
+  const flow = new TopologyFlow({ layers: ['lldp'] })
+  const box = { of: g => TopologyModel.regionOf(g.members[0]), container: k => `region:${k}`, boxes: 'region-boxes' }
+  const options = { kind: 'site', groupOf: TopologyModel.siteOf, box }
+  const model = new TopologyModel(graph)
+  const before = flow.groups(model, options).nodes
+  const moved = before.map(n => (n.id === 'group:upp' ? { ...n, position: { x: n.position.x - 300, y: n.position.y + 100 } } : n))
+
+  const after = flow.groups(model, { ...options, saved: saveAll(moved) }).nodes
+
+  for (const n of moved.filter(x => x.type !== 'cluster')) {
+    assert.deepEqual(onCanvas(after, n.id), onCanvas(moved, n.id), n.id)
+  }
+})

@@ -20,7 +20,8 @@ const EDGE_TYPES = { floatingEdge: FloatingEdge }
 
 // A topology drawn with React Flow. Remount it (key) to fit the view anew; new nodes and edges are taken in place.
 // legend: [{ color, dash, label }]. onNodeClick gets the node's data.target.
-// With onSaveLayout the layout can be edited: nodes move only in edit mode, and what was moved is saved together.
+// With onSaveLayout the layout can be edited: nodes move only in edit mode, and Save keeps everything shown where
+// it lies, so what was not moved stays put around what was.
 // Each node's data.layout ({ container, item, offset }) says where to save it: its position plus offset.
 export default function TopologyCanvas({ nodes: initialNodes, edges: initialEdges, legend = [], onNodeClick, onSaveLayout, onResetLayout }) {
   const { resolved } = useTheme()
@@ -29,7 +30,7 @@ export default function TopologyCanvas({ nodes: initialNodes, edges: initialEdge
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
   const [edgeTooltip, setEdgeTooltip] = useState(null)
   const [editing, setEditing] = useState(false)
-  const [moved, setMoved] = useState(new Map())
+  const [moved, setMoved] = useState(new Set())
   const [busy, setBusy] = useState(false)
 
   // A new layout (a save, someone else's save, new data) is taken when not editing, so a move in progress stays.
@@ -40,24 +41,11 @@ export default function TopologyCanvas({ nodes: initialNodes, edges: initialEdge
   }, [initialNodes, initialEdges, editing, setNodes, setEdges])
 
   const onNodeDragStop = useCallback((_, node, dragged) => {
-    setMoved(prev => {
-      const next = new Map(prev)
-      for (const n of dragged?.length ? dragged : [node]) {
-        const layout = n.data?.layout
-        if (!layout) continue
-        next.set(`${layout.container}|${layout.item}`, {
-          container: layout.container,
-          item: layout.item,
-          x: n.position.x + layout.offset.x,
-          y: n.position.y + layout.offset.y,
-        })
-      }
-      return next
-    })
+    setMoved(prev => new Set([...prev, ...(dragged?.length ? dragged : [node]).map(n => n.id)]))
   }, [])
 
   const stopEditing = () => {
-    setMoved(new Map())
+    setMoved(new Set())
     setEditing(false)
   }
 
@@ -71,7 +59,12 @@ export default function TopologyCanvas({ nodes: initialNodes, edges: initialEdge
     }
   }
 
-  const save = () => run(() => onSaveLayout([...moved.values()]))
+  const save = () => run(() => onSaveLayout(nodes.filter(n => n.data?.layout).map(({ position, data: { layout } }) => ({
+    container: layout.container,
+    item: layout.item,
+    x: position.x + layout.offset.x,
+    y: position.y + layout.offset.y,
+  }))))
   const reset = () => {
     if (!window.confirm('Forget the saved positions of everything shown and lay it out anew, for everyone?')) return
     run(() => onResetLayout(nodes.map(n => n.data?.layout).filter(Boolean)))

@@ -4,6 +4,93 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.9.0",
+      "date": "2026-11-30",
+      "entries": [
+        {
+          "id": "20261127-a-dialog-tells-you-when-your-session-has",
+          "kind": "added",
+          "title": "A dialog tells you when your session has expired",
+          "description": "When your session runs out while a page is open, a dialog now says so, and you\ncan sign in again from it and come back to the same page. Before, the page\nstayed usable until its requests started failing, and you were only asked to\nsign in after reloading it.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261127-a-running-config-shows-as-text-in-its",
+          "kind": "added",
+          "title": "A running config read by an action shows as text in its run",
+          "description": "Operations › Standard Actions has Running config, which reads a node's\nconfiguration from the device now with its secrets masked. A run's drawer\nshows how many lines each node answered, and the configuration as text.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261130-a-topology-page-shows-the-links-between",
+          "kind": "added",
+          "title": "A Topology page shows the links between nodes, by node, site or region",
+          "description": "Observe › Topology draws the links between nodes as the devices report them\nover LLDP and CDP. Narrow it to some regions, a site or some roles, and look\nat it by node, by site or by region. Edit lets you move things, and Save\nkeeps the layout for everyone. Reset layout goes back to the automatic one.\nThe Topology tab of a site is drawn the same way.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261127-send-generated-configmap-code-to-a-git",
+          "kind": "added",
+          "title": "Send generated ConfigMap code to a git repository as a merge request",
+          "description": "The code that the Config Translator, the Builder and Reconcile generate now has Create merge request next to Copy. Choose the git repository, the folder and a file name, and ACEX opens a merge request on GitLab with the file on a new branch; you get the link to it. Nothing changes on the branch that ACEX reads, or on any device, until the merge request is merged. The folder can be any folder of the repository or a new one: the dialog says which git repository and site read the folder, and warns when none does. A file that is already there is only replaced if you say so. A repository takes merge requests once it has a Merge request token, a GitLab token with the scope api and at least the role Developer, set in its form under Settings > Git Repositories.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261126-set-a-webhook-secret-on-a-git-repository",
+          "kind": "added",
+          "title": "Set a webhook secret on a git repository",
+          "description": "The form for a git repository under Settings > Git Repositories now has a Webhook secret. Choose a secret that exists, or make a new one (Generate gives a long random one), and put the same secret in the git host: GitLab's Secret token or GitHub's Secret. The git host then tells ACEX at once when the branch has a new commit, instead of ACEX finding out at the next check. The address for the git host to call is shown when you edit the repository and in its details. Before, this could only be set through the API.",
+          "breaking": false,
+          "audience": "admin",
+          "refs": []
+        },
+        {
+          "id": "20261126-standard-actions-and-workflow-steps-run",
+          "kind": "added",
+          "title": "Standard Actions and workflow steps run every action the API lists",
+          "description": "Operations › Standard Actions and a workflow's action step list every action\nthe API offers: ping, the MAC address table, MAC lookup, IP route, the ARP\ntable, ARP lookup, traceroute and interface status. Each one's form is made\nfrom its parameters as the API describes them, so a new action appears here\nwithout a frontend change. A run's drawer shows a table action as a table,\nsays when the table was cut at Max entries, and shows a lookup as found or\nnot found and a traceroute as reached or not.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261124-lists-have-one-search-box-instead-of-one",
+          "kind": "changed",
+          "title": "Lists have one search box instead of one for each field",
+          "description": "The lists of nodes, logical nodes, sites, regions, contacts and assets have a single search box where there used to be one box for each field. Type part of what you know and the list shows every row that contains it, in any of these fields:\n\n- Nodes: hostname, IP address, serial number, hardware model, vendor, site and role. A number also finds the node with that ID.\n- Logical nodes: hostname, site and role. A number also finds the logical node with that ID.\n- Sites: name, display name, city, country and address.\n- Regions: name and display name.\n- Contacts: name, first and family name, email and phone.\n- Assets: serial number, vendor, hardware model, operating system and its version, and driver.\n\nHover over the box, or click into it while it is empty, to see which fields it looks in. The dropdowns stay for what has a fixed set of values: the region on Nodes, Logical nodes and Sites, and the status choices on Nodes. The search and the dropdowns work together, and the box on Compliance > Software looks the same as the others.\n\nThe same search box is in the node list of Operations > Run, replacing its hostname, site, region and vendor boxes, and in Change Asset on a node, replacing vendor, model and serial number. Links and bookmarks that filter on one of the old fields, such as `?hostname=core-1`, still work: the text is put in the search box.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261127-after-signing-in-again-you-return-to-the",
+          "kind": "fixed",
+          "title": "After signing in again you return to the page you were on",
+          "description": "When your session ran out and you had to sign in again, you always ended up on\nthe dashboard. You now come back to the page you were on, including its tab and\nfilters. A page with a `state` filter, such as Jobs, also keeps its URL when it\nis reloaded instead of being sent to the dashboard.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261126-links-from-the-ai-chat-open-the-right",
+          "kind": "fixed",
+          "title": "Links from the AI chat open the right configuration tab of a node",
+          "description": "A link the AI chat offers to a node's configuration history used to open a\ntab that no longer exists. It now opens Configuration › History. The chat\ncan also link straight to Configuration › Desired, Observed and Diff.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        }
+      ]
+    },
+    {
       "version": "0.8.0",
       "date": "2026-11-25",
       "entries": [

@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { activeModules } from '../modules'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import MergeRequestsMenu from './mergeRequests/MergeRequestsMenu'
 // For the navigation items in the sidebar, ex. nodes, sites etc under network
 function NavItem({ to, text, icon: Icon, end, collapsed, textSize = '12px' }) {
   return (
@@ -125,6 +126,11 @@ export default function Sidebar({ collapsed, onToggle }) {
           )
         })}
       </nav>
+
+      {/* Merge requests that wait; nothing while there are none */}
+      <div className="px-2 pb-1 empty:hidden">
+        <MergeRequestsMenu collapsed={collapsed} />
+      </div>
 
       {/* User footer */}
       <div className="border-t border-edge px-2 py-2">

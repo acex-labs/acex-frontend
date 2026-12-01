@@ -6,24 +6,34 @@ import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
 import JobsTable from '../../components/jobs/JobsTable'
 import PurgeJobsButton from '../../components/jobs/PurgeJobsButton'
+import { Segmented } from '../../components/topology/TopologyControls'
 import { JOB_STATES } from '../../components/jobs/jobs'
 
 // Jobs move on their own, so the list follows them without a reload.
 export const REFRESH_MS = 5000
 
-const DEFAULTS = { state: '', type: '', limit: 50, offset: 0 }
+// `mine` is 'true' for the jobs the signed-in user started, and empty for everyone's. It is a scope rather than a
+// filter, so the toolbar's "Clear all" leaves it alone.
+const DEFAULTS = { state: '', type: '', mine: '', limit: 50, offset: 0 }
 
 const FILTERS = [
   { key: 'state', label: 'State', width: '120px', options: JOB_STATES },
   { key: 'type',  label: 'Type',  width: '180px' },
 ]
 
+const SCOPES = [
+  { value: '',     label: 'All jobs' },
+  { value: 'true', label: 'My jobs' },
+]
+
 export default function JobsPage() {
   const [params, setParams] = useQueryParams(DEFAULTS)
+  // Anything but 'true' in the address means everyone's jobs, instead of a request the backend would refuse.
+  const mine = params.mine === 'true' ? 'true' : ''
 
   const { data, isLoading } = useQuery({
-    queryKey: ['jobs', params],
-    queryFn: () => fetchJobs(params),
+    queryKey: ['jobs', { ...params, mine }],
+    queryFn: () => fetchJobs({ ...params, mine }),
     placeholderData: keepPreviousData,
     refetchInterval: REFRESH_MS,
   })
@@ -39,6 +49,7 @@ export default function JobsPage() {
         filters={FILTERS}
         values={{ state: params.state, type: params.type }}
         onChange={values => setParams({ ...values, offset: 0 })}
+        actions={<Segmented value={mine} options={SCOPES} onChange={value => setParams({ mine: value, offset: 0 })} />}
       />
       <JobsTable jobs={data?.items ?? []} isLoading={isLoading} />
       <Pagination

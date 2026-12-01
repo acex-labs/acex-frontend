@@ -25,3 +25,6 @@ export const fetchGitRepositoryTree = (id) => apiFetch(`${BASE}/${id}/tree`)
 /** Send a file to the repository as a merge request into the branch it follows. */
 export const createMergeRequest = (id, data) =>
   apiFetch(`${BASE}/${id}/merge_requests`, { method: 'POST', body: JSON.stringify(data) })
+
+/** The merge requests that wait to be merged in the repositories that take them, the newest first. */
+export const fetchOpenMergeRequests = () => apiFetch(`${BASE}/merge_requests`)

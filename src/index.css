@@ -102,6 +102,18 @@ html {
   background-color: var(--subtle);
 }
 
+/* ── Notices in the top right corner ─────────────────────────────────── */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.toast[data-state="open"]       { animation: toast-in 180ms ease-out; }
+.toast[data-swipe="move"]       { transform: translateX(var(--radix-toast-swipe-move-x)); }
+.toast[data-swipe="cancel"]     { transform: translateX(0); transition: transform 150ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-state="open"]     { animation: none; }
+}
+
 /* ── Leaflet base overrides ─────────────────────────────────────────── */
 .leaflet-container        { background: var(--canvas); }
 .leaflet-control-zoom a   { background: var(--surface); color: var(--content); border-color: var(--edge); }

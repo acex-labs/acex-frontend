@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, X } from 'lucide-react'
 import { createMergeRequest, fetchGitRepositories, fetchGitRepositoryTree } from '../../api/gitRepositories'
 import { apiErrorMessage } from '../../api/apiError'
 import FormField from '../ui/FormField'
 import { fileNameOf, pathOf, projectOf, readersOf } from './mergeRequestPath'
+import { markSeen } from '../mergeRequests/seen'
+import { OPEN_MERGE_REQUESTS } from '../mergeRequests/useOpenMergeRequests'
 
 const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors'
 
@@ -72,6 +74,7 @@ export default function MergeRequestDialog({ code, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
+  const queryClient = useQueryClient()
   const repositories = useQuery({ queryKey: ['git-repositories'], queryFn: fetchGitRepositories })
   const all = repositories.data ?? []
   const targets = all.filter(repo => repo.merge_request_credential_id != null)
@@ -96,6 +99,11 @@ export default function MergeRequestDialog({ code, onClose }) {
       description: description.trim() || null,
       replace,
     }),
+    // The sidebar counts it at once, and whoever sent it needs no notice about it.
+    onSuccess: (sent) => {
+      markSeen([sent.url])
+      queryClient.invalidateQueries({ queryKey: OPEN_MERGE_REQUESTS })
+    },
   })
   // A file is known to be there from the listing, or, where the listing was cut short, from a refusal to add it.
   const refused = send.error?.status === 409 && send.variables?.repo === repo?.id && send.variables?.path === path

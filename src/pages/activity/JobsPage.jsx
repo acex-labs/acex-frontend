@@ -38,18 +38,24 @@ export default function JobsPage() {
     refetchInterval: REFRESH_MS,
   })
 
+  // False when the caller's role lets them see only the jobs they started: the list is theirs whatever they ask for,
+  // so there is nothing to switch. Older backends do not say, and show everyone's jobs.
+  const seesAll = data?.sees_all !== false
+
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <PageHeader
         title="Jobs"
         description="Work the backend has handed to workers, newest first"
-        actions={<PurgeJobsButton />}
+        actions={<PurgeJobsButton ownOnly={!seesAll} />}
       />
       <TableToolbar
         filters={FILTERS}
         values={{ state: params.state, type: params.type }}
         onChange={values => setParams({ ...values, offset: 0 })}
-        actions={<Segmented value={mine} options={SCOPES} onChange={value => setParams({ mine: value, offset: 0 })} />}
+        actions={seesAll
+          ? <Segmented value={mine} options={SCOPES} onChange={value => setParams({ mine: value, offset: 0 })} />
+          : <span className="text-[11px] text-subtle">Showing the jobs you started</span>}
       />
       <JobsTable jobs={data?.items ?? []} isLoading={isLoading} />
       <Pagination

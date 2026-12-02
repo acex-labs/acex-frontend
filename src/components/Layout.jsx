@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Sidebar from './Sidebar'
 import GlobalAiPanel, { AiToggleButton } from './ai/GlobalAiPanel'
 import BugReportWidget from './BugReportWidget'
+import MergeRequestToasts from './mergeRequests/MergeRequestToasts'
 
 export default function Layout({ children }) {
   const [collapsed, setCollapsed] = useState(
@@ -25,6 +26,7 @@ export default function Layout({ children }) {
       <GlobalAiPanel />
       <AiToggleButton />
       <BugReportWidget />
+      <MergeRequestToasts />
     </div>
   )
 }

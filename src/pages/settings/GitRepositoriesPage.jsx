@@ -636,7 +636,7 @@ function DetailPanel({ repo, credentialName, webhookCredentialName, mergeRequest
               ? <>Sent with {mergeRequestCredentialName ?? `credential ${repo.merge_request_credential_id}`}</>
               : 'None: no token to send them with'}
           </Detail>
-          <Detail label="Loaded commit"><span className="font-mono">{repo.commit ? repo.commit.slice(0, 12) : '—'}</span></Detail>
+          <Detail label="Loaded commit"><span className="font-mono" title={repo.commit ?? undefined}>{repo.commit ? repo.commit.slice(0, 8) : '—'}</span></Detail>
           <Detail label="Last loaded">{ago(repo.last_synced_at)}</Detail>
           <Detail label="Last checked">{ago(repo.last_checked_at)}</Detail>
         </div>
@@ -750,7 +750,7 @@ export default function GitRepositoriesPage() {
                       </td>
                       <td className="px-4 py-2.5"><StatusBadge repo={repo} /></td>
                       <td className="px-4 py-2.5 text-content">{repo.config_maps.length}</td>
-                      <td className="px-4 py-2.5 font-mono text-[11px] text-content">{repo.commit ? repo.commit.slice(0, 8) : '—'}</td>
+                      <td className="px-4 py-2.5 font-mono text-[11px] text-content" title={repo.commit ?? undefined}>{repo.commit ? repo.commit.slice(0, 8) : '—'}</td>
                       <td className="px-4 py-2.5 text-subtle">{ago(repo.last_checked_at)}</td>
                     </tr>
                   ))}

@@ -1,6 +1,8 @@
+import { parseTime } from '../jobs/jobs.js'
+
 export function getAgentStatus(agent) {
   if (!agent.acked_at) return { label: 'Not deployed', variant: 'gray' }
-  const ago = (Date.now() - new Date(agent.acked_at + 'Z').getTime()) / 1000
+  const ago = (Date.now() - parseTime(agent.acked_at).getTime()) / 1000
   if (ago < 120) return { label: 'Live', variant: 'green' }
   return { label: 'Offline', variant: 'red' }
 }
@@ -17,7 +19,7 @@ export function getConfigSyncStatus(agent) {
 
 export function timeAgo(iso) {
   if (!iso) return 'Never'
-  const s = Math.floor((Date.now() - new Date(iso + 'Z').getTime()) / 1000)
+  const s = Math.floor((Date.now() - parseTime(iso).getTime()) / 1000)
   if (s < 60) return `${s}s ago`
   if (s < 3600) return `${Math.floor(s / 60)}m ago`
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`

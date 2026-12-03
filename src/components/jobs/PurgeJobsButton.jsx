@@ -5,13 +5,14 @@ import { purgeJobs } from '../../api/workers'
 
 // state '' purges every job, whatever its state.
 const CHOICES = [
-  { state: 'failed',    label: 'Failed jobs' },
-  { state: 'cancelled', label: 'Cancelled jobs' },
-  { state: '',          label: 'All jobs' },
+  { state: 'failed',    label: 'Failed jobs',    ownLabel: 'My failed jobs' },
+  { state: 'cancelled', label: 'Cancelled jobs', ownLabel: 'My cancelled jobs' },
+  { state: '',          label: 'All jobs',       ownLabel: 'All my jobs' },
 ]
 
-// Deletes jobs in bulk to clean up the list: all of them, or the failed or cancelled ones.
-export default function PurgeJobsButton() {
+// Deletes jobs in bulk to clean up the list: all of them, or the failed or cancelled ones. For a person who may see
+// only the jobs they started (`ownOnly`) it deletes just those, and says so.
+export default function PurgeJobsButton({ ownOnly = false }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [choice, setChoice] = useState(null)
@@ -42,8 +43,8 @@ export default function PurgeJobsButton() {
               <div className="p-2 space-y-2">
                 <p className="text-[11px] text-red-400">
                   {choice.state
-                    ? `Delete every ${choice.state} job, also inside batches?`
-                    : 'Delete every job, including queued and running ones?'}
+                    ? `Delete every ${choice.state} job${ownOnly ? ' you started' : ''}, also inside batches?`
+                    : `Delete every job${ownOnly ? ' you started' : ''}, including queued and running ones?`}
                 </p>
                 <div className="flex gap-1">
                   <button
@@ -74,7 +75,7 @@ export default function PurgeJobsButton() {
                     onClick={() => { purge.reset(); setChoice(c) }}
                     className="block w-full text-left px-2 py-1.5 rounded text-xs text-content hover:bg-surface-hi transition-colors"
                   >
-                    {c.label}
+                    {ownOnly ? c.ownLabel : c.label}
                   </button>
                 ))}
                 {purge.isSuccess && (

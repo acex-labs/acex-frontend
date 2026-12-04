@@ -7,7 +7,7 @@ import { AutopilotModule }  from './autopilot'
 import { ZtpModule }        from './ztp'
 import { SettingsModule }   from './settings'
 import { ActivityModule }   from './activity'
-import { CveModule }        from './cve'
+import { VulnerabilitiesModule } from './vulnerabilities'
 import { SamruaiModule }    from './samruai'
 import { hasService }       from '../services'
 
@@ -40,7 +40,7 @@ export const MODULES = [
   ComplianceModule,
   AutopilotModule,
   ZtpModule,
-  CveModule,
+  VulnerabilitiesModule,
   SamruaiModule,
   ActivityModule,
   SettingsModule,

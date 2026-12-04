@@ -25,7 +25,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <PageHeader title="CVE Settings" description="Configure the NVD API key used to retrieve vulnerability data" />
+      <PageHeader title="Vulnerability settings" description="Configure the NVD API key used to retrieve vulnerability data" />
       <div className="flex-1 overflow-auto px-6 py-5">
         <section className="max-w-2xl rounded-lg border border-edge bg-surface p-5">
           <div className="flex items-center gap-2 mb-2">

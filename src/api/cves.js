@@ -1,18 +1,39 @@
 import { apiFetch } from './client.js'
-import { fetchAllCvePages } from './cvePagination.js'
 
-export const fetchCves = ({ signal } = {}) => fetchAllCvePages(
-  ({ limit, offset, signal: pageSignal }) => apiFetch(
-    `/api/v1/cves?${new URLSearchParams({ limit, offset })}`,
-    { signal: pageSignal },
-  ),
-  signal,
-)
+// The cache key of everything read about CVEs. A sync, or a person changing a CVE's state, invalidates it.
+export const CVES_KEY = ['cves']
 
-export const discoverCves = payload => apiFetch('/api/v1/cves/discover', {
-  method: 'POST',
-  body: JSON.stringify(payload),
+// A page of CVEs, each with whether it affects the inventory and what was decided about it. `applicability`, `status`
+// and `assessment` may be several. `applicability_counts` and `status_counts` say how many CVEs each value has among
+// those every other filter matches.
+export const fetchCves = ({ applicability = [], status = [], assessment = [], ...rest } = {}) => {
+  const qs = new URLSearchParams()
+  for (const [key, values] of Object.entries({ applicability, status, assessment })) {
+    for (const value of values) qs.append(key, value)
+  }
+  for (const [k, v] of Object.entries(rest)) {
+    if (v !== undefined && v !== null && v !== '') qs.append(k, v)
+  }
+  return apiFetch(`/api/v1/cves?${qs}`)
+}
+
+// One CVE in full: NVD's data, the assets whose platform it names, and its state.
+export const fetchCve = id => apiFetch(`/api/v1/cves/${id}`)
+
+// What happened to a CVE, the latest first.
+export const fetchCveEvents = id => apiFetch(`/api/v1/cves/${id}/events`)
+
+// The whole state, as a person sets it: { status, assessment, comment, review_by }.
+export const setCveState = (id, state) => apiFetch(`/api/v1/cves/${id}/state`, {
+  method: 'PUT',
+  body: JSON.stringify(state),
 })
+
+// The platform products of the inventory that CVEs are loaded for, each with when it was last synced.
+export const fetchCveTargets = () => apiFetch('/api/v1/cves/targets')
+
+// Bring the CVEs up to date with NVD. Answers the job: a new one, or the sync already under way.
+export const syncCves = () => apiFetch('/api/v1/cves/sync', { method: 'POST' })
 
 export const updateNvdApiKey = apiKey => apiFetch('/api/v1/cves/api_key', {
   method: 'PUT',

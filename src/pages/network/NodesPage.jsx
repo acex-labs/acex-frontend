@@ -4,11 +4,17 @@ import { useNavigate } from 'react-router-dom'
 import { Columns3, Layers, Plus } from 'lucide-react'
 import { fetchNodes } from '../../api/inventory'
 import { apiFetch } from '../../api/client'
+import { buildQs } from '../../api/queryString'
 import { useQueryParams } from '../../hooks/useQueryParams'
-import { useSiteRegionFilters } from '../../hooks/useSiteRegionFilters'
+import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
+import { useNodeFilterOptions } from '../../hooks/useNodeFilterOptions'
 import { useTableColumns } from '../../hooks/useTableColumns'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
+import ListTabs from '../../components/table/ListTabs'
+import FilterPanel from '../../components/table/FilterPanel'
+import FilterChips from '../../components/table/FilterChips'
+import { activeFields } from '../../components/table/filterFields'
 import DataTable from '../../components/table/DataTable'
 import Pagination from '../../components/table/Pagination'
 import ConfigureTableModal from '../../components/table/ConfigureTableModal'
@@ -20,26 +26,44 @@ import BulkConfirmModal from '../../components/bulk/BulkConfirmModal'
 import CreateNodeModal from '../../components/nodes/CreateNodeModal'
 import { ADMIN_STATUSES, PROVISION_STATUSES, COLLECTION_FILTER_OPTIONS } from '../../components/nodes/nodeStatus'
 
+// A filter that takes several values is a list in the address (`?site=hq&site=lund`), and a node matches any of them.
 const DEFAULTS = {
-  q: '', region: '',
-  admin_status: '', provision_status: '', collection_status: '',
+  q: '', hostname: '', management_connection_ip: '',
+  region: [], site: [], role: [], vendor: [], os: [],
+  admin_status: [], provision_status: [], collection_status: [],
   sort: 'hostname', order: 'asc', limit: 50, offset: 0,
 }
 
-// Addresses from before the one search box named a field each; their text is searched for in every field now.
-const OLD_FILTERS = ['hostname', 'management_connection_ip', 'id', 'role', 'site']
+// An address from before the one search box named a field for the ID; the number is searched for in every field now.
+const OLD_FILTERS = ['id']
 
-// The one search box, then the filters that choose from a fixed set of values. There is no site choice: the server
-// matches a site name as part of a name, so picking `hq` would also list `hq-2`; the search box finds a site as text.
+// The quick search, in the toolbar and first in the Filters tab.
 const SEARCH = {
-  key: 'q', label: 'Search nodes…', search: true,
+  key: 'q', label: 'Search', search: true,
+  placeholder: 'Search nodes…',
   hint: 'Matches hostname, IP address, serial number, hardware model, vendor, site and role. A number also matches the ID.',
 }
-const STATUS_FILTERS = [
-  { key: 'admin_status',     label: 'Admin',        width: '120px', options: ADMIN_STATUSES },
-  { key: 'provision_status', label: 'Provisioning', width: '130px', options: PROVISION_STATUSES },
-  { key: 'collection_status', label: 'Collection',  width: '140px', options: COLLECTION_FILTER_OPTIONS, column: 'collection' },
-]
+
+// The Filters tab. Site, role, vendor and OS are whole values picked from what the inventory has; hostname and IP
+// address are typed and match the start or a part, as the server does.
+function nodeFields({ regions, sites, role, vendor, os }) {
+  return [
+    SEARCH,
+    { section: 'Location', key: 'region', label: 'Region', type: 'multiselect', options: regions },
+    { section: 'Location', key: 'site', label: 'Site', type: 'multiselect', options: sites },
+    { section: 'Identity', key: 'hostname', label: 'Hostname', type: 'text', hint: 'Matches a part of the hostname.' },
+    { section: 'Identity', key: 'role', label: 'Role', type: 'multiselect', options: role },
+    {
+      section: 'Identity', key: 'management_connection_ip', label: 'IP address', type: 'text',
+      hint: 'Matches the start of the address, such as 10.1.',
+    },
+    { section: 'Hardware', key: 'vendor', label: 'Vendor', type: 'multiselect', options: vendor },
+    { section: 'Hardware', key: 'os', label: 'OS', type: 'multiselect', options: os },
+    { section: 'Status', key: 'admin_status', label: 'Admin', type: 'multiselect', options: ADMIN_STATUSES },
+    { section: 'Status', key: 'provision_status', label: 'Provisioning', type: 'multiselect', options: PROVISION_STATUSES },
+    { section: 'Status', key: 'collection_status', label: 'Collection', type: 'multiselect', options: COLLECTION_FILTER_OPTIONS },
+  ]
+}
 
 // A badge with the reason when the node was not collected; a node no agent has reported on shows a dash.
 function collectionCell(_, row) {
@@ -77,14 +101,13 @@ export default function NodesPage() {
   const { columns, keys: columnKeys, choose: chooseColumns } = useTableColumns('nodes', COLUMNS, DEFAULT_COLUMN_KEYS)
   const [showColumns, setShowColumns] = useState(false)
 
-  // A filter that belongs to a column is offered while the column is shown, and while it is in use, so that a filter
-  // with a value (from a shared address, say) is never hidden.
-  const regionFilters = useSiteRegionFilters(params, { sites: false })
-  const filters = [
-    SEARCH,
-    ...regionFilters,
-    ...STATUS_FILTERS.filter(f => !f.column || columnKeys.includes(f.column) || params[f.key]),
-  ]
+  // ── Filters ───────────────────────────────────────────────────
+  const [tab, setTab] = useState('results')
+  const { sites, regions } = useSiteRegionNames(params)
+  const { role, vendor, os } = useNodeFilterOptions()
+  const fields = nodeFields({ regions, sites, role, vendor, os })
+  const setFilters = (values) => setParams({ ...values, offset: 0 })
+  const applyFilters = (values) => { setFilters(values); setTab('results') }
 
   // ── Bulk mode ─────────────────────────────────────────────────
   const [bulkMode, setBulkMode]     = useState(false)
@@ -163,11 +186,7 @@ export default function NodesPage() {
     while (offset < total) {
       if (cancelSelectAll.current) break
       try {
-        const qs = new URLSearchParams()
-        Object.entries({ ...params, limit: PAGE, offset }).forEach(([k, v]) => {
-          if (v !== '' && v !== undefined && v !== null) qs.append(k, v)
-        })
-        const data = await apiFetch(`/api/v1/inventory/node_instances?${qs}`)
+        const data = await apiFetch(`/api/v1/inventory/node_instances?${buildQs({ ...params, limit: PAGE, offset })}`)
         ;(data.items ?? []).forEach(item => {
           allIds.add(item.id)
           cacheNodeInfo(item)
@@ -251,47 +270,52 @@ export default function NodesPage() {
         }
       />
 
-      <TableToolbar
-        filters={filters}
-        values={{ q: params.q, region: params.region, admin_status: params.admin_status, provision_status: params.provision_status, collection_status: params.collection_status }}
-        onChange={vals => setParams({ ...vals, offset: 0 })}
-      />
+      <ListTabs tab={tab} onTab={setTab} total={total} activeFilters={activeFields(fields, params).length} />
 
-      {bulkMode && (
-        <BulkSelectionTray
-          selectedCount={selectedIds.size}
-          totalMatching={total}
-          selectingAll={selectingAll}
-          selectAllProgress={selectAllProgress}
-          onSelectAllMatching={handleSelectAllMatching}
-          onCancelSelectAll={() => { cancelSelectAll.current = true }}
-          onClearSelection={clearSelection}
-          onApplyAction={() => setShowActionsModal(true)}
-        />
+      {tab === 'filters' ? (
+        <FilterPanel fields={fields} values={params} onApply={applyFilters} />
+      ) : (
+        <>
+          <TableToolbar filters={[SEARCH]} values={{ q: params.q }} onChange={setFilters} />
+          <FilterChips fields={fields} values={params} onChange={setFilters} />
+
+          {bulkMode && (
+            <BulkSelectionTray
+              selectedCount={selectedIds.size}
+              totalMatching={total}
+              selectingAll={selectingAll}
+              selectAllProgress={selectAllProgress}
+              onSelectAllMatching={handleSelectAllMatching}
+              onCancelSelectAll={() => { cancelSelectAll.current = true }}
+              onClearSelection={clearSelection}
+              onApplyAction={() => setShowActionsModal(true)}
+            />
+          )}
+
+          <DataTable
+            columns={columns}
+            data={nodes}
+            isLoading={isFetching}
+            sortKey={params.sort}
+            sortOrder={params.order}
+            onSort={(key, order) => setParams({ sort: key, order, offset: 0 })}
+            onRowClick={bulkMode ? undefined : row => navigate(`/network/nodes/${row.id}`)}
+            selection={bulkMode ? {
+              ids: selectedIds,
+              onToggle: toggleId,
+              onToggleAll: toggleAll,
+              allSelected: allVisibleSelected,
+            } : undefined}
+          />
+
+          <Pagination
+            offset={params.offset}
+            limit={params.limit}
+            total={total}
+            onChange={offset => setParams({ offset })}
+          />
+        </>
       )}
-
-      <DataTable
-        columns={columns}
-        data={nodes}
-        isLoading={isFetching}
-        sortKey={params.sort}
-        sortOrder={params.order}
-        onSort={(key, order) => setParams({ sort: key, order, offset: 0 })}
-        onRowClick={bulkMode ? undefined : row => navigate(`/network/nodes/${row.id}`)}
-        selection={bulkMode ? {
-          ids: selectedIds,
-          onToggle: toggleId,
-          onToggleAll: toggleAll,
-          allSelected: allVisibleSelected,
-        } : undefined}
-      />
-
-      <Pagination
-        offset={params.offset}
-        limit={params.limit}
-        total={total}
-        onChange={offset => setParams({ offset })}
-      />
 
       {showActionsModal && (
         <BulkActionsModal

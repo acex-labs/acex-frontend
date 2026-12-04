@@ -66,7 +66,7 @@ export default function TableToolbar({ filters = [], values = {}, onChange, acti
             type="text"
             value={local[f.key] ?? ''}
             onChange={e => handleChange(f.key, e.target.value)}
-            placeholder={f.label}
+            placeholder={f.placeholder ?? f.label}
             aria-describedby={f.hint ? hintId : undefined}
             className={[
               'h-7 pr-6 text-xs rounded border transition-colors bg-surface-hi text-content placeholder:text-subtle focus:outline-none',

@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchAllSites, fetchRegions } from '../api/inventory'
 
 const sorted = names => [...new Set(names)].sort((a, b) => a.localeCompare(b))
+const listed = value => (Array.isArray(value) ? value : value ? [value] : [])
 
-// The site and region dropdowns of a list: every name the inventory has. A site or region in the address is always
-// among the choices, so the filter it sets can be seen and cleared. Pass `{ sites: false }` or `{ regions: false }`
+// Every site and region name the inventory has, sorted. A site or region in the address (one name, or a list of them)
+// is always among them, so the filter it sets can be seen and cleared. Pass `{ sites: false }` or `{ regions: false }`
 // for a list that has only one of them.
 // The queries share their cache with the dashboard map, the site rankings and the compliance pages.
-export function useSiteRegionFilters({ site = '', region = '' } = {}, { sites = true, regions = true } = {}) {
+export function useSiteRegionNames({ site = '', region = '' } = {}, { sites = true, regions = true } = {}) {
   const { data: allSites = [] } = useQuery({
     queryKey: ['all-sites'],
     queryFn: fetchAllSites,
@@ -21,18 +22,18 @@ export function useSiteRegionFilters({ site = '', region = '' } = {}, { sites = 
     enabled: regions,
   })
 
+  return {
+    sites: sorted([...allSites.map(s => s.name), ...listed(site)]),
+    regions: sorted([...(regionData?.items ?? []).map(r => r.name), ...listed(region)]),
+  }
+}
+
+// The site and region dropdowns of a list, for its toolbar.
+export function useSiteRegionFilters(current = {}, { sites = true, regions = true } = {}) {
+  const names = useSiteRegionNames(current, { sites, regions })
+
   const filters = []
-  if (sites) {
-    filters.push({
-      key: 'site', label: 'All sites', width: '150px',
-      options: sorted([...allSites.map(s => s.name), ...(site ? [site] : [])]),
-    })
-  }
-  if (regions) {
-    filters.push({
-      key: 'region', label: 'All regions', width: '150px',
-      options: sorted([...(regionData?.items ?? []).map(r => r.name), ...(region ? [region] : [])]),
-    })
-  }
+  if (sites) filters.push({ key: 'site', label: 'All sites', width: '150px', options: names.sites })
+  if (regions) filters.push({ key: 'region', label: 'All regions', width: '150px', options: names.regions })
   return filters
 }

@@ -1,12 +1,5 @@
 import { apiFetch } from './client.js'
-
-function buildQs(params) {
-  const qs = new URLSearchParams()
-  for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined && v !== null && v !== '') qs.append(k, v)
-  }
-  return qs.toString()
-}
+import { buildQs } from './queryString.js'
 
 const normalizeNode = (n) => ({
   id:             n.id ?? n.logical_node_id,
@@ -24,14 +17,20 @@ const normalizeNode = (n) => ({
   collection:     n.collection ?? null,
 })
 
-export const fetchNodes = ({ q, hostname, site, region, vendor, role, id, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit = 50, offset = 0 } = {}) => {
+// `site`, `region`, `vendor`, `os`, `role` and the three statuses take one value or a list of them; a node matches
+// when it has any of the values, and `site`, `role`, `vendor` and `os` are whole values.
+export const fetchNodes = ({ q, hostname, site, region, vendor, os, role, id, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit = 50, offset = 0 } = {}) => {
   if (id) {
     return apiFetch(`/api/v1/inventory/node_instances/${id}`)
       .then(data => ({ items: [normalizeNode(data)], total: 1 }))
   }
-  return apiFetch(`/api/v1/inventory/node_instances?${buildQs({ q, hostname, site, region, vendor, role, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit, offset })}`)
+  return apiFetch(`/api/v1/inventory/node_instances?${buildQs({ q, hostname, site, region, vendor, os, role, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit, offset })}`)
     .then(data => ({ ...data, items: data.items.map(normalizeNode) }))
 }
+
+// The roles, vendors and operating systems that nodes have: what the node list's filters on them can offer.
+export const fetchNodeFilterOptions = () =>
+  apiFetch('/api/v1/inventory/node_instances/filter_options')
 
 // Every node matching the filters, fetched a page at a time.
 export const fetchAllNodes = async (filters, pageSize = 500) => {

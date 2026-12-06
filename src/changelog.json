@@ -4,6 +4,44 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.10.0",
+      "date": "2026-12-06",
+      "entries": [
+        {
+          "id": "20261201-show-only-your-own-jobs-on-activity-jobs",
+          "kind": "added",
+          "title": "Show only your own jobs on Activity > Jobs",
+          "description": "Activity > Jobs has an **All jobs | My jobs** switch above the list. **My jobs** shows only the jobs you started; a batch or a workflow run counts as yours when you started it. The choice is kept in the address, so a link to your own jobs can be bookmarked or shared, and it is applied for whoever opens it.\n\nThe list also has a **Started by** column that names who started each job, or `system` for jobs ACEX starts itself, such as the discovery of a device that asks for its configuration for the first time.\n\nIf your role does not include seeing other people's jobs, the list holds only the jobs you started, and it says so where the switch would be. Purge then deletes only your own jobs, and its choices and questions say so. Your administrator gives the role that shows everyone's jobs.\n\nNeeds the matching backend version. With an older one, **My jobs** still shows every job and the column is empty.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261130-configmap-docs-list-the-values-a-field",
+          "kind": "changed",
+          "title": "ConfigMap docs list the values a field takes, such as the STP mode",
+          "description": "On Configs > Docs the Values column used to be empty for many fields, so you could not tell what to set. It now shows the choices a field is documented to take, for example `rapid-pvst`, `pvst` and `mst` for the spanning tree mode, or a range such as 1–20 for the hold count. The example next to it uses the first choice, or the lowest number in the range, instead of `\"...\"` or `0`. The values are guidance: you can still type another one in the Builder, and the device driver decides what it accepts. Needs the matching backend version to show the new values; with an older one the column looks as before.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261203-agent-status-reads-times-with-a-time-zone",
+          "kind": "fixed",
+          "title": "Agent status also reads times that are sent with a time zone",
+          "description": "The Collection Agents, Telemetry Agents and About pages read the time of an agent's last acknowledgement whether the API sends it with a time zone or without one. Update the web interface before or together with the API that sends the zone: an older web interface shows every agent as Offline.",
+          "breaking": false,
+          "audience": "user",
+          "refs": [
+            {
+              "label": "ADO-378545",
+              "url": null
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.9.0",
       "date": "2026-12-02",
       "entries": [

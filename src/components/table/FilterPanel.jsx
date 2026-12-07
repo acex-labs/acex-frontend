@@ -17,9 +17,9 @@ function inSections(fields) {
 
 const draftOf = (fields, values) => Object.fromEntries(fields.map(f => [f.key, valueOf(f, values)]))
 
-// A form with a field for each filter of a list (see filterFields.js), in the layout of NetBox's filter tab. Nothing
-// is applied while you edit: Apply hands the values to `onApply`, Reset empties every field but the quick search and
-// applies that. `values` are the filters in force, and the form follows them when they change under it.
+// A form with a field for each filter of a list (see filterFields.js). Nothing is applied while you edit: Apply hands
+// the values to `onApply`, Reset empties every field but the quick search and applies that. `values` are the filters
+// in force, and the form follows them when they change under it.
 export default function FilterPanel({ fields, values, onApply }) {
   const prefix = useId()
   const source = JSON.stringify(draftOf(fields, values))

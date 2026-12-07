@@ -1,7 +1,7 @@
 const COUNT = 'ml-1.5 px-1.5 rounded bg-surface-hi text-[10px] text-subtle'
 
-// The two views of a list, as NetBox has them: the rows (with how many there are) and the filters (with how many are
-// set). `tab` is 'results' or 'filters'.
+// The two views of a list: the rows (with how many there are) and the filters (with how many are set). `tab` is
+// 'results' or 'filters'.
 export default function ListTabs({ tab, onTab, total, activeFilters }) {
   const tabs = [
     { key: 'results', label: 'Results', count: total },

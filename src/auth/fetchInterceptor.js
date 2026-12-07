@@ -1,6 +1,7 @@
 import { API_URL, NAAS_API_URL } from '../config'
 import { serviceUrls } from '../services'
 import { getUserManager } from './oidc'
+import { SESSION_HEADER, sessionId } from './session'
 
 // Whether `url` is on `base`: the same origin and under its path. Compared as
 // parsed URLs, not string prefixes, so that https://api.example.net does not
@@ -26,27 +27,25 @@ export function installFetchInterceptor() {
   window.fetch = async (input, init = {}) => {
     const url = input instanceof Request ? input.url : String(input)
 
+    const extra = {}
+
     if (isTrusted(url)) {
       const um = getUserManager()
       if (um) {
         const user = await um.getUser()
         const token = user?.access_token
-        if (token) {
-          if (input instanceof Request) {
-            input = new Request(input, {
-              headers: {
-                ...Object.fromEntries(input.headers.entries()),
-                Authorization: `Bearer ${token}`,
-              },
-            })
-          } else {
-            init = {
-              ...init,
-              headers: { ...(init.headers || {}), Authorization: `Bearer ${token}` },
-            }
-          }
-        }
+        if (token) extra.Authorization = `Bearer ${token}`
       }
+    }
+
+    // The session id goes to ACEX only, not to the other services the token may go to.
+    if (isUnder(url, API_URL)) extra[SESSION_HEADER] = sessionId()
+
+    if (Object.keys(extra).length) {
+      const headers = new Headers(input instanceof Request ? input.headers : init.headers)
+      for (const [name, value] of Object.entries(extra)) headers.set(name, value)
+      if (input instanceof Request) input = new Request(input, { headers })
+      else init = { ...init, headers }
     }
 
     return _fetch(input, init)

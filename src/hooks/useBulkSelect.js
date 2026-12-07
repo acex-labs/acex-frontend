@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
 import { apiFetch } from '../api/client'
+import { buildQs } from '../api/queryString'
 
 export function useBulkSelect({ endpoint, params, total, rowKey = 'id' }) {
   const [bulkMode, setBulkMode] = useState(false)
@@ -46,11 +47,7 @@ export function useBulkSelect({ endpoint, params, total, rowKey = 'id' }) {
     while (offset < total) {
       if (cancelSelectAll.current) break
       try {
-        const qs = new URLSearchParams()
-        Object.entries({ ...params, limit: PAGE, offset }).forEach(([k, v]) => {
-          if (v !== '' && v !== undefined && v !== null) qs.append(k, v)
-        })
-        const data = await apiFetch(`${endpoint}?${qs}`)
+        const data = await apiFetch(`${endpoint}?${buildQs({ ...params, limit: PAGE, offset })}`)
         ;(data.items ?? []).forEach(item => allIds.add(item[rowKey]))
         offset += PAGE
         setSelectAllProgress({ fetched: Math.min(offset, total), total })

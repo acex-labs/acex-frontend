@@ -4,6 +4,7 @@ import { X, Check, Search } from 'lucide-react'
 import { fetchLogicalNodes, updateNodeInstance } from '../../api/inventory'
 import { parseApiError } from '../../api/apiError'
 import { useDebounce } from '../../hooks/useDebounce'
+import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
 import { FormError } from '../ui/ApiError'
 
 const INPUT_CLS = 'h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content placeholder:text-subtle focus:outline-none focus:border-brand/50 transition-colors w-full'
@@ -38,6 +39,8 @@ export default function ChangeLogicalNodeModal({ nodeId, currentHostname, onClos
   const [selected, setSelected] = useState(null)
   const q = useDebounce(search.trim(), 250)
   const site = useDebounce(siteFilter.trim(), 300)
+  // The server matches a site by its whole name, so the site is chosen from the sites there are.
+  const { sites } = useSiteRegionNames({ site: siteFilter }, { regions: false })
 
   // Only logical nodes without a node instance can be picked, so a logical node never ends up with two nodes.
   const { data: planned = [], isLoading } = useQuery({
@@ -94,12 +97,15 @@ export default function ChangeLogicalNodeModal({ nodeId, currentHostname, onClos
               className={`${INPUT_CLS} pl-6`}
             />
           </div>
-          <input
+          <select
             value={siteFilter}
             onChange={e => setSiteFilter(e.target.value)}
-            placeholder="Site…"
+            aria-label="Site"
             className={INPUT_CLS}
-          />
+          >
+            <option value="">All sites</option>
+            {sites.map(name => <option key={name} value={name}>{name}</option>)}
+          </select>
         </div>
 
         <div className="flex-1 overflow-y-auto">

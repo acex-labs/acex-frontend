@@ -50,6 +50,10 @@ export const fetchNode = (id) =>
 export const fetchSites = ({ q, name, city, country, region, limit = 50, offset = 0 } = {}) =>
   apiFetch(`/api/v1/inventory/sites?${buildQs({ q, name, city, country, region, limit, offset })}`)
 
+// The countries and cities that sites have: what the site list's filters on them can offer.
+export const fetchSiteFilterOptions = () =>
+  apiFetch('/api/v1/inventory/sites/filter_options')
+
 export const fetchSite = (id) =>
   apiFetch(`/api/v1/inventory/sites/${id}`)
 
@@ -104,6 +108,10 @@ export const deleteRegionAssignment = (id) =>
 export const fetchLogicalNodes = ({ q, hostname, site, region, role, assigned, limit = 50, offset = 0 } = {}) =>
   apiFetch(`/api/v1/inventory/logical_nodes?${buildQs({ q, hostname, site, region, role, assigned, limit, offset })}`)
 
+// The roles that logical nodes have: what the logical node list's role filter can offer.
+export const fetchLogicalNodeFilterOptions = () =>
+  apiFetch('/api/v1/inventory/logical_nodes/filter_options')
+
 export const fetchLogicalNode = (id) =>
   apiFetch(`/api/v1/inventory/logical_nodes/${id}`)
 
@@ -123,8 +131,12 @@ export const deleteLogicalNode = (id) =>
   apiFetch(`/api/v1/inventory/logical_nodes/${id}`, { method: 'DELETE' })
 
 // `q` is one search text matched against serial, vendor, model and driver (NED id).
-export const fetchAssets = ({ vendor, os, hardware_model, serial_number, q, assigned, sort, order, limit = 50, offset = 0 } = {}) =>
-  apiFetch(`/api/v1/inventory/assets?${buildQs({ vendor, os, hardware_model, serial_number, q, assigned, sort, order, limit, offset })}`)
+export const fetchAssets = ({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, sort, order, limit = 50, offset = 0 } = {}) =>
+  apiFetch(`/api/v1/inventory/assets?${buildQs({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, sort, order, limit, offset })}`)
+
+// The vendors, operating systems, models and drivers that assets have: what the asset list's filters can offer.
+export const fetchAssetFilterOptions = () =>
+  apiFetch('/api/v1/inventory/assets/filter_options')
 
 export const fetchAsset = (id) =>
   apiFetch(`/api/v1/inventory/assets/${id}`)

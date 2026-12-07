@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import MultiSelect from '../ui/MultiSelect'
-import { clearedValues, valueOf } from './filterFields'
+import { clearedValues, optionOf, valueOf } from './filterFields'
 
 const INPUT = 'w-full h-8 px-2.5 text-xs rounded border bg-surface-hi text-content placeholder:text-subtle focus:outline-none'
 
@@ -57,6 +57,16 @@ export default function FilterPanel({ fields, values, onApply }) {
                         onChange={(next) => set(field.key, next)}
                         options={field.options}
                       />
+                    ) : field.type === 'select' ? (
+                      <select
+                        id={id}
+                        value={draft[field.key]}
+                        onChange={(event) => set(field.key, event.target.value)}
+                        className={`${INPUT} ${draft[field.key] ? 'border-brand/50' : 'border-edge focus:border-brand'}`}
+                      >
+                        <option value="">Any</option>
+                        {field.options.map(optionOf).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
                     ) : (
                       <input
                         id={id}

@@ -8,13 +8,13 @@ import { buildQs } from '../../api/queryString'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
 import { useNodeFilterOptions } from '../../hooks/useNodeFilterOptions'
+import { useListFilters } from '../../hooks/useListFilters'
 import { useTableColumns } from '../../hooks/useTableColumns'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
 import ListTabs from '../../components/table/ListTabs'
 import FilterPanel from '../../components/table/FilterPanel'
 import FilterChips from '../../components/table/FilterChips'
-import { activeFields } from '../../components/table/filterFields'
 import DataTable from '../../components/table/DataTable'
 import Pagination from '../../components/table/Pagination'
 import ConfigureTableModal from '../../components/table/ConfigureTableModal'
@@ -102,12 +102,10 @@ export default function NodesPage() {
   const [showColumns, setShowColumns] = useState(false)
 
   // ── Filters ───────────────────────────────────────────────────
-  const [tab, setTab] = useState('results')
   const { sites, regions } = useSiteRegionNames(params)
   const { role, vendor, os } = useNodeFilterOptions()
   const fields = nodeFields({ regions, sites, role, vendor, os })
-  const setFilters = (values) => setParams({ ...values, offset: 0 })
-  const applyFilters = (values) => { setFilters(values); setTab('results') }
+  const { tab, setTab, setFilters, applyFilters, activeCount } = useListFilters(fields, params, setParams)
 
   // ── Bulk mode ─────────────────────────────────────────────────
   const [bulkMode, setBulkMode]     = useState(false)
@@ -270,7 +268,7 @@ export default function NodesPage() {
         }
       />
 
-      <ListTabs tab={tab} onTab={setTab} total={total} activeFilters={activeFields(fields, params).length} />
+      <ListTabs tab={tab} onTab={setTab} total={total} activeFilters={activeCount} />
 
       {tab === 'filters' ? (
         <FilterPanel fields={fields} values={params} onApply={applyFilters} />

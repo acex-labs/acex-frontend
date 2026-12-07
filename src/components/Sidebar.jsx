@@ -140,6 +140,7 @@ export default function Sidebar({ collapsed, onToggle }) {
               <button
                 className="flex items-center gap-2 min-w-0 flex-1 rounded text-subtle hover:text-content transition-colors"
                 title={fullName || label}
+                data-trail="User menu"
               >
                 <UserCircle size={20} className="shrink-0" />
                 {!collapsed && <span className="text-[12px] truncate">{label}</span>}

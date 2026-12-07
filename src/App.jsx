@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
+import ClickTrail from './audit/ClickTrail'
 import Layout from './components/Layout'
 import RequireAuth from './auth/RequireAuth'
 import SessionExpiredDialog from './auth/SessionExpiredDialog'
@@ -33,6 +34,7 @@ const moduleRoutes = MODULES.flatMap(m =>
 export default function App() {
   return (
     <RequireAuth>
+      <ClickTrail />
       <ThemeProvider>
       <AiProvider>
       <Layout>

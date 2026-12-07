@@ -7,7 +7,7 @@
 
 export const emptyValue = (field) => (field.type === 'multiselect' ? [] : '')
 
-export const isSet = (value) => (Array.isArray(value) ? value.length > 0 : value !== '' && value !== undefined && value !== null)
+const isSet = (value) => (Array.isArray(value) ? value.length > 0 : value !== '' && value !== undefined && value !== null)
 
 // The value a field has in `values`, or its empty value.
 export const valueOf = (field, values) => values[field.key] ?? emptyValue(field)

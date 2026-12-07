@@ -5,8 +5,71 @@
   "releases": [
     {
       "version": "0.10.0",
-      "date": "2026-12-06",
+      "date": "2026-12-07",
       "entries": [
+        {
+          "id": "20261207-bug-reports-carry-the-session-they-came-from",
+          "kind": "added",
+          "title": "A bug report carries the session it was sent from",
+          "description": "The web interface sends a random session id with every call to ACEX, one for each browser tab: a reload keeps it, a new\ntab has another. A bug report sent from the tab shows it, so that an administrator can look up in the audit log what\nwas done in that session before the problem. The id goes only to ACEX, not to the other services the interface talks\nto. A backend that does not record sessions ignores it.",
+          "breaking": false,
+          "audience": "admin",
+          "refs": []
+        },
+        {
+          "id": "20261207-a-click-trail-where-your-administrator-wants-it",
+          "kind": "added",
+          "title": "ACEX can keep a trail of what was clicked, where it is switched on",
+          "description": "Where your administrator has switched the click trail on, the web interface notes the pages you open, the buttons and\nlinks you click, with their label, and errors of the page, and ACEX keeps them with your session id, so that a problem\nyou report can be followed step by step. What you type is not sent. It is off unless it is switched on.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261203-an-audit-log-under-activity",
+          "kind": "added",
+          "title": "An audit log under Activity",
+          "description": "**Activity › Audit log** shows who started, queued again, cancelled and deleted\njobs, and who decided what about a vulnerability, the latest first. Filter by\nperson, kind of action or text, and open an entry to see what it changed.\nReading it needs the permission `audit.read`.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261207-filter-sites-logical-nodes-and-assets-the-same",
+          "kind": "added",
+          "title": "Filter Sites, Logical nodes and Assets with the Filters tab too",
+          "description": "Sites, Logical nodes and Assets now have the Filters tab that Nodes got. On Sites pick regions, countries and cities and type a name. On Logical nodes pick regions, sites and roles, type a hostname, and choose assigned or unassigned. On Assets pick vendors, models, operating systems and drivers and type a serial number. A filter takes several values, the ones that are set show as chips above the list, and the address carries them, so a filtered list can be shared as a link.\n\nThe region dropdown that was above the Sites and Logical nodes lists moved into the tab, and the search box stays where it was. On Assets the Assigned buttons and the Clusters view are as before.\n\nThe site box in the dialogs that pick a logical node for a node or an asset (Change logical node, and claiming an asset in ZTP) is now a list of the sites there are, since a site is matched by its whole name.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261204-filter-the-nodes-list-on-several-values",
+          "kind": "added",
+          "title": "Filter the Nodes list on several values at once",
+          "description": "Nodes has a new Filters tab next to Results. Pick one or more regions, sites, roles, vendors, operating systems and statuses, type a hostname or the start of an IP address, and press Apply. The filters that are set show as chips above the list and can be removed one at a time.\n\nThe address carries the filters, so a filtered list can be shared as a link. The region and status dropdowns that were above the list moved into the tab; the search box stays where it was.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261206-see-and-add-the-platforms-cves-are-loaded-for",
+          "kind": "added",
+          "title": "See and add the platforms CVEs are loaded for",
+          "description": "**Vulnerabilities › Settings** lists the platforms CVEs are loaded for and\nwhen each was last brought up to date. Those your nodes run follow the\ninventory by themselves; add a product to load its CVEs as well, such as one\nyou are about to bring in, and remove it again when you no longer need it.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261207-see-how-much-acex-is-used",
+          "kind": "added",
+          "title": "See how much ACEX is used, under Activity",
+          "description": "**Activity › Usage** shows how many people used ACEX per day and week, and which pages and functions were used most, for\nthe last 7, 30 or 90 days. It names nobody. It is there where your administrator keeps the audit log in the database,\nfor those with the permission `audit.read`.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
         {
           "id": "20261201-show-only-your-own-jobs-on-activity-jobs",
           "kind": "added",
@@ -21,6 +84,15 @@
           "kind": "changed",
           "title": "ConfigMap docs list the values a field takes, such as the STP mode",
           "description": "On Configs > Docs the Values column used to be empty for many fields, so you could not tell what to set. It now shows the choices a field is documented to take, for example `rapid-pvst`, `pvst` and `mst` for the spanning tree mode, or a range such as 1–20 for the hold count. The example next to it uses the first choice, or the lowest number in the range, instead of `\"...\"` or `0`. The values are guidance: you can still type another one in the Builder, and the device driver decides what it accepts. Needs the matching backend version to show the new values; with an older one the column looks as before.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261203-vulnerabilities-triage-and-handling",
+          "kind": "changed",
+          "title": "Triage vulnerabilities and keep a backlog of what to fix",
+          "description": "CVEs are now under **Vulnerabilities**, which lists every vulnerability of\nthe operating systems your nodes run, the ones that affect you and the most\nsevere first. Filter by whether it affects you, how it is handled, the\nassessment, CISA's list of exploited vulnerabilities and whether it is\nresolved. **Load CVEs** fetches them from NVD and says when they were last\nbrought up to date and for which platforms.\n\nOpen a vulnerability to see the affected assets, its details and its history,\nand to mark it seen or acknowledged with an assessment: remediate, not\napplicable, risk accepted or an exception with a review date. Accepting a risk\nor granting an exception needs the permission `vulnerabilities.accept_risk`.\n\n**Backlog** lists what is to be fixed: vulnerabilities acknowledged for\nremediation, and risks accepted or exceptions whose review date has passed,\nmarked overdue. The overdue and those CISA wants fixed soonest come first, and\na vulnerability leaves the backlog by itself once no asset runs what it\ndescribes; **Show resolved** brings those back. The Discover CVEs page is gone,\nand old `/cves` links lead to the new pages.",
           "breaking": false,
           "audience": "user",
           "refs": []

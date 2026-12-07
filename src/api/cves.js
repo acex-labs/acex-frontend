@@ -29,8 +29,15 @@ export const setCveState = (id, state) => apiFetch(`/api/v1/cves/${id}/state`, {
   body: JSON.stringify(state),
 })
 
-// The platform products of the inventory that CVEs are loaded for, each with when it was last synced.
+// The platform products CVEs are loaded for, the inventory's and those people added, each with when it was last
+// synced.
 export const fetchCveTargets = () => apiFetch('/api/v1/cves/targets')
+
+// Load the CVEs of a CPE product besides those the inventory runs: a whole product, cpe:2.3:<part>:<vendor>:<product>.
+export const addCveTarget = cpe => apiFetch('/api/v1/cves/targets', { method: 'POST', body: JSON.stringify({ cpe }) })
+
+// Stop loading the CVEs of a product a person added; those already loaded are kept.
+export const removeCveTarget = cpe => apiFetch(`/api/v1/cves/targets?${new URLSearchParams({ cpe })}`, { method: 'DELETE' })
 
 // Bring the CVEs up to date with NVD. Answers the job: a new one, or the sync already under way.
 export const syncCves = () => apiFetch('/api/v1/cves/sync', { method: 'POST' })

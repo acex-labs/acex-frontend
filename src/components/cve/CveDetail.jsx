@@ -121,8 +121,16 @@ export default function CveDetail({ id }) {
         <ApplicabilityBadge applicability={cve.applicability} affected={cve.affected_assets} />
         <SeverityBadge severity={cve.base_severity} score={cve.cvss_score} />
         <KevBadge added={cve.kev_added} />
-        <StateBadge state={cve.state} resolved={cve.resolved} />
+        <StateBadge state={cve.state} resolved={cve.resolved} overdue={cve.overdue} />
       </div>
+      {cve.overdue && !cve.resolved && (
+        <div className="rounded border border-red-500/30 bg-red-500/5 p-3 text-xs text-content">
+          The review date {formatDay(cve.state.review_by)} has passed
+          {cve.backlog && cve.state.assessment !== 'remediate'
+            ? ', so this is in the backlog. Set a new date to extend the decision, or acknowledge it for remediation.'
+            : '. Review the decision and set a new date.'}
+        </div>
+      )}
       <p className="text-xs text-content leading-relaxed">{cve.description ?? 'No description.'}</p>
 
       {cve.kev_added && (

@@ -1,14 +1,13 @@
 import { useMemo } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { CVES_KEY, fetchCve, fetchCves } from '../../api/cves'
+import { CVES_KEY, fetchCves } from '../../api/cves'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
 import DataTable from '../../components/table/DataTable'
 import Pagination from '../../components/table/Pagination'
-import Drawer from '../../components/workflows/Drawer'
 import SyncCves from '../../components/cve/SyncCves'
-import CveDetail from '../../components/cve/CveDetail'
+import CveDrawer from '../../components/cve/CveDrawer'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from '../../components/cve/CveBadges'
 import { APPLICABILITY, ASSESSMENT, STATUS, formatDay } from '../../components/cve/cve'
 
@@ -18,8 +17,6 @@ const DEFAULTS = {
   applicability: '', status: '', assessment: '', kev: '', resolved: '', q: '',
   sort: 'applicability', order: 'asc', limit: 50, offset: 0, cve: '',
 }
-// Triage starts from what affects the inventory, or may, and nobody has acknowledged; the chips widen it.
-const TRIAGE = { ...DEFAULTS, applicability: 'affected,unknown', status: 'new,seen' }
 
 const COLUMNS = [
   {
@@ -39,7 +36,7 @@ const COLUMNS = [
     key: 'cvss_score', label: 'Severity', sortable: true,
     render: (score, row) => <SeverityBadge severity={row.base_severity} score={score} />,
   },
-  { key: 'state', label: 'Handling', render: (state, row) => <StateBadge state={state} resolved={row.resolved} /> },
+  { key: 'state', label: 'Handling', render: (state, row) => <StateBadge state={state} resolved={row.resolved} overdue={row.overdue} /> },
   { key: 'published', label: 'Published', sortable: true, render: published => formatDay(published) },
   {
     key: 'description', label: 'Description',
@@ -98,21 +95,15 @@ function ChipRow({ name, values, selected, counts, onChange }) {
   )
 }
 
-// A value of a list filter the page does not know, typed into the address, is left out rather than refused; "all"
-// is one, so it stands for no filter.
+// A value of a list filter the page does not know, typed into the address, is left out rather than refused.
 function listParam(value, known) {
   return value ? value.split(',').filter(v => v in known) : []
 }
 
+// Every vulnerability, where they are triaged: the affected and most severe come first, and the chips narrow it to
+// what is not decided on yet.
 export default function VulnerabilitiesPage() {
-  return <VulnerabilityList />
-}
-
-export function VulnerabilityList({ triage = false }) {
-  const [params, setParams] = useQueryParams(triage ? TRIAGE : DEFAULTS)
-  // An empty filter is left out of the address, which brings back the default; triage's defaults are not empty, so
-  // All is written out.
-  const none = triage ? 'all' : ''
+  const [params, setParams] = useQueryParams(DEFAULTS)
   const applicability = useMemo(() => listParam(params.applicability, APPLICABILITY), [params.applicability])
   const status = useMemo(() => listParam(params.status, STATUS), [params.status])
   const { cve: openId, ...listParams } = params
@@ -124,12 +115,6 @@ export function VulnerabilityList({ triage = false }) {
     placeholderData: keepPreviousData,
   })
   const total = data?.total ?? 0
-  // The open CVE, for the drawer's title; the drawer reads it under the same key.
-  const { data: open } = useQuery({
-    queryKey: [...CVES_KEY, Number(openId)],
-    queryFn: () => fetchCve(Number(openId)),
-    enabled: Boolean(openId),
-  })
 
   const filters = [
     { key: 'q', label: 'Search CVEs…', search: true, hint: 'Matches the CVE ID and description.' },
@@ -144,8 +129,8 @@ export function VulnerabilityList({ triage = false }) {
   return (
     <div className="relative flex flex-col h-full overflow-hidden">
       <PageHeader
-        title={triage ? 'Triage' : 'Vulnerabilities'}
-        description={`${triage ? 'What affects the inventory, or may, and is not decided on' : 'Every vulnerability of the platforms the inventory runs'}${data ? ` · ${total}` : ''}`}
+        title="Vulnerabilities"
+        description={`Every vulnerability of the platforms the inventory runs${data ? ` · ${total}` : ''}`}
         actions={<SyncCves />}
       />
 
@@ -155,14 +140,14 @@ export function VulnerabilityList({ triage = false }) {
           values={APPLICABILITY}
           selected={applicability}
           counts={data?.applicability_counts}
-          onChange={next => setParams({ applicability: next.join(',') || none, offset: 0 })}
+          onChange={next => setParams({ applicability: next.join(','), offset: 0 })}
         />
         <ChipRow
           name="Handling"
           values={STATUS}
           selected={status}
           counts={data?.status_counts}
-          onChange={next => setParams({ status: next.join(',') || none, offset: 0 })}
+          onChange={next => setParams({ status: next.join(','), offset: 0 })}
         />
       </div>
 
@@ -173,11 +158,8 @@ export function VulnerabilityList({ triage = false }) {
       />
 
       {isError && <p className="px-6 py-3 text-xs text-red-400">Could not load the CVEs.</p>}
-      {data && total === 0 && !params.q && (
-        <p className="px-6 py-3 text-xs text-subtle">
-          {triage ? 'Nothing to decide on. ' : ''}
-          {Object.values(data.applicability_counts ?? {}).every(n => n === 0) && 'No vulnerabilities loaded yet: Load CVEs fetches them from NVD.'}
-        </p>
+      {data && Object.values(data.applicability_counts ?? {}).every(n => n === 0) && !params.q && (
+        <p className="px-6 py-3 text-xs text-subtle">No vulnerabilities loaded yet: Load CVEs fetches them from NVD.</p>
       )}
 
       <DataTable
@@ -192,14 +174,7 @@ export function VulnerabilityList({ triage = false }) {
 
       <Pagination offset={params.offset} limit={params.limit} total={total} onChange={offset => setParams({ offset })} />
 
-      {openId && (
-        <Drawer
-          title={open?.cve_id ?? 'CVE'}
-          onClose={() => setParams({ cve: '' })}
-        >
-          <CveDetail id={Number(openId)} />
-        </Drawer>
-      )}
+      {openId && <CveDrawer id={Number(openId)} onClose={() => setParams({ cve: '' })} />}
     </div>
   )
 }

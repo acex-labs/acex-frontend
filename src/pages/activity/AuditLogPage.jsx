@@ -22,7 +22,7 @@ const ACTIONS = [
 // Where the subject of an entry is shown, while it still exists.
 const SUBJECT_PATHS = {
   job: id => `/activity/jobs/${id}`,
-  cve: id => `/vulnerabilities/all?cve=${id}`,
+  cve: id => `/vulnerabilities?cve=${id}`,
 }
 
 function Subject({ entry }) {

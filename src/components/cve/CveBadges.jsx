@@ -23,11 +23,20 @@ export function SeverityBadge({ severity, score }) {
   )
 }
 
-// The status, with the assessment once acknowledged, and resolved when a remediation needs nothing more.
-export function StateBadge({ state, resolved }) {
+// The status, with the assessment once acknowledged; resolved when a remediation needs nothing more, and overdue
+// when the decision's review date has passed.
+export function StateBadge({ state, resolved, overdue }) {
   if (resolved) return <span className={`${BADGE} bg-green-500/10 text-green-400`}>Resolved</span>
   const meta = STATUS[state?.status] ?? STATUS.new
   const assessment = state?.assessment && ASSESSMENT[state.assessment]
+  if (overdue) {
+    return (
+      <span className={`${BADGE} bg-red-500/10 text-red-400`} title={`Review date ${state.review_by} has passed`}>
+        Overdue
+        {assessment && <span className="font-medium">· {assessment.label}</span>}
+      </span>
+    )
+  }
   return (
     <span className={`${BADGE} ${meta.badge}`} title={assessment?.hint}>
       {meta.label}

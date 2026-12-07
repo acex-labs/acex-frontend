@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { ChevronDown, RefreshCw } from 'lucide-react'
 import { CVES_KEY, fetchCveTargets, syncCves } from '../../api/cves'
 import { fetchJobs } from '../../api/workers'
@@ -69,8 +70,9 @@ export default function SyncCves() {
       {open && (
         <div className="absolute right-0 top-full mt-2 z-30 w-[28rem] rounded-lg border border-edge bg-surface shadow-xl p-3">
           <p className="text-[11px] text-subtle mb-2">
-            CVEs are loaded from NVD for the operating systems the nodes run: every CVE the first time, after that what
-            NVD changed.
+            CVEs are loaded from NVD for the operating systems the nodes run, and the products added under{' '}
+            <Link to="/vulnerabilities/settings" onClick={() => setOpen(false)} className="text-brand hover:underline">Settings</Link>:
+            every CVE the first time, after that what NVD changed.
           </p>
           <table className="w-full text-[11px]">
             <thead>
@@ -85,7 +87,7 @@ export default function SyncCves() {
               {(targets ?? []).map(t => (
                 <tr key={t.cpe} className="border-t border-edge/60">
                   <td className="py-1 font-mono text-content" title={t.cpe}>{t.cpe.split(':').slice(3).join(':')}</td>
-                  <td className="py-1 tabular-nums">{t.assets}</td>
+                  <td className="py-1 tabular-nums">{t.source === 'manual' ? '—' : t.assets}</td>
                   <td className="py-1 text-subtle" title={t.os_versions.join(', ')}>{t.os_versions.length}</td>
                   <td className="py-1 text-subtle">{timeAgo(t.last_synced)}</td>
                 </tr>

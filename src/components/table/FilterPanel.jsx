@@ -19,8 +19,9 @@ const draftOf = (fields, values) => Object.fromEntries(fields.map(f => [f.key, v
 
 // A form with a field for each filter of a list (see filterFields.js). Nothing is applied while you edit: Apply hands
 // the values to `onApply`, Reset empties every field but the quick search and applies that. `values` are the filters
-// in force, and the form follows them when they change under it.
-export default function FilterPanel({ fields, values, onApply }) {
+// in force, and the form follows them when they change under it. `applyLabel` and `className` are for a panel that is
+// not a whole tab of its own.
+export default function FilterPanel({ fields, values, onApply, applyLabel = 'Apply', className = 'flex-1 overflow-auto px-6 py-5' }) {
   const prefix = useId()
   const source = JSON.stringify(draftOf(fields, values))
   const [draft, setDraft] = useState(() => draftOf(fields, values))
@@ -38,7 +39,7 @@ export default function FilterPanel({ fields, values, onApply }) {
   return (
     <form
       onSubmit={(event) => { event.preventDefault(); onApply(draft) }}
-      className="flex-1 overflow-auto px-6 py-5"
+      className={className}
     >
       <div className="grid grid-cols-[9rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 max-w-3xl">
         {inSections(fields).map(({ name, fields: group }) => (
@@ -89,7 +90,7 @@ export default function FilterPanel({ fields, values, onApply }) {
             type="submit"
             className="px-4 py-1.5 rounded text-xs font-semibold bg-brand text-white hover:bg-brand/90 transition-colors"
           >
-            Apply
+            {applyLabel}
           </button>
           <button
             type="button"

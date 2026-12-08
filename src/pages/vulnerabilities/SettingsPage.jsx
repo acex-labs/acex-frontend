@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { KeyRound } from 'lucide-react'
 import { updateNvdApiKey } from '../../api/cves'
 import PageHeader from '../../components/ui/PageHeader'
+import CveTargets from '../../components/cve/CveTargets'
 
 const INPUT_CLS = 'w-full max-w-lg bg-surface-hi border border-edge rounded px-3 py-2 text-sm text-content placeholder:text-subtle outline-none focus:border-brand/50 disabled:opacity-50'
 
@@ -25,8 +26,9 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <PageHeader title="CVE Settings" description="Configure the NVD API key used to retrieve vulnerability data" />
-      <div className="flex-1 overflow-auto px-6 py-5">
+      <PageHeader title="Vulnerability settings" description="Where vulnerability data comes from: the platforms it is loaded for, and the NVD API key" />
+      <div className="flex-1 overflow-auto px-6 py-5 space-y-5">
+        <CveTargets />
         <section className="max-w-2xl rounded-lg border border-edge bg-surface p-5">
           <div className="flex items-center gap-2 mb-2">
             <KeyRound size={16} className="text-brand" />

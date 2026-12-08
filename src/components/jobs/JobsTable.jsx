@@ -14,6 +14,7 @@ const COLUMNS = [
     </span>
   ) },
   { key: 'subject_type', label: 'Subject', render: (v, row) => (v ? `${v} ${row.subject_id}` : '—') },
+  { key: 'created_by', label: 'Started by', render: v => v ?? '—' },
   { key: 'attempts',   label: 'Attempts' },
   { key: 'claimed_by', label: 'Worker', render: v => v ?? '—' },
   { key: 'created_at', label: 'Created', render: formatTime },

@@ -7,6 +7,8 @@ import {
 import { useAuth } from '../auth/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { activeModules } from '../modules'
+import { useQuery } from '@tanstack/react-query'
+import { fetchUsageAccess } from '../api/audit'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import MergeRequestsMenu from './mergeRequests/MergeRequestsMenu'
 // For the navigation items in the sidebar, ex. nodes, sites etc under network
@@ -44,6 +46,10 @@ export default function Sidebar({ collapsed, onToggle }) {
   const email = profile?.email || null
 
   const modules = activeModules()
+
+  // The pages that are only there for some: an older backend answers 404 and they stay hidden.
+  const usage = useQuery({ queryKey: ['audit-usage-access'], queryFn: fetchUsageAccess, retry: false, staleTime: 300_000 })
+  const offered = { usage: usage.data?.available === true }
 
   const findActiveSection = () =>
     modules.find(m =>
@@ -119,7 +125,9 @@ export default function Sidebar({ collapsed, onToggle }) {
 
               <div className="overflow-hidden transition-all duration-200 ease-in-out" style={{ maxHeight: isOpen ? '600px' : '0' }}>
                 <div className="space-y-0.5 pt-0.5">
-                  {m.nav?.map(item => <NavItem key={item.to} {...item} collapsed={collapsed} />)}
+                  {m.nav?.filter(item => !item.needs || offered[item.needs]).map(({ needs: _needs, ...item }) => (
+                    <NavItem key={item.to} {...item} collapsed={collapsed} />
+                  ))}
                 </div>
               </div>
             </div>
@@ -140,6 +148,7 @@ export default function Sidebar({ collapsed, onToggle }) {
               <button
                 className="flex items-center gap-2 min-w-0 flex-1 rounded text-subtle hover:text-content transition-colors"
                 title={fullName || label}
+                data-trail="User menu"
               >
                 <UserCircle size={20} className="shrink-0" />
                 {!collapsed && <span className="text-[12px] truncate">{label}</span>}

@@ -21,9 +21,16 @@ export function useQueryParams(defaults, { fold = [] } = {}) {
     }, { replace: true })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, for the address the page was opened with
 
+  // A default that is a list reads every value of the key (`?site=hq&site=lund`), so one value in an address that
+  // was made before the key took several is a list of one.
   const params = useMemo(() => {
     const result = { ...defaultsRef.current }
     for (const key of Object.keys(defaultsRef.current)) {
+      if (Array.isArray(defaultsRef.current[key])) {
+        const all = searchParams.getAll(key).filter(value => value !== '')
+        if (all.length > 0) result[key] = all
+        continue
+      }
       const raw = searchParams.get(key)
       if (raw !== null) {
         result[key] = typeof defaultsRef.current[key] === 'number' ? Number(raw) : raw
@@ -36,7 +43,11 @@ export function useQueryParams(defaults, { fold = [] } = {}) {
     setSearchParams(prev => {
       const next = new URLSearchParams(prev)
       for (const [k, v] of Object.entries(updates)) {
-        if (v === undefined || v === null || v === '') {
+        if (Array.isArray(v)) {
+          next.delete(k)
+          v.filter(value => value !== '' && value !== null && value !== undefined)
+            .forEach(value => next.append(k, String(value)))
+        } else if (v === undefined || v === null || v === '') {
           next.delete(k)
         } else {
           next.set(k, String(v))

@@ -7,7 +7,7 @@ import { AutopilotModule }  from './autopilot'
 import { ZtpModule }        from './ztp'
 import { SettingsModule }   from './settings'
 import { ActivityModule }   from './activity'
-import { CveModule }        from './cve'
+import { VulnerabilitiesModule } from './vulnerabilities'
 import { SamruaiModule }    from './samruai'
 import { hasService }       from '../services'
 
@@ -26,7 +26,8 @@ import { hasService }       from '../services'
  *   icon:      LucideIcon      — section icon
  *   requires?: string          — a service from GET /api/v1/services; the module
  *                                is only shown when ACEX lists it (see services.js)
- *   nav:    [{ to, text, icon }]
+ *   nav:    [{ to, text, icon, needs? }]
+ *            needs = string       (shown only when the sidebar finds it offered, such as 'usage')
  *   routes: [{ path, load?, placeholder? }]
  *            load = () => import('...')   (code-split page)
  *            placeholder = string         (renders a "Coming soon" stub)
@@ -40,7 +41,7 @@ export const MODULES = [
   ComplianceModule,
   AutopilotModule,
   ZtpModule,
-  CveModule,
+  VulnerabilitiesModule,
   SamruaiModule,
   ActivityModule,
   SettingsModule,

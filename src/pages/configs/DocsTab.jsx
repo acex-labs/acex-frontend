@@ -5,6 +5,27 @@ import { fetchComponentCatalog } from '../../api/configComponents'
 import CatalogPanel from '../../components/configMap/CatalogPanel'
 import { useTheme } from '../../context/ThemeContext'
 
+// What the field takes, as text for the Values column: the choices it is limited to, the choices it is documented
+// to take (nothing rejects another), or its range. Null when the backend has nothing to say about it.
+function valuesText(f) {
+  if (f.enum_values?.length) return f.enum_values.join(', ')
+  if (f.allowed_values?.length) return f.allowed_values.join(', ')
+  if (f.min_value != null && f.max_value != null) return `${f.min_value}–${f.max_value}`
+  return null
+}
+
+function exampleValue(f) {
+  const first = f.enum_values?.[0] ?? f.allowed_values?.[0]
+  if (first !== undefined) {
+    if (f.type === 'integer') return first
+    return f.type.startsWith('list[') ? `["${first}"]` : `"${first}"`
+  }
+  if (f.type === 'integer') return String(f.min_value ?? 0)
+  if (f.type === 'boolean') return 'True'
+  if (f.is_reference) return 'some_component'
+  return '"..."'
+}
+
 function exampleCode(component) {
   const req  = component.fields.filter(f => f.required)
   const opt  = component.fields.filter(f => !f.required)
@@ -12,24 +33,12 @@ function exampleCode(component) {
 
   const lines = [`${varName} = ${component.name}(`]
   for (const f of req) {
-    const ex = f.enum_values?.length
-      ? `"${f.enum_values[0]}"`
-      : f.type === 'integer' ? '0'
-      : f.type === 'boolean' ? 'True'
-      : f.is_reference ? 'some_component'
-      : '"..."'
-    lines.push(`    ${f.name}=${ex},`)
+    lines.push(`    ${f.name}=${exampleValue(f)},`)
   }
   if (opt.length) {
     lines.push('    # Optional fields:')
     for (const f of opt.slice(0, 4)) {
-      const ex = f.enum_values?.length
-        ? `"${f.enum_values[0]}"`
-        : f.type === 'integer' ? '0'
-        : f.type === 'boolean' ? 'True'
-        : f.is_reference ? 'some_component'
-        : '"..."'
-      lines.push(`    # ${f.name}=${ex},`)
+      lines.push(`    # ${f.name}=${exampleValue(f)},`)
     }
     if (opt.length > 4) lines.push(`    # … ${opt.length - 4} more`)
   }
@@ -94,9 +103,7 @@ function ComponentDetail({ component }) {
                     : <span className="text-subtle/40">—</span>}
                 </td>
                 <td className="px-4 py-2 text-[11px] text-subtle">
-                  {f.enum_values?.length
-                    ? f.enum_values.join(', ')
-                    : '—'}
+                  {valuesText(f) ?? '—'}
                 </td>
               </tr>
             ))}

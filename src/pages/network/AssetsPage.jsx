@@ -6,8 +6,13 @@ import { fetchAssets, fetchAssetClusters } from '../../api/inventory'
 import { apiFetch } from '../../api/client'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import { useBulkSelect } from '../../hooks/useBulkSelect'
+import { useAssetFilterOptions } from '../../hooks/useFilterOptions'
+import { useListFilters } from '../../hooks/useListFilters'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
+import ListTabs from '../../components/table/ListTabs'
+import FilterPanel from '../../components/table/FilterPanel'
+import FilterChips from '../../components/table/FilterChips'
 import DataTable from '../../components/table/DataTable'
 import Pagination from '../../components/table/Pagination'
 import BulkSelectionTray from '../../components/bulk/BulkSelectionTray'
@@ -16,22 +21,40 @@ import BulkConfirmModal from '../../components/bulk/BulkConfirmModal'
 import CreateAssetModal from '../../components/assets/CreateAssetModal'
 import CreateAssetClusterModal from '../../components/assets/CreateAssetClusterModal'
 
+// A filter that takes several values is a list in the address (`?vendor=cisco&vendor=juniper`), and an asset matches
+// any of them. `name` is the cluster view's filter. Assigned has its own buttons above the list.
 const DEFAULTS = {
   view: 'assets',
-  q: '', name: '',
+  q: '', name: '', serial_number: '',
+  vendor: [], os: [], hardware_model: [], ned_id: [],
   assigned: '',
   sort: 'vendor', order: 'asc', limit: 50, offset: 0,
 }
 
-// Addresses from before the one search box named a field each; their text is searched for in every field now.
-const OLD_ASSET_FILTERS = ['serial_number', 'vendor', 'os']
+// The quick search, in the toolbar and first in the Filters tab.
+const SEARCH = {
+  key: 'q', label: 'Search', search: true,
+  placeholder: 'Search assets…',
+  hint: 'Matches serial number, vendor, hardware model, operating system and its version, and driver.',
+}
 
-const ASSET_FILTERS = [
-  {
-    key: 'q', label: 'Search assets…', search: true,
-    hint: 'Matches serial number, vendor, hardware model, operating system and its version, and driver.',
-  },
-]
+const ASSET_FILTERS = [SEARCH]
+
+// The Filters tab of the assets. Vendor, model, OS and driver are whole values picked from what the inventory has;
+// the serial number is typed and matches a part of it, as the server does.
+function assetFields({ vendor, hardware_model, os, ned_id }) {
+  return [
+    SEARCH,
+    { section: 'Hardware', key: 'vendor', label: 'Vendor', type: 'multiselect', options: vendor },
+    { section: 'Hardware', key: 'hardware_model', label: 'Model', type: 'multiselect', options: hardware_model },
+    {
+      section: 'Hardware', key: 'serial_number', label: 'Serial number', type: 'text',
+      hint: 'Matches a part of the serial number.',
+    },
+    { section: 'Software', key: 'os', label: 'OS', type: 'multiselect', options: os },
+    { section: 'Software', key: 'ned_id', label: 'Driver', type: 'multiselect', options: ned_id },
+  ]
+}
 
 const CLUSTER_FILTERS = [
   { key: 'name', label: 'Name', width: '180px' },
@@ -61,7 +84,9 @@ const VIEWS = [
 export default function AssetsPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [params, setParams] = useQueryParams(DEFAULTS, { fold: OLD_ASSET_FILTERS })
+  const [params, setParams] = useQueryParams(DEFAULTS)
+  const fields = assetFields(useAssetFilterOptions())
+  const { tab, setTab, setFilters, applyFilters, activeCount } = useListFilters(fields, params, setParams)
   const [showActionsModal, setShowActionsModal] = useState(false)
   const [actionSpec, setActionSpec] = useState(null)
   const [showCreateAsset, setShowCreateAsset] = useState(false)
@@ -128,7 +153,10 @@ export default function AssetsPage() {
     queryClient.invalidateQueries({ queryKey: ['assets'] })
   }
 
-  const switchView = (view) => setParams({ view, offset: 0, sort: DEFAULTS.sort, order: DEFAULTS.order })
+  const switchView = (view) => {
+    setTab('results')
+    setParams({ view, offset: 0, sort: DEFAULTS.sort, order: DEFAULTS.order })
+  }
 
   const total = isAssetsView ? assetsTotal : clustersTotal
 
@@ -181,90 +209,99 @@ export default function AssetsPage() {
         ))}
       </div>
 
-      {isAssetsView && (
-        <div className="flex items-center gap-1.5 px-4 py-2 border-b border-edge shrink-0">
-          {[
-            { value: '',      label: 'All' },
-            { value: 'true',  label: 'Assigned' },
-            { value: 'false', label: 'Unassigned', count: unassignedCount },
-          ].map(({ value, label, count }) => (
-            <button
-              key={value}
-              onClick={() => setParams({ assigned: value, offset: 0 })}
-              className={[
-                'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors',
-                params.assigned === value
-                  ? 'bg-brand/10 border-brand/40 text-brand'
-                  : 'border-edge text-subtle hover:text-content hover:border-edge/80',
-              ].join(' ')}
-            >
-              {label}
-              {count != null && count > 0 && (
-                <span className={[
-                  'inline-flex items-center justify-center rounded-full px-1.5 min-w-[18px] text-[10px] font-semibold',
-                  params.assigned === value
-                    ? 'bg-brand/20 text-brand'
-                    : 'bg-amber-500/15 text-amber-500',
-                ].join(' ')}>
-                  {count}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+      {isAssetsView && <ListTabs tab={tab} onTab={setTab} total={assetsTotal} activeFilters={activeCount} />}
 
-      <TableToolbar
-        filters={isAssetsView ? ASSET_FILTERS : CLUSTER_FILTERS}
-        values={isAssetsView ? { q: params.q } : { name: params.name }}
-        onChange={vals => setParams({ ...vals, offset: 0 })}
-      />
-
-      {isAssetsView && bulk.bulkMode && (
-        <BulkSelectionTray
-          selectedCount={bulk.selectedIds.size}
-          totalMatching={assetsTotal}
-          selectingAll={bulk.selectingAll}
-          selectAllProgress={bulk.selectAllProgress}
-          onSelectAllMatching={bulk.handleSelectAllMatching}
-          onCancelSelectAll={() => { bulk.cancelSelectAll.current = true }}
-          onClearSelection={bulk.clearSelection}
-          onApplyAction={() => setShowActionsModal(true)}
-          entity="asset"
-        />
-      )}
-
-      {isAssetsView ? (
-        <DataTable
-          columns={ASSET_COLUMNS}
-          data={assets}
-          isLoading={isLoading}
-          sortKey={params.sort}
-          sortOrder={params.order}
-          onSort={(key, order) => setParams({ sort: key, order, offset: 0 })}
-          onRowClick={bulk.bulkMode ? undefined : row => navigate(`/network/assets/${row.id}`)}
-          selection={bulk.bulkMode ? {
-            ids: bulk.selectedIds,
-            onToggle: bulk.toggleId,
-            onToggleAll: bulk.toggleAll,
-            allSelected: bulk.allVisibleSelected(assets),
-          } : undefined}
-        />
+      {isAssetsView && tab === 'filters' ? (
+        <FilterPanel fields={fields} values={params} onApply={applyFilters} />
       ) : (
-        <DataTable
-          columns={CLUSTER_COLUMNS}
-          data={clusters}
-          isLoading={clustersLoading}
-          onRowClick={row => navigate(`/network/asset-clusters/${row.id}`)}
-        />
-      )}
+        <>
+          {isAssetsView && (
+            <div className="flex items-center gap-1.5 px-4 py-2 border-b border-edge shrink-0">
+              {[
+                { value: '',      label: 'All' },
+                { value: 'true',  label: 'Assigned' },
+                { value: 'false', label: 'Unassigned', count: unassignedCount },
+              ].map(({ value, label, count }) => (
+                <button
+                  key={value}
+                  onClick={() => setParams({ assigned: value, offset: 0 })}
+                  className={[
+                    'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors',
+                    params.assigned === value
+                      ? 'bg-brand/10 border-brand/40 text-brand'
+                      : 'border-edge text-subtle hover:text-content hover:border-edge/80',
+                  ].join(' ')}
+                >
+                  {label}
+                  {count != null && count > 0 && (
+                    <span className={[
+                      'inline-flex items-center justify-center rounded-full px-1.5 min-w-[18px] text-[10px] font-semibold',
+                      params.assigned === value
+                        ? 'bg-brand/20 text-brand'
+                        : 'bg-amber-500/15 text-amber-500',
+                    ].join(' ')}>
+                      {count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
 
-      <Pagination
-        offset={params.offset}
-        limit={params.limit}
-        total={total}
-        onChange={offset => setParams({ offset })}
-      />
+          <TableToolbar
+            filters={isAssetsView ? ASSET_FILTERS : CLUSTER_FILTERS}
+            values={isAssetsView ? { q: params.q } : { name: params.name }}
+            onChange={vals => setParams({ ...vals, offset: 0 })}
+          />
+          {isAssetsView && <FilterChips fields={fields} values={params} onChange={setFilters} />}
+
+          {isAssetsView && bulk.bulkMode && (
+            <BulkSelectionTray
+              selectedCount={bulk.selectedIds.size}
+              totalMatching={assetsTotal}
+              selectingAll={bulk.selectingAll}
+              selectAllProgress={bulk.selectAllProgress}
+              onSelectAllMatching={bulk.handleSelectAllMatching}
+              onCancelSelectAll={() => { bulk.cancelSelectAll.current = true }}
+              onClearSelection={bulk.clearSelection}
+              onApplyAction={() => setShowActionsModal(true)}
+              entity="asset"
+            />
+          )}
+
+          {isAssetsView ? (
+            <DataTable
+              columns={ASSET_COLUMNS}
+              data={assets}
+              isLoading={isLoading}
+              sortKey={params.sort}
+              sortOrder={params.order}
+              onSort={(key, order) => setParams({ sort: key, order, offset: 0 })}
+              onRowClick={bulk.bulkMode ? undefined : row => navigate(`/network/assets/${row.id}`)}
+              selection={bulk.bulkMode ? {
+                ids: bulk.selectedIds,
+                onToggle: bulk.toggleId,
+                onToggleAll: bulk.toggleAll,
+                allSelected: bulk.allVisibleSelected(assets),
+              } : undefined}
+            />
+          ) : (
+            <DataTable
+              columns={CLUSTER_COLUMNS}
+              data={clusters}
+              isLoading={clustersLoading}
+              onRowClick={row => navigate(`/network/asset-clusters/${row.id}`)}
+            />
+          )}
+
+          <Pagination
+            offset={params.offset}
+            limit={params.limit}
+            total={total}
+            onChange={offset => setParams({ offset })}
+          />
+        </>
+      )}
 
       {showActionsModal && (
         <BulkAssetActionsModal

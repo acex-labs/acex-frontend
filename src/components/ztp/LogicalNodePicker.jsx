@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { fetchLogicalNodes } from '../../api/inventory'
 import { useDebounce } from '../../hooks/useDebounce'
+import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
 
 const INPUT_CLS = 'h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content placeholder:text-subtle focus:outline-none focus:border-brand/50 transition-colors'
 
@@ -33,6 +34,8 @@ export default function LogicalNodePicker({ asset, siteFilter, onSiteFilterChang
   const [search, setSearch] = useState('')
   const q = useDebounce(search.trim(), 250)
   const site = useDebounce(siteFilter.trim(), 300)
+  // The server matches a site by its whole name, so the site is chosen from the sites there are.
+  const { sites } = useSiteRegionNames({ site: siteFilter }, { regions: false })
 
   // Planned = logical nodes without a node instance. Loaded up front — these are the likely targets.
   const { data: planned = [], isLoading } = useQuery({
@@ -69,12 +72,15 @@ export default function LogicalNodePicker({ asset, siteFilter, onSiteFilterChang
             className={`${INPUT_CLS} w-full pl-6`}
           />
         </div>
-        <input
+        <select
           value={siteFilter}
           onChange={e => onSiteFilterChange(e.target.value)}
-          placeholder="Site…"
+          aria-label="Site"
           className={`${INPUT_CLS} w-full`}
-        />
+        >
+          <option value="">All sites</option>
+          {sites.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
       </div>
 
       <div className="flex-1 overflow-auto">

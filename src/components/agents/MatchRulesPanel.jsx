@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
 import { apiFetch } from '../../api/client'
+import { useNodeFilterOptions } from '../../hooks/useNodeFilterOptions'
+import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
+import { ADMIN_STATUSES, PROVISION_STATUSES } from '../nodes/nodeStatus'
+import SuggestInput from '../ui/SuggestInput'
 
 const RULE_FIELDS = [
   { key: 'region', label: 'Region' },
@@ -14,11 +18,19 @@ const RULE_FIELDS = [
 
 const EMPTY_RULE = { region: '', site: '', vendor: '', os: '', admin_status: '', provision_status: '', role: '' }
 
+// A rule matches these as written, so they are picked rather than typed.
+const STATUSES = { admin_status: ADMIN_STATUSES, provision_status: PROVISION_STATUSES }
+
+const FIELD_CLASS = 'w-full h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content placeholder:text-subtle/50 focus:outline-none focus:border-brand/50 transition-colors'
+
 export default function MatchRulesPanel({ rules = [], onAdd, onRemove }) {
   const [showModal, setShowModal] = useState(false)
   const [form, setForm] = useState(EMPTY_RULE)
   const [saving, setSaving] = useState(false)
   const [regions, setRegions] = useState([])
+  const { sites } = useSiteRegionNames({}, { regions: false })
+  const { role, vendor, os } = useNodeFilterOptions()
+  const suggestions = { site: sites, role, vendor, os }
 
   const handleOpen = () => {
     setForm(EMPTY_RULE)
@@ -100,7 +112,7 @@ export default function MatchRulesPanel({ rules = [], onAdd, onRemove }) {
             <div className="flex items-center justify-between px-5 py-4 border-b border-edge">
               <div>
                 <h3 className="text-sm font-semibold text-content">New Match Rule</h3>
-                <p className="text-[11px] text-subtle mt-0.5">Fill in fields to filter, or leave all empty to match all nodes.</p>
+                <p className="text-[11px] text-subtle mt-0.5">Fill in fields to filter, or leave all empty to match all nodes. Site, vendor, OS and role match the start of a value, in capitals or not.</p>
               </div>
               <button onClick={() => setShowModal(false)} className="p-1 rounded text-subtle hover:text-content hover:bg-surface-hi transition-colors">
                 <X size={14} />
@@ -114,7 +126,7 @@ export default function MatchRulesPanel({ rules = [], onAdd, onRemove }) {
                   <select
                     value={form.region}
                     onChange={e => setForm(p => ({ ...p, region: e.target.value }))}
-                    className="w-full h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content focus:outline-none focus:border-brand/50 transition-colors"
+                    className={FIELD_CLASS}
                   >
                     <option value="">— Any region —</option>
                     {regions.map(r => (
@@ -125,13 +137,26 @@ export default function MatchRulesPanel({ rules = [], onAdd, onRemove }) {
               ) : (
                 <div key={f.key}>
                   <label className="block text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1">{f.label}</label>
-                  <input
-                    type="text"
-                    value={form[f.key]}
-                    onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
-                    placeholder={`Any ${f.label.toLowerCase()}`}
-                    className="w-full h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content placeholder:text-subtle/50 focus:outline-none focus:border-brand/50 transition-colors"
-                  />
+                  {STATUSES[f.key] ? (
+                    <select
+                      aria-label={f.label}
+                      value={form[f.key]}
+                      onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
+                      className={FIELD_CLASS}
+                    >
+                      <option value="">— Any {f.label.toLowerCase()} —</option>
+                      {STATUSES[f.key].map(status => <option key={status} value={status}>{status}</option>)}
+                    </select>
+                  ) : (
+                    <SuggestInput
+                      aria-label={f.label}
+                      value={form[f.key]}
+                      onChange={value => setForm(p => ({ ...p, [f.key]: value }))}
+                      options={suggestions[f.key]}
+                      placeholder={`Any ${f.label.toLowerCase()}`}
+                      className={FIELD_CLASS}
+                    />
+                  )}
                 </div>
               ))}
             </div>

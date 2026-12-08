@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { X } from 'lucide-react'
-import { apiFetch } from '../../api/client'
+import NodePicker from '../operations/NodePicker'
 import { nodeSetErrorMessage } from './useAgentNodeSet'
 
 // `onRemoveAll` is optional — the "Remove all" action only shows when it's provided.
 export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], onAdd, onRemove, onRemoveAll, onBrowseResolved }) {
   const [showModal, setShowModal] = useState(false)
-  const [allNodes, setAllNodes] = useState([])
-  const [nodeFilter, setNodeFilter] = useState('')
-  const [selectedIds, setSelectedIds] = useState(new Set())
-  const [loading, setLoading] = useState(false)
+  const [selected, setSelected] = useState(new Map())
   const [saving, setSaving] = useState(false)
   const [explicitFilter, setExplicitFilter] = useState('')
   const [confirmRemoveAll, setConfirmRemoveAll] = useState(false)
@@ -21,44 +18,17 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
   const ruleMatchedCount = Math.max(0, resolvedCount - explicitCount)
 
   const handleOpen = () => {
-    setNodeFilter('')
-    setSelectedIds(new Set())
+    setSelected(new Map())
+    setError(null)
     setShowModal(true)
-    setLoading(true)
-    const alreadyMapped = new Set([...nodes, ...resolvedNodes])
-    apiFetch('/api/v1/inventory/node_instances?limit=1000')
-      .then(d => {
-        const list = d.items ?? (Array.isArray(d) ? d : [])
-        setAllNodes(list.filter(n => !alreadyMapped.has(n.id)))
-      })
-      .catch(() => setAllNodes([]))
-      .finally(() => setLoading(false))
-  }
-
-  const filteredNodes = allNodes.filter(n => {
-    if (!nodeFilter.trim()) return true
-    const q = nodeFilter.toLowerCase()
-    return (
-      String(n.id).includes(q) ||
-      (n.hostname || '').toLowerCase().includes(q) ||
-      (n.site || '').toLowerCase().includes(q)
-    )
-  })
-
-  const toggleNode = (id) => {
-    setSelectedIds(prev => {
-      const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
-      return next
-    })
   }
 
   const handleSave = async () => {
-    if (selectedIds.size === 0) return
+    if (selected.size === 0) return
     setSaving(true)
     setError(null)
     try {
-      await onAdd([...selectedIds])
+      await onAdd([...selected.keys()])
       setShowModal(false)
     } catch (e) {
       setError(nodeSetErrorMessage(e))
@@ -220,7 +190,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
           onClick={() => setShowModal(false)}
         >
           <div
-            className="bg-canvas border border-edge rounded-xl w-[600px] max-h-[80vh] flex flex-col shadow-2xl"
+            className="bg-canvas border border-edge rounded-xl w-[960px] max-w-[95vw] max-h-[85vh] flex flex-col shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-edge">
@@ -233,69 +203,13 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
               </button>
             </div>
 
-            <div className="px-5 py-3 border-b border-edge flex items-center gap-3">
-              <input
-                type="text"
-                placeholder="Search by hostname, site, ID..."
-                value={nodeFilter}
-                onChange={e => setNodeFilter(e.target.value)}
-                autoFocus
-                className="flex-1 h-7 px-2.5 text-xs rounded border border-edge bg-surface-hi text-content placeholder:text-subtle focus:outline-none focus:border-brand/50 transition-colors"
-              />
-              {filteredNodes.length > 0 && (
-                <button
-                  onClick={() => setSelectedIds(new Set(filteredNodes.map(n => n.id)))}
-                  className="text-xs text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
-                >
-                  Select all ({filteredNodes.length})
-                </button>
-              )}
-              {selectedIds.size > 0 && (
-                <button
-                  onClick={() => setSelectedIds(new Set())}
-                  className="text-xs text-subtle hover:text-content transition-colors"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            <div className="flex-1 overflow-auto">
-              {loading ? (
-                <div className="px-5 py-8 text-xs text-subtle text-center">Loading nodes…</div>
-              ) : filteredNodes.length === 0 ? (
-                <div className="px-5 py-8 text-xs text-subtle text-center">No available nodes</div>
-              ) : (
-                filteredNodes.map((node, i) => {
-                  const sel = selectedIds.has(node.id)
-                  return (
-                    <div
-                      key={node.id}
-                      onClick={() => toggleNode(node.id)}
-                      className="flex items-center gap-3 px-5 py-2 border-b border-edge/50 last:border-0 cursor-pointer transition-colors"
-                      style={{ backgroundColor: sel ? 'rgba(12,165,233,0.06)' : (i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.01)') }}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={sel}
-                        readOnly
-                        className="accent-brand pointer-events-none w-3.5 h-3.5"
-                      />
-                      <span className="text-xs font-mono text-subtle w-12">#{node.id}</span>
-                      <span className="text-xs text-content">{node.hostname || '—'}</span>
-                      {node.site && <span className="text-xs text-subtle">({node.site})</span>}
-                      {node.vendor && <span className="text-xs text-subtle/50 ml-auto">{node.vendor}</span>}
-                    </div>
-                  )
-                })
-              )}
+            <div className="flex-1 overflow-auto p-4">
+              <NodePicker selected={selected} onChange={setSelected} taken={new Set([...nodes, ...resolvedNodes])} />
             </div>
 
             <div className="flex items-center justify-between px-5 py-4 border-t border-edge">
               {error ? (
                 <span className="text-xs text-red-400">{error}</span>
-              ) : selectedIds.size > 0 ? (
-                <span className="text-xs text-subtle">{selectedIds.size} selected</span>
               ) : (
                 <span />
               )}
@@ -308,10 +222,10 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
                 </button>
                 <button
                   onClick={handleSave}
-                  disabled={selectedIds.size === 0 || saving}
+                  disabled={selected.size === 0 || saving}
                   className="px-4 py-1.5 text-xs font-medium text-content bg-surface-hi hover:bg-edge rounded border border-edge transition-colors disabled:opacity-40"
                 >
-                  {saving ? 'Adding…' : `Add ${selectedIds.size || ''} node${selectedIds.size !== 1 ? 's' : ''}`}
+                  {saving ? 'Adding…' : `Add ${selected.size || ''} node${selected.size !== 1 ? 's' : ''}`}
                 </button>
               </div>
             </div>

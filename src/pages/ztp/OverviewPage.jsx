@@ -294,7 +294,7 @@ function Drawer({ onClose, children }) {
 
 export default function OverviewPage() {
   const navigate = useNavigate()
-  const [params, setParams] = useQueryParams(DEFAULTS)
+  const [params, setParams] = useQueryParams(DEFAULTS, { forget: ['node', 'claim'] })
   const selectedNode = params.node ? Number(params.node) : null
 
   const { data: counts } = useQuery({

@@ -4,6 +4,48 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.11.0",
+      "date": "2026-12-08",
+      "entries": [
+        {
+          "id": "20261208-choose-nodes-in-operations-with-the",
+          "kind": "added",
+          "title": "Choose nodes in Operations with the filters of the Nodes list",
+          "description": "The node picker under Operations > Run and in the workflow builder has a\nFilters button next to the search box: region, site, hostname, role, IP\naddress, vendor, OS and the three statuses, several values at a time.\n\"Select all matching\" takes the nodes those filters match. It replaces the\nregion list that was above the table.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261208-add-nodes-to-an-agent-with-the-filters",
+          "kind": "changed",
+          "title": "Add nodes to an agent with the filters of the Nodes list",
+          "description": "Add nodes, on collection and telemetry agents, now has the search, the\nFilters button and \"Select all matching\" of the node picker under\nOperations, so the nodes of some roles or operating systems can be picked\nout. It also lists every node: before, only the first 1,000 were offered.\nNodes the agent already covers are shown as added and cannot be picked again.\n\nWherever nodes are picked, \"Hide roles\" under Filters leaves out the roles\nyou name, such as access points, and the choice is kept until the tab is\nclosed.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261208-lists-remember-their-filters-until-you",
+          "kind": "changed",
+          "title": "Lists remember their filters until you close the tab",
+          "description": "Go to a node and back, or leave Nodes by the menu and return, and the list\nshows the same filters, sorting and page as before. This goes for every list\nthat keeps its filters in the address. A link with filters of its own is used\nas it is, and filters you remove stay removed.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261208-suggestions-when-writing-a-match-rule",
+          "kind": "changed",
+          "title": "Match rules suggest values as you type",
+          "description": "A new match rule on a collection or telemetry agent now suggests the sites,\nvendors, operating systems and roles your nodes have, and the two statuses are\npicked from a list. Site, vendor, OS and role match the start of a value,\nwhether written in capitals or not.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        }
+      ]
+    },
+    {
       "version": "0.10.0",
       "date": "2026-12-07",
       "entries": [

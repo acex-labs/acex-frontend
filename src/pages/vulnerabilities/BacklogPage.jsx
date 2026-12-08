@@ -54,7 +54,7 @@ const COLUMNS = [
 ]
 
 export default function BacklogPage() {
-  const [params, setParams] = useQueryParams(DEFAULTS)
+  const [params, setParams] = useQueryParams(DEFAULTS, { forget: ['cve'] })
   const showResolved = params.show === 'resolved'
   const { cve: openId, show, ...listParams } = params
   const query = { ...listParams, backlog: true, resolved: showResolved ? undefined : false, sort: 'backlog' }

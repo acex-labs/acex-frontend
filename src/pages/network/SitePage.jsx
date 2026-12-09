@@ -21,11 +21,8 @@ import {
   fetchContacts,
   createContactAssignment,
   deleteContactAssignment,
-  fetchRegions,
-  fetchRegionAssignments,
-  createRegionAssignment,
-  deleteRegionAssignment,
 } from '../../api/inventory'
+import PlacementPicker from '../../components/sites/PlacementPicker'
 import { fetchSiteCompliance } from '../../api/compliance'
 import { usePageAiContext } from '../../context/AiContext'
 import SiteMap from '../../components/map/SiteMap'
@@ -42,7 +39,7 @@ const TABS = [
   { key: 'topology',   label: 'Topology' },
 ]
 
-function buildSiteContext(site, regions, nodeCount) {
+function buildSiteContext(site, nodeCount) {
   if (!site) return ''
   const rows = [
     `Name: ${site.name}`,
@@ -51,7 +48,8 @@ function buildSiteContext(site, regions, nodeCount) {
     site.city    ? `City: ${site.city}` : null,
     site.country ? `Country: ${site.country}` : null,
     site.latitude != null ? `Coordinates: ${site.latitude}, ${site.longitude}` : null,
-    regions.length > 0   ? `Regions: ${regions.join(', ')}` : null,
+    site.region            ? `Region: ${site.region}` : null,
+    site.availability_zone ? `Availability zone: ${site.availability_zone}` : null,
     nodeCount != null    ? `Node instances: ${nodeCount}` : null,
   ].filter(Boolean)
   return `Site:\n${rows.map(r => `  ${r}`).join('\n')}`
@@ -289,126 +287,83 @@ function ContactsCard({ siteName }) {
   )
 }
 
-function RegionRow({ region, onRemove, removing }) {
-  return (
-    <div className="flex items-center gap-2 py-1.5 group">
-      <RegionBadge name={region.display_name || region.name} />
-      <button
-        onClick={() => onRemove(region.assignmentId)}
-        disabled={removing}
-        title="Remove region"
-        className="opacity-0 group-hover:opacity-100 p-0.5 text-subtle hover:text-red-400 transition-all shrink-0 disabled:opacity-30"
-      >
-        <X size={11} />
-      </button>
-    </div>
-  )
-}
-
-function RegionsCard({ siteId, siteName }) {
+// Where the site is: a region directly, an availability zone of one, or nowhere. A site is in one place only.
+function PlacementCard({ site }) {
   const queryClient = useQueryClient()
-  const [showPicker, setShowPicker] = useState(false)
-  const [filter, setFilter] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [placement, setPlacement] = useState(null)
 
-  const { data: assignments, isLoading: loadingAssignments } = useQuery({
-    queryKey: ['site-regions', siteId],
-    queryFn: () => fetchRegionAssignments({ site_name: siteName }),
-    enabled: !!siteName,
-  })
-
-  const { data: allRegionsData } = useQuery({
-    queryKey: ['regions-all'],
-    queryFn: () => fetchRegions({ limit: 1000 }),
-    enabled: !!siteName,
-  })
-
-  const allRegions = allRegionsData?.items ?? []
-  const assignmentList = Array.isArray(assignments) ? assignments : []
-  const assignedNames = new Set(assignmentList.map(a => a.region_name))
-  const assignedRegions = assignmentList.map(a => {
-    const region = allRegions.find(r => r.name === a.region_name)
-    return { name: a.region_name, display_name: region?.display_name, assignmentId: a.id }
-  })
-  const availableRegions = allRegions.filter(r => !assignedNames.has(r.name))
-  const filteredAvailable = filter
-    ? availableRegions.filter(r => (r.display_name || r.name).toLowerCase().includes(filter.toLowerCase()))
-    : availableRegions
-
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['site-regions', siteId] })
-
-  const addMutation = useMutation({
-    mutationFn: (region_name) => createRegionAssignment({ region_name, site_name: siteName }),
+  const mutation = useMutation({
+    mutationFn: (next) => updateSite(site.id, next),
     onSuccess: () => {
-      invalidate()
-      setFilter('')
-      setShowPicker(false)
+      queryClient.invalidateQueries({ queryKey: ['site', String(site.id)] })
+      queryClient.invalidateQueries({ queryKey: ['sites'] })
+      setEditing(false)
     },
   })
 
-  const removeMutation = useMutation({
-    mutationFn: deleteRegionAssignment,
-    onSuccess: invalidate,
-  })
-
-  if (loadingAssignments) return null
+  const startEdit = () => {
+    setPlacement({ region: site.availability_zone ? null : site.region, availability_zone: site.availability_zone })
+    mutation.reset()
+    setEditing(true)
+  }
 
   return (
     <div className="bg-surface border border-edge rounded-md overflow-hidden">
       <div className="px-4 py-2.5 border-b border-edge flex items-center justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-widest text-subtle">Regions</h3>
-        <button
-          onClick={() => setShowPicker(p => !p)}
-          className="flex items-center gap-1 text-[10px] text-subtle hover:text-content transition-colors"
-        >
-          <Plus size={10} />
-          Add
-        </button>
-      </div>
-
-      {showPicker && (
-        <div className="border-b border-edge px-3 py-2 space-y-1.5">
-          <input
-            value={filter}
-            onChange={e => setFilter(e.target.value)}
-            placeholder="Filter regions…"
-            autoFocus
-            className="w-full bg-surface-hi border border-edge rounded px-2.5 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors"
-          />
-          <div className="max-h-40 overflow-y-auto rounded border border-edge bg-canvas">
-            {filteredAvailable.length === 0 ? (
-              <div className="px-3 py-2 text-xs text-subtle">
-                {availableRegions.length === 0 ? 'All regions assigned.' : 'No matches.'}
-              </div>
-            ) : (
-              filteredAvailable.map(r => (
-                <button
-                  key={r.id ?? r.name}
-                  onClick={() => addMutation.mutate(r.name)}
-                  disabled={addMutation.isPending}
-                  className="w-full text-left px-3 py-2 text-xs border-b border-edge/50 last:border-0 hover:bg-surface-hi transition-colors disabled:opacity-50"
-                >
-                  <span className="text-content font-medium">{r.display_name || r.name}</span>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className="px-4 py-1">
-        {assignedRegions.length === 0 && !showPicker ? (
-          <div className="py-2.5 text-xs text-subtle">No regions assigned.</div>
-        ) : (
-          assignedRegions.map(r => (
-            <RegionRow
-              key={r.assignmentId}
-              region={r}
-              onRemove={removeMutation.mutate}
-              removing={removeMutation.isPending}
-            />
-          ))
+        <h3 className="text-[10px] font-semibold uppercase tracking-widest text-subtle">Region</h3>
+        {!editing && (
+          <button
+            onClick={startEdit}
+            className="flex items-center gap-1 text-[10px] text-subtle hover:text-content transition-colors"
+          >
+            <Pencil size={10} />
+            Change
+          </button>
         )}
       </div>
+
+      {editing ? (
+        <div className="px-3 py-2 space-y-2">
+          <PlacementPicker
+            value={placement}
+            onChange={setPlacement}
+            className="w-full bg-surface-hi border border-edge rounded px-2.5 py-1.5 text-xs text-content outline-none focus:border-brand/50 transition-colors"
+          />
+          {mutation.isError && <p className="text-[11px] text-red-400">Failed to place the site.</p>}
+          <div className="flex justify-end gap-2">
+            <button
+              onClick={() => setEditing(false)}
+              className="px-2.5 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={() => mutation.mutate(placement)}
+              disabled={mutation.isPending}
+              className="px-2.5 py-1 rounded text-[11px] bg-brand text-white font-semibold disabled:opacity-40 transition-opacity"
+            >
+              {mutation.isPending ? 'Saving…' : 'Save'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="px-4 py-2.5 flex flex-wrap items-center gap-2">
+          {site.region ? (
+            <>
+              <RegionBadge name={site.region} />
+              {site.availability_zone && (
+                <>
+                  <ChevronRight size={11} className="text-subtle" />
+                  <RegionBadge name={site.availability_zone} />
+                </>
+              )}
+            </>
+          ) : (
+            <span className="text-xs text-subtle">In no region.</span>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -507,7 +462,7 @@ function OverviewTab({ site, siteId, nodeCount, editing, draft, onDraftChange, o
           <div className="text-[10px] uppercase tracking-widest text-subtle mt-0.5">Node Instances</div>
         </button>
 
-        <RegionsCard siteId={siteId} siteName={site.name} />
+        <PlacementCard site={site} />
 
         <ContactsCard siteName={site.name} />
       </div>
@@ -628,13 +583,6 @@ export default function SitePage() {
 
   const siteName = site?.name
 
-  const { data: assignmentsData } = useQuery({
-    queryKey: ['site-regions', id],
-    queryFn: () => fetchRegionAssignments({ site_name: siteName }),
-    enabled: !!siteName,
-  })
-  const regions = (Array.isArray(assignmentsData) ? assignmentsData : []).map(a => a.region_name)
-
   const updateMutation = useMutation({
     mutationFn: (patch) => updateSite(id, patch),
     onSuccess: () => {
@@ -698,7 +646,7 @@ export default function SitePage() {
   usePageAiContext({
     pageName: `Site: ${site?.display_name || site?.name || id}`,
     tabName: TABS.find(t => t.key === activeTab)?.label,
-    context: activeTab === 'overview' ? buildSiteContext(site, regions, nodeCount) : '',
+    context: activeTab === 'overview' ? buildSiteContext(site, nodeCount) : '',
   })
 
   return (

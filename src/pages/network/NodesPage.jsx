@@ -51,7 +51,8 @@ const COLUMNS = [
   { key: 'admin_status',     label: 'Admin',        sortable: true },
   { key: 'provision_status', label: 'Provisioning', sortable: true },
   { key: 'ned_id',   label: 'Driver', sortable: true },
-  { key: 'regions',  label: 'Regions', render: (v) => v?.join(', ') || '—' },
+  { key: 'region', label: 'Region', render: v => v || '—' },
+  { key: 'availability_zone', label: 'Availability Zone', render: v => v || '—' },
   { key: 'id',       label: 'ID', sortable: true },
   { key: 'collection', label: 'Collection', render: collectionCell },
   {
@@ -62,7 +63,7 @@ const COLUMNS = [
 ]
 
 // What the list shows until someone chooses.
-const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'regions', 'id']
+const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'region', 'id']
 
 export default function NodesPage() {
   const navigate = useNavigate()

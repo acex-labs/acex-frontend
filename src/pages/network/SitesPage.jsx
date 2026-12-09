@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { Layers, Plus } from 'lucide-react'
-import { fetchSites } from '../../api/inventory'
+import { fetchAvailabilityZones, fetchSites } from '../../api/inventory'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
 import { useSiteFilterOptions } from '../../hooks/useFilterOptions'
@@ -23,7 +23,7 @@ import CreateSiteModal from '../../components/sites/CreateSiteModal'
 // any of them.
 const DEFAULTS = {
   q: '', name: '',
-  region: [], country: [], city: [],
+  region: [], availability_zone: [], country: [], city: [],
   sort: 'name', order: 'asc', limit: 50, offset: 0,
 }
 
@@ -34,12 +34,13 @@ const SEARCH = {
   hint: 'Matches name, display name, city, country and address.',
 }
 
-// The Filters tab. Region, country and city are whole values picked from what the inventory has; the name is typed
-// and matches a part of it, as the server does.
-function siteFields({ regions, country, city }) {
+// The Filters tab. Region, zone, country and city are whole values picked from what the inventory has; the name is
+// typed and matches a part of it, as the server does. A region holds its sites directly and through its zones.
+function siteFields({ regions, zones, country, city }) {
   return [
     SEARCH,
     { section: 'Location', key: 'region', label: 'Region', type: 'multiselect', options: regions },
+    { section: 'Location', key: 'availability_zone', label: 'Availability zone', type: 'multiselect', options: zones },
     { section: 'Location', key: 'country', label: 'Country', type: 'multiselect', options: country },
     { section: 'Location', key: 'city', label: 'City', type: 'multiselect', options: city },
     { section: 'Identity', key: 'name', label: 'Name', type: 'text', hint: 'Matches a part of the name.' },
@@ -51,6 +52,8 @@ const COLUMNS = [
   { key: 'display_name', label: 'Display Name' },
   { key: 'city',         label: 'City',         sortable: true },
   { key: 'country',      label: 'Country',      sortable: true },
+  { key: 'region',       label: 'Region' },
+  { key: 'availability_zone', label: 'Availability Zone' },
 ]
 
 export default function SitesPage() {
@@ -59,7 +62,13 @@ export default function SitesPage() {
   const [params, setParams] = useQueryParams(DEFAULTS)
   const { regions } = useSiteRegionNames(params, { sites: false })
   const { country, city } = useSiteFilterOptions()
-  const fields = siteFields({ regions, country, city })
+  const { data: zoneData } = useQuery({
+    queryKey: ['availability-zones'],
+    queryFn: () => fetchAvailabilityZones({ limit: 1000 }),
+    staleTime: 120_000,
+  })
+  const zones = (zoneData?.items ?? []).map(z => z.name).sort()
+  const fields = siteFields({ regions, zones, country, city })
   const { tab, setTab, setFilters, applyFilters, activeCount } = useListFilters(fields, params, setParams)
   const [showActionsModal, setShowActionsModal] = useState(false)
   const [showCreate, setShowCreate] = useState(false)

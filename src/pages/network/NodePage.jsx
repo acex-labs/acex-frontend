@@ -66,7 +66,8 @@ function buildOverviewContext(data) {
     section('Node Instance', [
       ['Admin status',     data.admin_status],
       ['Provision status', data.provision_status],
-      ['Regions', data.regions?.join(', ')],
+      ['Region', data.region],
+      ['Availability zone', data.availability_zone],
       ['Created', data.created_at ? new Date(data.created_at).toLocaleDateString('sv-SE') : null],
       ['Updated', data.updated_at ? new Date(data.updated_at).toLocaleDateString('sv-SE') : null],
     ]),
@@ -594,7 +595,8 @@ function OverviewTab({ data, nodeId, onChangeAsset, onChangeLogicalNode }) {
       <Card title="Node Instance" className="flex flex-col">
         <Field label="Admin status"     value={data.admin_status} />
         <Field label="Provision status" value={data.provision_status} />
-        <Field label="Regions" value={data.regions?.join(', ') || null} />
+        <Field label="Region" value={data.region} />
+        <Field label="Availability zone" value={data.availability_zone} />
         <Field label="Created" value={data.created_at ? new Date(data.created_at).toLocaleDateString('sv-SE') : null} />
         <Field label="Updated" value={data.updated_at ? new Date(data.updated_at).toLocaleDateString('sv-SE') : null} />
       </Card>

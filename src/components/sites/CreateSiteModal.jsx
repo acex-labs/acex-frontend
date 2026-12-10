@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
-import { X, Check } from 'lucide-react'
-import { createSite, createRegionAssignment, fetchRegions } from '../../api/inventory'
+import { useMutation } from '@tanstack/react-query'
+import { X } from 'lucide-react'
+import { createSite } from '../../api/inventory'
+import PlacementPicker from './PlacementPicker'
 
 const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors'
 
@@ -28,37 +29,17 @@ function FormField({ label, required, children }) {
 
 export default function CreateSiteModal({ onClose, onSuccess }) {
   const [values, setValues] = useState({})
-  const [selectedRegions, setSelectedRegions] = useState(new Set())
+  const [placement, setPlacement] = useState({ region: null, availability_zone: null })
   const setField = (key, val) => setValues(prev => ({ ...prev, [key]: val }))
 
-  const { data: regionsData } = useQuery({
-    queryKey: ['regions-picker'],
-    queryFn: () => fetchRegions({ limit: 200 }),
-  })
-  const regions = regionsData?.items ?? []
-
-  const toggleRegion = (name) => setSelectedRegions(prev => {
-    const next = new Set(prev)
-    next.has(name) ? next.delete(name) : next.add(name)
-    return next
-  })
-
   const mutation = useMutation({
-    mutationFn: async (payload) => {
-      const created = await createSite(payload)
-      await Promise.all(
-        Array.from(selectedRegions).map(region_name =>
-          createRegionAssignment({ region_name, site_name: created.name })
-        )
-      )
-      return created
-    },
+    mutationFn: createSite,
     onSuccess: (created) => { onSuccess(created); onClose() },
   })
 
   const submit = () => {
     const payload = Object.fromEntries(
-      Object.entries(values).filter(([, v]) => v !== undefined && v !== '')
+      Object.entries({ ...values, ...placement }).filter(([, v]) => v !== undefined && v !== '' && v !== null)
     )
     if (payload.latitude !== undefined) payload.latitude = Number(payload.latitude)
     if (payload.longitude !== undefined) payload.longitude = Number(payload.longitude)
@@ -91,26 +72,9 @@ export default function CreateSiteModal({ onClose, onSuccess }) {
             </FormField>
           ))}
 
-          {regions.length > 0 && (
-            <FormField label={`Regions (${selectedRegions.size} selected)`}>
-              <div className="border border-edge rounded max-h-36 overflow-y-auto">
-                {regions.map(r => (
-                  <button
-                    key={r.id ?? r.name}
-                    type="button"
-                    onClick={() => toggleRegion(r.name)}
-                    className={[
-                      'w-full text-left px-3 py-2 border-b border-edge/50 last:border-0 flex items-center gap-2 transition-colors',
-                      selectedRegions.has(r.name) ? 'bg-brand/10' : 'hover:bg-surface-hi',
-                    ].join(' ')}
-                  >
-                    <span className="text-xs text-content truncate flex-1">{r.display_name || r.name}</span>
-                    {selectedRegions.has(r.name) && <Check size={12} className="text-brand shrink-0" />}
-                  </button>
-                ))}
-              </div>
-            </FormField>
-          )}
+          <FormField label="Region or availability zone">
+            <PlacementPicker value={placement} onChange={setPlacement} className={INPUT_CLS} />
+          </FormField>
 
           {mutation.isError && (
             <p className="mt-2 text-[11px] text-red-400">Failed to create site.</p>

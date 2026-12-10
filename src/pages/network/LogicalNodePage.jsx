@@ -251,11 +251,12 @@ export default function LogicalNodePage() {
                     <Field label="Site"     value={node.site} />
                     <Field label="Sequence" value={node.sequence} />
                     <Field label="ID"       value={node.id} />
-                    {node.regions?.length > 0 && (
+                    {node.region && (
                       <div className="flex gap-4 py-2 items-center">
-                        <dt className="w-28 shrink-0 text-[11px] text-subtle">Regions</dt>
+                        <dt className="w-28 shrink-0 text-[11px] text-subtle">Region</dt>
                         <dd className="flex flex-wrap gap-1.5">
-                          {node.regions.map(r => <RegionBadge key={r} name={r} />)}
+                          <RegionBadge name={node.region} />
+                          {node.availability_zone && <RegionBadge name={node.availability_zone} />}
                         </dd>
                       </div>
                     )}

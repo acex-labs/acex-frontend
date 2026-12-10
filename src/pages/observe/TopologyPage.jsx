@@ -67,14 +67,14 @@ export default function TopologyPage() {
   }), [model, roles, visibleLayers, perspective, showUnmanaged])
 
   const graph = useMemo(() => {
-    const regionOf = n => TopologyModel.regionOf(n, regions)
+    const regionOf = TopologyModel.regionOf
     if (perspective === 'sites') {
       const box = { of: g => regionOf(g.members[0]), container: key => `region:${key}`, boxes: 'region-boxes' }
       return flow.groups(shown, { kind: 'site', groupOf: TopologyModel.siteOf, box, saved })
     }
     if (perspective === 'regions') return flow.groups(shown, { kind: 'region', groupOf: regionOf, saved })
     return flow.devices(shown, { kicker, saved })
-  }, [flow, shown, perspective, regions, saved])
+  }, [flow, shown, perspective, saved])
 
   // Drilling down narrows the scope; a group outside the region filter drops it.
   function handleNodeClick(target) {

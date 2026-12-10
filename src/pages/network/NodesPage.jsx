@@ -6,8 +6,7 @@ import { fetchNodes } from '../../api/inventory'
 import { apiFetch } from '../../api/client'
 import { buildQs } from '../../api/queryString'
 import { useQueryParams } from '../../hooks/useQueryParams'
-import { useSiteRegionNames } from '../../hooks/useSiteRegionFilters'
-import { useNodeFilterOptions } from '../../hooks/useNodeFilterOptions'
+import { useNodeFields, NODE_SEARCH } from '../../hooks/useNodeFields'
 import { useListFilters } from '../../hooks/useListFilters'
 import { useTableColumns } from '../../hooks/useTableColumns'
 import PageHeader from '../../components/ui/PageHeader'
@@ -25,7 +24,6 @@ import BulkSelectionTray from '../../components/bulk/BulkSelectionTray'
 import BulkActionsModal from '../../components/bulk/BulkActionsModal'
 import BulkConfirmModal from '../../components/bulk/BulkConfirmModal'
 import CreateNodeModal from '../../components/nodes/CreateNodeModal'
-import { ADMIN_STATUSES, PROVISION_STATUSES, COLLECTION_FILTER_OPTIONS } from '../../components/nodes/nodeStatus'
 
 // A filter that takes several values is a list in the address (`?site=hq&site=lund`), and a node matches any of them.
 const DEFAULTS = {
@@ -37,34 +35,6 @@ const DEFAULTS = {
 
 // An address from before the one search box named a field for the ID; the number is searched for in every field now.
 const OLD_FILTERS = ['id']
-
-// The quick search, in the toolbar and first in the Filters tab.
-const SEARCH = {
-  key: 'q', label: 'Search', search: true,
-  placeholder: 'Search nodes…',
-  hint: 'Matches hostname, IP address, serial number, hardware model, vendor, site and role. A number also matches the ID.',
-}
-
-// The Filters tab. Site, role, vendor and OS are whole values picked from what the inventory has; hostname and IP
-// address are typed and match the start or a part, as the server does.
-function nodeFields({ regions, sites, role, vendor, os }) {
-  return [
-    SEARCH,
-    { section: 'Location', key: 'region', label: 'Region', type: 'multiselect', options: regions },
-    { section: 'Location', key: 'site', label: 'Site', type: 'multiselect', options: sites },
-    { section: 'Identity', key: 'hostname', label: 'Hostname', type: 'text', hint: 'Matches a part of the hostname.' },
-    { section: 'Identity', key: 'role', label: 'Role', type: 'multiselect', options: role },
-    {
-      section: 'Identity', key: 'management_connection_ip', label: 'IP address', type: 'text',
-      hint: 'Matches the start of the address, such as 10.1.',
-    },
-    { section: 'Hardware', key: 'vendor', label: 'Vendor', type: 'multiselect', options: vendor },
-    { section: 'Hardware', key: 'os', label: 'OS', type: 'multiselect', options: os },
-    { section: 'Status', key: 'admin_status', label: 'Admin', type: 'multiselect', options: ADMIN_STATUSES },
-    { section: 'Status', key: 'provision_status', label: 'Provisioning', type: 'multiselect', options: PROVISION_STATUSES },
-    { section: 'Status', key: 'collection_status', label: 'Collection', type: 'multiselect', options: COLLECTION_FILTER_OPTIONS },
-  ]
-}
 
 // A badge with the reason when the node was not collected; a node no agent has reported on shows a dash.
 function collectionCell(_, row) {
@@ -82,7 +52,8 @@ const COLUMNS = [
   { key: 'admin_status',     label: 'Admin',        sortable: true },
   { key: 'provision_status', label: 'Provisioning', sortable: true },
   { key: 'ned_id',   label: 'Driver', sortable: true },
-  { key: 'regions',  label: 'Regions', render: (v) => v?.join(', ') || '—' },
+  { key: 'region', label: 'Region', render: v => v || '—' },
+  { key: 'availability_zone', label: 'Availability Zone', render: v => v || '—' },
   { key: 'id',       label: 'ID', sortable: true },
   { key: 'collection', label: 'Collection', render: collectionCell },
   {
@@ -94,7 +65,7 @@ const COLUMNS = [
 ]
 
 // What the list shows until someone chooses.
-const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'regions', 'id']
+const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'region', 'id']
 
 export default function NodesPage() {
   const navigate = useNavigate()
@@ -104,9 +75,7 @@ export default function NodesPage() {
   const [showColumns, setShowColumns] = useState(false)
 
   // ── Filters ───────────────────────────────────────────────────
-  const { sites, regions } = useSiteRegionNames(params)
-  const { role, vendor, os } = useNodeFilterOptions()
-  const fields = nodeFields({ regions, sites, role, vendor, os })
+  const fields = useNodeFields(params)
   const { tab, setTab, setFilters, applyFilters, activeCount } = useListFilters(fields, params, setParams)
 
   // ── Bulk mode ─────────────────────────────────────────────────
@@ -276,7 +245,7 @@ export default function NodesPage() {
         <FilterPanel fields={fields} values={params} onApply={applyFilters} />
       ) : (
         <>
-          <TableToolbar filters={[SEARCH]} values={{ q: params.q }} onChange={setFilters} />
+          <TableToolbar filters={[NODE_SEARCH]} values={{ q: params.q }} onChange={setFilters} />
           <FilterChips fields={fields} values={params} onChange={setFilters} />
 
           {bulkMode && (

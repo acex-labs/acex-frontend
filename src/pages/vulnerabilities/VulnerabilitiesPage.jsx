@@ -103,7 +103,7 @@ function listParam(value, known) {
 // Every vulnerability, where they are triaged: the affected and most severe come first, and the chips narrow it to
 // what is not decided on yet.
 export default function VulnerabilitiesPage() {
-  const [params, setParams] = useQueryParams(DEFAULTS)
+  const [params, setParams] = useQueryParams(DEFAULTS, { forget: ['cve'] })
   const applicability = useMemo(() => listParam(params.applicability, APPLICABILITY), [params.applicability])
   const status = useMemo(() => listParam(params.status, STATUS), [params.status])
   const { cve: openId, ...listParams } = params

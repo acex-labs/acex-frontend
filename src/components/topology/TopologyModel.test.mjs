@@ -4,8 +4,9 @@ import { TopologyModel, NO_REGION } from './TopologyModel.js'
 import { TopologyFlow } from './TopologyFlow.js'
 import { SavedLayout } from './SavedLayout.js'
 
-const device = (id, site, role, inScope = true, regions = ['north']) => ({
-  id: `node:${id}`, kind: 'node_instance', label: id, node_instance_id: id.length, site, regions, role, in_scope: inScope,
+const device = (id, site, role, inScope = true, region = 'north', zone = null) => ({
+  id: `node:${id}`, kind: 'node_instance', label: id, node_instance_id: id.length, site, region,
+  availability_zone: zone, role, in_scope: inScope,
 })
 const link = (a, ai, b, bi, layer = 'lldp') => ({
   id: `${layer}|${a}#${ai}|${b}#${bi}`, layer, a: { node: a, interface: ai }, b: { node: b, interface: bi }, attributes: {},
@@ -17,8 +18,8 @@ const graph = {
   nodes: [
     device('sto-core', 'sto', 'core'),
     device('sto-acc', 'sto', 'access'),
-    device('upp-core', 'upp', 'core', true, ['north', 'nordics']),
-    device('mmo-core', 'mmo', 'core', false, ['south']),
+    device('upp-core', 'upp', 'core', true, 'north', 'upp-dc'),
+    device('mmo-core', 'mmo', 'core', false, 'south'),
     { id: 'unmanaged:ap', kind: 'unmanaged', label: 'ap', in_scope: true },
   ],
   links: [
@@ -63,12 +64,11 @@ test('sites fold their inner links and get one edge per pair of sites and layer'
   assert.equal(groups.find(g => g.id === 'mmo').inScope, false)
 })
 
-test('a node in several regions goes to the region filtered on, else the first', () => {
+test('a node goes to its region, also when it is in an availability zone of it', () => {
   const upp = graph.nodes[2]
 
-  assert.equal(TopologyModel.regionOf(upp, ['nordics', 'south']), 'nordics')
-  assert.equal(TopologyModel.regionOf(upp, []), 'north')
-  assert.equal(TopologyModel.regionOf({ regions: [] }), NO_REGION)
+  assert.equal(TopologyModel.regionOf(upp), 'north')
+  assert.equal(TopologyModel.regionOf({ region: null }), NO_REGION)
 })
 
 test('the nodes perspective boxes devices per site when the scope spans several sites', () => {
@@ -110,7 +110,7 @@ test('the groups perspective counts the links an edge folds', () => {
 
 test('the sites perspective boxes sites per region when they lie in more than one', () => {
   const flow = new TopologyFlow({ layers: ['lldp'] })
-  const box = { of: g => TopologyModel.regionOf(g.members[0], ['north', 'south']), container: k => `region:${k}`, boxes: 'region-boxes' }
+  const box = { of: g => TopologyModel.regionOf(g.members[0]), container: k => `region:${k}`, boxes: 'region-boxes' }
   const { nodes } = flow.groups(new TopologyModel(graph), { kind: 'site', groupOf: TopologyModel.siteOf, box })
   const parent = id => nodes.find(n => n.id === id).parentId
 

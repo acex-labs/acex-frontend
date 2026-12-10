@@ -9,6 +9,7 @@ import SiteMap from '../../components/map/SiteMap'
 import RegionFormModal from '../../components/regions/RegionFormModal'
 import { AuditFields } from '../../components/ui/AuditFields'
 import { hasAudit } from '../../components/ui/audit'
+import AvailabilityZonesCard from '../../components/regions/AvailabilityZonesCard'
 import ComplianceTable from '../../components/compliance/ComplianceTable'
 import { ConfigurationComplianceCard, SoftwareComplianceCard } from '../../components/compliance/ComplianceCards'
 
@@ -162,6 +163,8 @@ export default function RegionPage() {
                 hint="The assets on a node, against the software policy"
               />
             </div>
+
+            <AvailabilityZonesCard region={region} />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ConfigurationComplianceCard

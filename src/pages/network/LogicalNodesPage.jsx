@@ -61,7 +61,8 @@ const COLUMNS = [
   { key: 'site',     label: 'Site',     sortable: true },
   { key: 'role',     label: 'Role' },
   { key: 'sequence', label: 'Seq' },
-  { key: 'regions',  label: 'Regions', render: v => v?.join(', ') || '—' },
+  { key: 'region', label: 'Region', render: v => v || '—' },
+  { key: 'availability_zone', label: 'Availability Zone', render: v => v || '—' },
   { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 

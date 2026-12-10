@@ -247,7 +247,7 @@ function EmptyState({ stage }) {
 }
 
 export default function DiscoveryPage() {
-  const [params, setParams] = useQueryParams(DEFAULTS)
+  const [params, setParams] = useQueryParams(DEFAULTS, { forget: ['id'] })
   const selectedId = params.id ? Number(params.id) : null
   const [expanded, setExpanded] = useState(new Set())
   const [selected, setSelected] = useState(() => new Set())

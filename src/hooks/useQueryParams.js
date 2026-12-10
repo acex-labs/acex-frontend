@@ -1,13 +1,53 @@
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
+
+const PREFIX = 'acex.list-filters.'
+
+// Storage can be blocked: then a page opens as it did before.
+function recall(path) {
+  try {
+    return sessionStorage.getItem(PREFIX + path)
+  } catch {
+    return null
+  }
+}
 
 // `fold` names the params a page used to filter on, one for each field, before it had one search box. An address
 // that still carries one (a bookmark, a shared link) has its text moved into `q`, which looks in all those fields,
 // so the link keeps finding what it did instead of showing everything with no filter in sight.
-export function useQueryParams(defaults, { fold = [] } = {}) {
+//
+// A page opened with nothing after its path (the menu, a "back" link) gets the params it had last in this browser tab.
+// `forget` names those that are not kept: they open something on the page rather than filter it.
+export function useQueryParams(defaults, { fold = [], forget = [] } = {}) {
   const defaultsRef = useRef(defaults)
   const foldRef = useRef(fold)
+  const forgetRef = useRef(forget)
+  const { pathname, search } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
+
+  const remember = useCallback((from) => {
+    const kept = new URLSearchParams()
+    for (const [key, value] of from) {
+      if (key in defaultsRef.current && !forgetRef.current.includes(key)) kept.append(key, value)
+    }
+    try {
+      sessionStorage.setItem(PREFIX + pathname, kept.toString())
+    } catch {
+      // not kept
+    }
+  }, [pathname])
+
+  // Read while rendering, so that the first request the page makes is already the filtered one.
+  const restored = search === '' ? recall(pathname) : null
+  const current = useMemo(
+    () => (restored ? new URLSearchParams(restored) : searchParams),
+    [restored, searchParams],
+  )
+
+  useEffect(() => {
+    if (restored) setSearchParams(restored, { replace: true })
+    else remember(searchParams)
+  }, [restored, searchParams, setSearchParams, remember])
 
   useEffect(() => {
     const old = foldRef.current.filter(key => searchParams.get(key))
@@ -27,17 +67,17 @@ export function useQueryParams(defaults, { fold = [] } = {}) {
     const result = { ...defaultsRef.current }
     for (const key of Object.keys(defaultsRef.current)) {
       if (Array.isArray(defaultsRef.current[key])) {
-        const all = searchParams.getAll(key).filter(value => value !== '')
+        const all = current.getAll(key).filter(value => value !== '')
         if (all.length > 0) result[key] = all
         continue
       }
-      const raw = searchParams.get(key)
+      const raw = current.get(key)
       if (raw !== null) {
         result[key] = typeof defaultsRef.current[key] === 'number' ? Number(raw) : raw
       }
     }
     return result
-  }, [searchParams])
+  }, [current])
 
   const setParams = useCallback((updates) => {
     setSearchParams(prev => {
@@ -53,9 +93,11 @@ export function useQueryParams(defaults, { fold = [] } = {}) {
           next.set(k, String(v))
         }
       }
+      // Before the address changes: one that is cleared must not be filled again from what was there.
+      remember(next)
       return next
     }, { replace: true })
-  }, [setSearchParams])
+  }, [setSearchParams, remember])
 
   return [params, setParams]
 }

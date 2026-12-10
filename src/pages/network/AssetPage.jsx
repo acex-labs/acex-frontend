@@ -5,6 +5,8 @@ import { ChevronLeft, Pencil, Trash2, X, Check } from 'lucide-react'
 import { fetchAsset, updateAsset, deleteAsset, fetchNodes } from '../../api/inventory'
 import VendorIcon from '../../components/ui/VendorIcon'
 import { FieldError, FormError } from '../../components/ui/ApiError'
+import { AuditFields } from '../../components/ui/AuditFields'
+import { withoutAudit } from '../../components/ui/audit'
 
 const FIELDS = [
   { key: 'vendor',         label: 'Vendor',        required: true },
@@ -83,7 +85,7 @@ export default function AssetPage() {
   })
 
   const startEdit = () => {
-    setDraft({ ...asset })
+    setDraft(withoutAudit(asset))
     setEditing(true)
   }
 
@@ -229,6 +231,7 @@ export default function AssetPage() {
                         </dd>
                       </div>
                     )}
+                    <AuditFields item={asset} />
                   </dl>
                 )
               }

@@ -11,6 +11,7 @@ import { useNodeFilterOptions } from '../../hooks/useNodeFilterOptions'
 import { useListFilters } from '../../hooks/useListFilters'
 import { useTableColumns } from '../../hooks/useTableColumns'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import ListTabs from '../../components/table/ListTabs'
 import FilterPanel from '../../components/table/FilterPanel'
@@ -89,6 +90,7 @@ const COLUMNS = [
     render: (_, row) => row.collection?.failing_since ? <Age iso={row.collection.failing_since} /> : '—',
   },
   { key: 'collection_agent', label: 'Collection agent', render: (_, row) => row.collection?.agent_name ?? '—' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 
 // What the list shows until someone chooses.

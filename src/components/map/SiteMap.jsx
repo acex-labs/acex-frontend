@@ -3,18 +3,38 @@ import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useTheme } from '../../context/ThemeContext'
+import { STATUSES, describe } from './siteHealth'
 
-function makeSiteIcon() {
+// A site's dot, in the colour of its state when there is one (see siteHealth.js).
+function makeSiteIcon(status) {
   return L.divIcon({
     className:  'site-icon-root',
     iconSize:   [22, 22],
     iconAnchor: [11, 11],
     html: `
-      <div class="site-wrapper">
+      <div class="site-wrapper${status ? ` site-${status}` : ''}">
         <div class="site-dot"></div>
       </div>
     `,
   })
+}
+
+// What the tooltip says of a site's state: the flags raised, or that all measured is well, and what is measured.
+function SiteState({ health, aspects }) {
+  if (!health) return null
+  const lines = describe(health)
+  return (
+    <div style={{ marginTop: 6, fontSize: 11, display: 'flex', flexDirection: 'column', gap: 2 }}>
+      {lines.length ? lines.map(l => (
+        <div key={l.text} style={{ color: `var(--status-${l.status})` }}>{l.text}</div>
+      )) : (
+        <div style={{ color: `var(--status-${health.status})` }}>{STATUSES[health.status].label}</div>
+      )}
+      {health.status !== 'unmeasured' && aspects.length > 0 && (
+        <div style={{ color: 'var(--color-subtle)' }}>Measured: {aspects.join(', ')}</div>
+      )}
+    </div>
+  )
 }
 
 // Zooms the map to the sites, once they are known and whenever their places change.
@@ -29,8 +49,9 @@ function FitSites({ sites }) {
   return null
 }
 
-// `fit` zooms to the sites; without it the map shows the world.
-export default function SiteMap({ sites = [], onSiteClick, fit = false }) {
+// `fit` zooms to the sites; without it the map shows the world. `health`, by site name, colours each site by its
+// state; without it the sites are drawn as places only. A site missing from it is not measured.
+export default function SiteMap({ sites = [], onSiteClick, fit = false, health = null, aspects = [] }) {
   const { resolved } = useTheme()
   const mappable = sites.filter(s => s.latitude != null && s.longitude != null)
 
@@ -59,11 +80,13 @@ export default function SiteMap({ sites = [], onSiteClick, fit = false }) {
 
       {fit && <FitSites sites={mappable} />}
 
-      {mappable.map(site => (
+      {mappable.map(site => {
+        const state = health ? (health.get(site.name) ?? { status: 'unmeasured', counts: {} }) : null
+        return (
         <Marker
           key={site.id ?? site.name}
           position={[site.latitude, site.longitude]}
-          icon={makeSiteIcon()}
+          icon={makeSiteIcon(state?.status)}
           eventHandlers={{ click: () => onSiteClick?.(site) }}
         >
           <Tooltip
@@ -81,10 +104,12 @@ export default function SiteMap({ sites = [], onSiteClick, fit = false }) {
                   {site.city}{site.country ? `, ${site.country}` : ''}
                 </div>
               )}
+              <SiteState health={state} aspects={aspects} />
             </div>
           </Tooltip>
         </Marker>
-      ))}
+        )
+      })}
     </MapContainer>
     </div>
   )

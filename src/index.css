@@ -23,6 +23,16 @@
   --color-cmp-unmeasured:  var(--cmp-unmeasured);
 }
 
+/* A site's state on the map (siteHealth.js): the compliance colours, which are checked for both themes. */
+:root {
+  --status-bad:        var(--cmp-bad);
+  --status-warn:       var(--cmp-unknown);
+  --status-ok:         var(--cmp-good);
+  --status-silent:     var(--cmp-unmeasured);
+  --status-unmeasured: var(--subtle);
+  --status-info:       var(--subtle);
+}
+
 /* Dark theme (default) */
 :root {
   /* Brand accent — overridable via BRAND_PRIMARY / BRAND_PRIMARY_SOFT */
@@ -161,4 +171,43 @@ html {
   border-radius: 50%;
   background: var(--brand);
   box-shadow: 0 0 6px color-mix(in srgb, var(--brand) 85%, transparent), 0 0 2px color-mix(in srgb, var(--brand) 50%, transparent);
+}
+
+
+/* ── A site's state ───────────────────────────────────────────────────── */
+.site-ok .site-dot,
+.site-warn .site-dot,
+.site-bad .site-dot,
+.site-silent .site-dot {
+  width: 9px;
+  height: 9px;
+}
+.site-ok .site-dot     { background: var(--status-ok);     box-shadow: 0 0 6px color-mix(in srgb, var(--status-ok) 70%, transparent); }
+.site-warn .site-dot   { background: var(--status-warn);   box-shadow: 0 0 6px color-mix(in srgb, var(--status-warn) 80%, transparent); }
+.site-bad .site-dot    { background: var(--status-bad);    box-shadow: 0 0 8px color-mix(in srgb, var(--status-bad) 90%, transparent); }
+.site-silent .site-dot { background: var(--status-silent); box-shadow: none; }
+/* Not measured: a ring, so that it reads as unknown rather than as a colour. */
+.site-unmeasured .site-dot {
+  width: 9px;
+  height: 9px;
+  background: transparent;
+  border: 1.5px solid var(--status-unmeasured);
+  box-shadow: none;
+}
+/* A site with a node down asks to be looked at. */
+.site-bad::after {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--status-bad);
+  animation: site-alarm 1.8s ease-out infinite;
+}
+@keyframes site-alarm {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(2.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-bad::after { animation: none; }
 }

@@ -5,6 +5,7 @@ import { Mail, Phone, Plus } from 'lucide-react'
 import { fetchContacts } from '../../api/inventory'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
 import CreateContactModal from '../../components/contacts/CreateContactModal'
@@ -59,7 +60,7 @@ export default function ContactsPage() {
         <table className="w-full text-xs border-collapse">
           <thead className="sticky top-0 bg-canvas z-10">
             <tr className="border-b border-edge">
-              {['Name', 'Role', 'Email', 'Phone'].map(h => (
+              {['Name', 'Role', 'Email', 'Phone', 'Updated'].map(h => (
                 <th key={h} className="text-left text-[10px] font-semibold uppercase tracking-wider text-subtle px-4 py-2.5 first:pl-6 last:pr-6">
                   {h}
                 </th>
@@ -70,7 +71,7 @@ export default function ContactsPage() {
             {isLoading
               ? Array.from({ length: 5 }, (_, i) => (
                   <tr key={i} className="border-b border-edge/50">
-                    {[1, 2, 3, 4].map(j => (
+                    {[1, 2, 3, 4, 5].map(j => (
                       <td key={j} className="px-4 py-2.5 first:pl-6 last:pr-6">
                         <div className="h-3 bg-surface-hi rounded animate-pulse" style={{ width: '60%' }} />
                       </td>
@@ -100,7 +101,7 @@ export default function ContactsPage() {
                           : <span className="text-subtle">—</span>
                         }
                       </td>
-                      <td className="px-4 py-2.5 pr-6" onClick={e => e.stopPropagation()}>
+                      <td className="px-4 py-2.5" onClick={e => e.stopPropagation()}>
                         {c.phone
                           ? <a href={`tel:${c.phone}`} className="flex items-center gap-1 text-subtle hover:text-brand transition-colors">
                               <Phone size={10} />{c.phone}
@@ -108,6 +109,7 @@ export default function ContactsPage() {
                           : <span className="text-subtle">—</span>
                         }
                       </td>
+                      <td className="px-4 py-2.5 pr-6 text-subtle"><LastChanged item={c} /></td>
                     </tr>
                   )
                 })

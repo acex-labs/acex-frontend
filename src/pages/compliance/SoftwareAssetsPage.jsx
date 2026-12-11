@@ -61,7 +61,8 @@ const COLUMNS = [
     ),
   },
   { key: 'golden_version', label: 'Golden', render: golden => (golden ? <span className="font-mono text-subtle">{golden}</span> : '—') },
-  { key: 'regions', label: 'Regions', render: regions => (regions?.length ? regions.join(', ') : '—') },
+  { key: 'region', label: 'Region', render: v => v || '—' },
+  { key: 'availability_zone', label: 'Availability Zone', render: v => v || '—' },
 ]
 
 function Chip({ active, onClick, title, swatch, label, count }) {

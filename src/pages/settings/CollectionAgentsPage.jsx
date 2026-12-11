@@ -19,6 +19,7 @@ import { useAgentNodeSet } from '../../components/agents/useAgentNodeSet'
 import ResolvedNodesModal from '../../components/agents/ResolvedNodesModal'
 import DeployInstructionsPanel from '../../components/agents/DeployInstructionsPanel'
 import { getAgentStatus, getConfigSyncStatus, timeAgo, formatInterval, statusClasses } from '../../components/agents/agentUtils'
+import { AuditSummary } from '../../components/ui/AuditFields'
 
 const DEFAULTS = { name: '', limit: 50, offset: 0 }
 const FILTERS  = [{ key: 'name', label: 'Name', width: '180px' }]
@@ -295,6 +296,7 @@ function DetailPanel({ agent, onClose, onEdit, onDelete, deleting, onAddNodes, o
             </span>
           </div>
           {agent.description && <p className="text-xs text-subtle mt-0.5">{agent.description}</p>}
+          <AuditSummary item={agent} className="mt-1" />
         </div>
         <div className="flex items-center gap-2">
           <button

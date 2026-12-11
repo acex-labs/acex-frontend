@@ -9,22 +9,27 @@ const normalizeNode = (n) => ({
   admin_status:     n.admin_status,
   provision_status: n.provision_status,
   ned_id:         n.ned_id ?? n.asset?.ned_id,
-  regions:        n.regions ?? [],
+  region:         n.region ?? null,
+  availability_zone: n.availability_zone ?? null,
   management_connections: n.management_connections ?? [],
   asset_ref_id:   n.asset_ref_id,
   asset_ref_type: n.asset_ref_type,
   logical_node_id: n.logical_node_id,
   collection:     n.collection ?? null,
+  created_by:     n.created_by ?? null,
+  updated_by:     n.updated_by ?? null,
+  created_at:     n.created_at ?? null,
+  updated_at:     n.updated_at ?? null,
 })
 
-// `site`, `region`, `vendor`, `os`, `role` and the three statuses take one value or a list of them; a node matches
-// when it has any of the values, and `site`, `role`, `vendor` and `os` are whole values.
-export const fetchNodes = ({ q, hostname, site, region, vendor, os, role, id, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit = 50, offset = 0 } = {}) => {
+// `site`, `region`, `availability_zone`, `vendor`, `os`, `role` and the three statuses take one value or a list of
+// them; a node matches when it has any of the values, and `site`, `role`, `vendor` and `os` are whole values.
+export const fetchNodes = ({ q, hostname, site, region, availability_zone, vendor, os, role, id, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit = 50, offset = 0 } = {}) => {
   if (id) {
     return apiFetch(`/api/v1/inventory/node_instances/${id}`)
       .then(data => ({ items: [normalizeNode(data)], total: 1 }))
   }
-  return apiFetch(`/api/v1/inventory/node_instances?${buildQs({ q, hostname, site, region, vendor, os, role, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit, offset })}`)
+  return apiFetch(`/api/v1/inventory/node_instances?${buildQs({ q, hostname, site, region, availability_zone, vendor, os, role, asset_ref_id, asset_ref_type, logical_node_id, management_connection_ip, admin_status, provision_status, collection_status, collection_agent_id, sort, order, limit, offset })}`)
     .then(data => ({ ...data, items: data.items.map(normalizeNode) }))
 }
 
@@ -47,8 +52,8 @@ export const fetchAllNodes = async (filters, pageSize = 500) => {
 export const fetchNode = (id) =>
   apiFetch(`/api/v1/inventory/node_instances/${id}`)
 
-export const fetchSites = ({ q, name, city, country, region, limit = 50, offset = 0 } = {}) =>
-  apiFetch(`/api/v1/inventory/sites?${buildQs({ q, name, city, country, region, limit, offset })}`)
+export const fetchSites = ({ q, name, city, country, region, availability_zone, limit = 50, offset = 0 } = {}) =>
+  apiFetch(`/api/v1/inventory/sites?${buildQs({ q, name, city, country, region, availability_zone, limit, offset })}`)
 
 // The countries and cities that sites have: what the site list's filters on them can offer.
 export const fetchSiteFilterOptions = () =>
@@ -93,20 +98,28 @@ export const updateRegion = (id, patch) =>
 export const deleteRegion = (id) =>
   apiFetch(`/api/v1/inventory/regions/${id}`, { method: 'DELETE' })
 
-export const fetchRegionAssignments = ({ site_name, region_name } = {}) =>
-  apiFetch(`/api/v1/inventory/region_assignments?${buildQs({ site_name, region_name })}`)
+// A part of a region, such as a data centre. A site is placed in a region or in one of its availability zones,
+// never both: set `region` or `availability_zone` on the site.
+export const fetchAvailabilityZones = ({ q, region, limit = 500, offset = 0 } = {}) =>
+  apiFetch(`/api/v1/inventory/availability_zones?${buildQs({ q, region, limit, offset })}`)
 
-export const createRegionAssignment = ({ region_name, site_name }) =>
-  apiFetch('/api/v1/inventory/region_assignments', {
+export const createAvailabilityZone = (data) =>
+  apiFetch('/api/v1/inventory/availability_zones', {
     method: 'POST',
-    body: JSON.stringify({ region_name, site_name }),
+    body: JSON.stringify(data),
   })
 
-export const deleteRegionAssignment = (id) =>
-  apiFetch(`/api/v1/inventory/region_assignments/${id}`, { method: 'DELETE' })
+export const updateAvailabilityZone = (id, patch) =>
+  apiFetch(`/api/v1/inventory/availability_zones/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  })
 
-export const fetchLogicalNodes = ({ q, hostname, site, region, role, assigned, limit = 50, offset = 0 } = {}) =>
-  apiFetch(`/api/v1/inventory/logical_nodes?${buildQs({ q, hostname, site, region, role, assigned, limit, offset })}`)
+export const deleteAvailabilityZone = (id) =>
+  apiFetch(`/api/v1/inventory/availability_zones/${id}`, { method: 'DELETE' })
+
+export const fetchLogicalNodes = ({ q, hostname, site, region, availability_zone, role, assigned, limit = 50, offset = 0 } = {}) =>
+  apiFetch(`/api/v1/inventory/logical_nodes?${buildQs({ q, hostname, site, region, availability_zone, role, assigned, limit, offset })}`)
 
 // The roles that logical nodes have: what the logical node list's role filter can offer.
 export const fetchLogicalNodeFilterOptions = () =>

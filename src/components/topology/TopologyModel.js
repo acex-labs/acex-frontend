@@ -91,9 +91,8 @@ export class TopologyModel {
     return node.site ?? NO_SITE
   }
 
-  // A site can lie in several regions: the first by name of those filtered on wins, else the first by name.
-  static regionOf(node, preferred = []) {
-    const regions = node.regions ?? []
-    return regions.find(r => preferred.includes(r)) ?? regions[0] ?? NO_REGION
+  // A site is in one region, directly or through an availability zone of it.
+  static regionOf(node) {
+    return node.region ?? NO_REGION
   }
 }

@@ -9,6 +9,7 @@ import {
   fetchAssets,
 } from '../../api/inventory'
 import VendorIcon from '../../components/ui/VendorIcon'
+import { AuditFields } from '../../components/ui/AuditFields'
 
 function Field({ label, value }) {
   if (value === undefined || value === null || value === '') return null
@@ -330,6 +331,7 @@ export default function AssetClusterPage() {
                     <Field label="Name" value={cluster.name} />
                     <Field label="Driver" value={cluster.ned_id} />
                     <Field label="ID" value={cluster.id} />
+                    <AuditFields item={cluster} />
                   </dl>
                 )}
               </div>

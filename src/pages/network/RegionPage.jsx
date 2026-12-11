@@ -7,6 +7,9 @@ import { COMPLIANCE_STALE_TIME, fetchComplianceOverview, fetchSoftwareAssets } f
 import { usePageAiContext } from '../../context/AiContext'
 import SiteMap from '../../components/map/SiteMap'
 import RegionFormModal from '../../components/regions/RegionFormModal'
+import { AuditFields } from '../../components/ui/AuditFields'
+import { hasAudit } from '../../components/ui/audit'
+import AvailabilityZonesCard from '../../components/regions/AvailabilityZonesCard'
 import ComplianceTable from '../../components/compliance/ComplianceTable'
 import { ConfigurationComplianceCard, SoftwareComplianceCard } from '../../components/compliance/ComplianceCards'
 
@@ -161,6 +164,8 @@ export default function RegionPage() {
               />
             </div>
 
+            <AvailabilityZonesCard region={region} />
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ConfigurationComplianceCard
                 summary={summary?.configuration}
@@ -199,6 +204,17 @@ export default function RegionPage() {
                 )}
               </div>
             </div>
+
+            {hasAudit(region) && (
+              <div className="max-w-lg bg-surface border border-edge rounded-md overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-edge">
+                  <h3 className="text-[10px] font-semibold uppercase tracking-widest text-subtle">Created and changed</h3>
+                </div>
+                <dl className="px-4 py-1">
+                  <AuditFields item={region} />
+                </dl>
+              </div>
+            )}
           </div>
         )}
       </div>

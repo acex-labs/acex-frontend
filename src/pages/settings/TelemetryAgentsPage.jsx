@@ -23,6 +23,7 @@ import SnmpSyslogSettingsPanel from '../../components/agents/SnmpSyslogSettingsP
 import SnmpSyslogFields from '../../components/agents/SnmpSyslogFields'
 import { SNMP_SYSLOG_DEFAULTS, snmpSyslogFormFromAgent, snmpSyslogPayload } from '../../components/agents/agentUtils'
 import { getAgentStatus, getConfigSyncStatus, timeAgo, statusClasses, coverageCounts } from '../../components/agents/agentUtils'
+import { AuditSummary } from '../../components/ui/AuditFields'
 
 const CAPABILITIES = [
   { value: 'snmp',          label: 'SNMP'          },
@@ -369,6 +370,7 @@ function DetailPanel({ agent, coverage, onClose, onEdit, onDelete, deleting, onA
             </span>
           </div>
           {agent.description && <p className="text-xs text-subtle mt-0.5">{agent.description}</p>}
+          <AuditSummary item={agent} className="mt-1" />
         </div>
         <div className="flex items-center gap-2">
           <button

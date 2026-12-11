@@ -4,6 +4,48 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.12.0",
+      "date": "2026-12-11",
+      "entries": [
+        {
+          "id": "20261210-lines-acex-recognises-but-cannot-read-say-why",
+          "kind": "added",
+          "title": "Lines ACEX recognises but cannot read say why",
+          "description": "In the list of lines that were not parsed, a line that ACEX recognises but cannot read, such as an ACL entry with an irregular wildcard mask, now has the reason under it. Details shows which part of the driver gave up.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261208-pages-show-who-created-and-last-changed",
+          "kind": "added",
+          "title": "Pages show who created and last changed an object, and when",
+          "description": "The page of a node, logical node, site, region, contact, asset or asset cluster now shows when it was created and by\nwhom, and when it was last changed and by whom. The panels of credentials, collection agents, telemetry agents and Git\nrepositories show the same in one line. Hover over a time to see the exact moment.\n\nThe lists of sites, regions, contacts, logical nodes, assets and asset clusters have an Updated column with the age of\nthe last change, and the name of who made it when you hover. On the Nodes list, add it with Configure Table. The\navailability zones on the page of a region show the age of their last change in the same way.\n\nNeeds the matching backend version. Objects that existed before it show nothing until someone changes them.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261210-sites-on-the-map-in-the-colour-of-their-state",
+          "kind": "added",
+          "title": "Sites on the map in the colour of their state",
+          "description": "On the dashboard map each site's dot shows the worst state of its nodes: red for a node down or a hardware fault, orange for an interface with errors, discards, full or flapping, green when all that is measured is well, grey when nothing has arrived lately and a ring when nothing measures the site. The tooltip says what is raised and what is measured. Without InfluxDB, the permission or anything collected, the map is drawn as before with one line saying why.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261209-place-a-site-in-a-region-or-an-availability-zone",
+          "kind": "changed",
+          "title": "Place a site in a region or an availability zone",
+          "description": "A site is in one region now, directly or through one of the region's availability zones. You pick the placement when a site is created and on the site page. The region page lists, adds and deletes its zones, and the site list shows and filters on the zone. Nodes, logical nodes, software assets and the topology show the one region and the zone instead of a list of regions. Needs ACEX 10.0.0.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        }
+      ]
+    },
+    {
       "version": "0.11.0",
       "date": "2026-12-08",
       "entries": [

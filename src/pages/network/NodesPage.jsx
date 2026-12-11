@@ -10,6 +10,7 @@ import { useNodeFields, NODE_SEARCH } from '../../hooks/useNodeFields'
 import { useListFilters } from '../../hooks/useListFilters'
 import { useTableColumns } from '../../hooks/useTableColumns'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import ListTabs from '../../components/table/ListTabs'
 import FilterPanel from '../../components/table/FilterPanel'
@@ -51,7 +52,8 @@ const COLUMNS = [
   { key: 'admin_status',     label: 'Admin',        sortable: true },
   { key: 'provision_status', label: 'Provisioning', sortable: true },
   { key: 'ned_id',   label: 'Driver', sortable: true },
-  { key: 'regions',  label: 'Regions', render: (v) => v?.join(', ') || '—' },
+  { key: 'region', label: 'Region', render: v => v || '—' },
+  { key: 'availability_zone', label: 'Availability Zone', render: v => v || '—' },
   { key: 'id',       label: 'ID', sortable: true },
   { key: 'collection', label: 'Collection', render: collectionCell },
   {
@@ -59,10 +61,11 @@ const COLUMNS = [
     render: (_, row) => row.collection?.failing_since ? <Age iso={row.collection.failing_since} /> : '—',
   },
   { key: 'collection_agent', label: 'Collection agent', render: (_, row) => row.collection?.agent_name ?? '—' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} byLabel="· last edited by" /> },
 ]
 
 // What the list shows until someone chooses.
-const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'regions', 'id']
+const DEFAULT_COLUMN_KEYS = ['hostname', 'ip', 'site', 'role', 'admin_status', 'provision_status', 'ned_id', 'region', 'id']
 
 export default function NodesPage() {
   const navigate = useNavigate()

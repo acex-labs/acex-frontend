@@ -11,6 +11,7 @@ import {
 import { fetchCredentials, createCredential, updateCredential, deleteCredential, fetchSites } from '../../api/inventory'
 import PageHeader from '../../components/ui/PageHeader'
 import { API_URL } from '../../config.js'
+import { AuditSummary } from '../../components/ui/AuditFields'
 
 const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors'
 const BTN_CLS = 'flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content disabled:opacity-40 transition-colors'
@@ -655,6 +656,8 @@ function DetailPanel({ repo, credentialName, webhookCredentialName, mergeRequest
             <p className="text-[11px] text-subtle">None loaded.</p>
           )}
         </div>
+
+        <AuditSummary item={repo} />
       </div>
     </div>
   )

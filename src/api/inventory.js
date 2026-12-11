@@ -16,6 +16,10 @@ const normalizeNode = (n) => ({
   asset_ref_type: n.asset_ref_type,
   logical_node_id: n.logical_node_id,
   collection:     n.collection ?? null,
+  created_by:     n.created_by ?? null,
+  updated_by:     n.updated_by ?? null,
+  created_at:     n.created_at ?? null,
+  updated_at:     n.updated_at ?? null,
 })
 
 // `site`, `region`, `availability_zone`, `vendor`, `os`, `role` and the three statuses take one value or a list of

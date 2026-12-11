@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Pencil, X, Check } from 'lucide-react'
 import { fetchContact, updateContact } from '../../api/inventory'
+import { AuditFields } from '../../components/ui/AuditFields'
+import { withoutAudit } from '../../components/ui/audit'
 
 const FIELDS = [
   { key: 'name',         label: 'Name',         required: true },
@@ -61,7 +63,7 @@ export default function ContactPage() {
   })
 
   const startEdit = () => {
-    setDraft({ ...contact })
+    setDraft(withoutAudit(contact))
     setEditing(true)
   }
 
@@ -145,6 +147,7 @@ export default function ContactPage() {
                 : (
                   <dl>
                     {FIELDS.map(f => <Field key={f.key} label={f.label} value={contact[f.key]} />)}
+                    <AuditFields item={contact} />
                   </dl>
                 )
               }

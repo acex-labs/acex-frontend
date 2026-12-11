@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
-import { createAvailabilityZone, deleteAvailabilityZone } from '../../api/inventory'
+import { createAvailabilityZone, deleteAvailabilityZone, fetchAvailabilityZones } from '../../api/inventory'
+import { LastChanged } from '../ui/AuditFields'
+import { hasAudit } from '../ui/audit'
 
 const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2.5 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors'
 
@@ -15,6 +17,14 @@ export default function AvailabilityZonesCard({ region }) {
   const [refusal, setRefusal] = useState(null)
 
   const sitesIn = zone => region.sites.filter(s => s.availability_zone === zone).length
+
+  // The region carries its zones without who made and changed them; the list of zones does. It is the list the site
+  // pickers read, so it is usually in the cache already.
+  const { data: zoneData } = useQuery({
+    queryKey: ['availability-zones'],
+    queryFn: () => fetchAvailabilityZones({ limit: 1000 }),
+  })
+  const audited = Object.fromEntries((zoneData?.items ?? []).map(z => [z.id, z]))
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['region', String(region.id)] })
@@ -98,6 +108,9 @@ export default function AvailabilityZonesCard({ region }) {
                   <span className="ml-2 text-[10px] text-subtle font-mono">{zone.name}</span>
                 )}
               </Link>
+              {hasAudit(audited[zone.id]) && (
+                <span className="text-[10px] text-subtle whitespace-nowrap">Updated <LastChanged item={audited[zone.id]} /></span>
+              )}
               <span className="text-[10px] text-subtle tabular-nums">{sitesIn(zone.name)} sites</span>
               <button
                 onClick={() => remove.mutate(zone)}

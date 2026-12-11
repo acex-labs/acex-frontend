@@ -9,6 +9,7 @@ import { useBulkSelect } from '../../hooks/useBulkSelect'
 import { useAssetFilterOptions } from '../../hooks/useFilterOptions'
 import { useListFilters } from '../../hooks/useListFilters'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import ListTabs from '../../components/table/ListTabs'
 import FilterPanel from '../../components/table/FilterPanel'
@@ -68,12 +69,14 @@ const ASSET_COLUMNS = [
   { key: 'ned_id',         label: 'Driver',    sortable: true },
   { key: 'serial_number',  label: 'Serial',    sortable: true },
   { key: 'type',           label: 'Type' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 
 const CLUSTER_COLUMNS = [
   { key: 'name',   label: 'Name' },
   { key: 'ned_id', label: 'Driver' },
   { key: 'id',     label: 'ID' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 
 const VIEWS = [

@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, Pencil, Trash2, X, Check } from 'lucide-react'
 import { fetchLogicalNode, updateLogicalNode, deleteLogicalNode, fetchNodes } from '../../api/inventory'
 import { FieldError, FormError } from '../../components/ui/ApiError'
+import { AuditFields } from '../../components/ui/AuditFields'
 
 function Field({ label, value }) {
   if (value === undefined || value === null || value === '') return null
@@ -259,6 +260,7 @@ export default function LogicalNodePage() {
                         </dd>
                       </div>
                     )}
+                    <AuditFields item={node} labelClass="w-28" />
                   </dl>
                 )}
               </div>

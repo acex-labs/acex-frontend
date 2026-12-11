@@ -12,6 +12,7 @@ import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
+import { AuditSummary } from '../../components/ui/AuditFields'
 
 const CRED_TYPES = {
   userpass: {
@@ -497,6 +498,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
             })}
           </div>
         )}
+        <AuditSummary item={credential} className="mt-3" />
       </div>
     </div>
   )

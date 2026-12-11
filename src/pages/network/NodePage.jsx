@@ -24,6 +24,7 @@ import { AdminStatusBadge, ProvisionStatusBadge, CollectionBadge } from '../../c
 import AgentLink from '../../components/nodes/AgentLink'
 import ConfigurationTab from './ConfigurationTab'
 import { Age, LastSynced } from '../../components/config/ConfigSync'
+import { AuditFields } from '../../components/ui/AuditFields'
 import { useConfigSync } from '../../hooks/useConfigSync'
 import HardwareTab from '../../components/hardware/HardwareTab'
 import LldpTab from './LldpTab'
@@ -597,8 +598,7 @@ function OverviewTab({ data, nodeId, onChangeAsset, onChangeLogicalNode }) {
         <Field label="Provision status" value={data.provision_status} />
         <Field label="Region" value={data.region} />
         <Field label="Availability zone" value={data.availability_zone} />
-        <Field label="Created" value={data.created_at ? new Date(data.created_at).toLocaleDateString('sv-SE') : null} />
-        <Field label="Updated" value={data.updated_at ? new Date(data.updated_at).toLocaleDateString('sv-SE') : null} />
+        <AuditFields item={data} labelClass="w-36" updatedByLabel="Last edited by" />
       </Card>
       <CollectionCard collection={data.collection} sync={sync} syncKnown={syncKnown} />
       <Card

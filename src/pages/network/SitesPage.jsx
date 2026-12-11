@@ -9,6 +9,7 @@ import { useSiteFilterOptions } from '../../hooks/useFilterOptions'
 import { useListFilters } from '../../hooks/useListFilters'
 import { useBulkSelect } from '../../hooks/useBulkSelect'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import ListTabs from '../../components/table/ListTabs'
 import FilterPanel from '../../components/table/FilterPanel'
@@ -54,6 +55,7 @@ const COLUMNS = [
   { key: 'country',      label: 'Country',      sortable: true },
   { key: 'region',       label: 'Region' },
   { key: 'availability_zone', label: 'Availability Zone' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 
 export default function SitesPage() {

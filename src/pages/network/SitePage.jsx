@@ -27,6 +27,7 @@ import { fetchSiteCompliance } from '../../api/compliance'
 import { usePageAiContext } from '../../context/AiContext'
 import SiteMap from '../../components/map/SiteMap'
 import AgentLink from '../../components/nodes/AgentLink'
+import { AuditFields } from '../../components/ui/AuditFields'
 import ComplianceRing from '../../components/compliance/ComplianceRing'
 import { COMPLIANCE_TARGET } from '../../components/compliance/compliance'
 import SiteComplianceTab from './SiteComplianceTab'
@@ -490,6 +491,7 @@ function OverviewTab({ site, siteId, nodeCount, editing, draft, onDraftChange, o
             {hasCoords && (
               <Field label="Coords" value={`${site.latitude}, ${site.longitude}`} />
             )}
+            <AuditFields item={site} labelClass="w-28" />
           </>
         )}
       </Card>

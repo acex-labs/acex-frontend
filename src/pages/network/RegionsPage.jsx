@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { fetchRegions, fetchSites } from '../../api/inventory'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
+import { LastChanged } from '../../components/ui/AuditFields'
 import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
 import SiteMap from '../../components/map/SiteMap'
@@ -37,6 +38,7 @@ const COLUMNS = [
   },
   { key: 'display_name', label: 'Display Name' },
   { key: 'description',  label: 'Description' },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
 ]
 
 function RegionSites({ regionName }) {

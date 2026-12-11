@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronRight, Download, X } from 'lucide-react'
+import { ChevronRight, Download, Maximize2, Minimize2, X } from 'lucide-react'
 import { downloadReport, fetchRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
 import { formatDuration, formatTime } from '../jobs/jobs'
@@ -8,16 +8,8 @@ import { PatchChanges, PatchText, Unrendered } from './PatchParts'
 import { FINISHED, runDuration, runProgress, runSummary } from './runs'
 import ActionResult from './ActionResult'
 import { actionOfRun, actionSummary, useActions } from './actions'
-
-// What one node answered to raw commands: each command and its masked output.
-function CommandOutputs({ outputs }) {
-  return outputs.map((o, i) => (
-    <div key={i} className="border-t border-edge">
-      <div className="px-3 py-1 text-[11px] font-mono text-brand bg-surface-hi">$ {o.command}</div>
-      <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-content">{o.output || ' '}</pre>
-    </div>
-  ))
-}
+import { CommandOutputs, DiffView, TabsView } from './OutputViews'
+import { hasOutputs, runCommands, useOpen } from './outputs'
 
 // A ping's abstract result: packets back of sent, success rate and round-trip times.
 function PingResult({ result }) {
@@ -70,8 +62,8 @@ function responseSummary(response, action) {
 
 // One node's response: a row with its outcome in short, opening to the full output. `action` is the action the
 // run ran, if it ran one.
-function Response({ response, action }) {
-  const [open, setOpen] = useState(false)
+function Response({ response, action, signal }) {
+  const [open, setOpen] = useOpen(false, signal)
   const summary = responseSummary(response, action)
   const hasDetail = !!(response.error || response.result)
   return (
@@ -103,6 +95,17 @@ function Response({ response, action }) {
   )
 }
 
+const VIEWS = [['list', 'List'], ['tabs', 'Tabs'], ['diff', 'Diff']]
+
+// State that is kept in the browser between runs.
+function useStored(key, initial) {
+  const [value, setValue] = useState(() => JSON.parse(localStorage.getItem(key) ?? JSON.stringify(initial)))
+  return [value, v => { localStorage.setItem(key, JSON.stringify(v)); setValue(v) }]
+}
+
+const controlClass = active =>
+  `px-2.5 py-1 text-[11px] border border-edge ${active ? 'bg-surface-hi text-content' : 'text-subtle hover:text-content'}`
+
 // A run's details: progress while it runs, then every node's response; the report downloads as CSV or JSON.
 export default function RunDrawer({ runId, onClose }) {
   useEffect(() => {
@@ -117,6 +120,10 @@ export default function RunDrawer({ runId, onClose }) {
     refetchInterval: query => (FINISHED.includes(query.state.data?.state) ? false : 2000),
   })
   const progress = run ? runProgress(run) : null
+  const [view, setView] = useStored('acex.runView', 'list')
+  const [wide, setWide] = useStored('acex.runWide', false)
+  const [signal, setSignal] = useState({ all: false, n: 0 })
+  const expand = all => setSignal(s => ({ all, n: s.n + 1 }))
   const { byName } = useActions()
   const action = byName[actionOfRun(run?.type)]
 
@@ -128,17 +135,22 @@ export default function RunDrawer({ runId, onClose }) {
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [running])
+  const answered = !!run && hasOutputs(run.responses)
+  const shown = answered && VIEWS.some(([key]) => key === view) ? view : 'list'
   const took = run?.finished_at ? `Took ${formatDuration(runDuration(run))}`
     : running ? `Running for ${formatDuration(runDuration(run, now))}` : null
 
   return (
     <>
       <div className="absolute inset-0 z-20 bg-black/20" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 z-30 w-full max-w-xl bg-surface border-l border-edge shadow-2xl overflow-auto">
+      <aside className={`absolute inset-y-0 right-0 z-30 w-full ${wide ? 'max-w-5xl' : 'max-w-xl'} bg-surface border-l border-edge shadow-2xl overflow-auto`}>
         <div className="px-4 py-3 border-b border-edge flex items-center gap-2">
           <h2 className="text-sm font-semibold text-content">Run {runId}</h2>
           {run && <JobStateBadge state={run.state} />}
-          <button onClick={onClose} className="ml-auto text-subtle hover:text-content"><X size={14} /></button>
+          <button onClick={() => setWide(!wide)} title={wide ? 'Narrower' : 'Wider'} className="ml-auto text-subtle hover:text-content">
+            {wide ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+          </button>
+          <button onClick={onClose} className="text-subtle hover:text-content"><X size={14} /></button>
         </div>
         {run && (
           <div className="p-4 space-y-4">
@@ -155,7 +167,7 @@ export default function RunDrawer({ runId, onClose }) {
                 <div className="h-full bg-brand transition-all" style={{ width: `${(progress.done / (progress.total || 1)) * 100}%` }} />
               </div>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               {['csv', 'json'].map(format => (
                 <button
                   key={format}
@@ -165,10 +177,27 @@ export default function RunDrawer({ runId, onClose }) {
                   <Download size={11} /> {format.toUpperCase()}
                 </button>
               ))}
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                {answered && (
+                  <div className="flex rounded overflow-hidden [&>button+button]:border-l-0">
+                    {VIEWS.map(([key, label]) => (
+                      <button key={key} onClick={() => setView(key)} className={controlClass(shown === key)}>{label}</button>
+                    ))}
+                  </div>
+                )}
+                <div className="flex rounded overflow-hidden [&>button+button]:border-l-0">
+                  <button onClick={() => expand(true)} className={controlClass(false)}>Expand all</button>
+                  <button onClick={() => expand(false)} className={controlClass(false)}>Collapse all</button>
+                </div>
+              </div>
             </div>
-            <div className="space-y-2">
-              {run.responses.map(r => <Response key={r.job_id} response={r} action={action} />)}
-            </div>
+            {shown === 'list' && (
+              <div className="space-y-2">
+                {run.responses.map(r => <Response key={r.job_id} response={r} action={action} signal={signal} />)}
+              </div>
+            )}
+            {shown === 'tabs' && <TabsView responses={run.responses} />}
+            {shown === 'diff' && <DiffView responses={run.responses} commands={runCommands(run)} signal={signal} />}
           </div>
         )}
       </aside>

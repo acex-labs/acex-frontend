@@ -55,10 +55,11 @@ export function AuditSummary({ item, className = '' }) {
 
 // The age of the last change in a list, with the exact time and the name on hover. For the `render` of a column:
 // `{ key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> }`. It is not sortable, as the
-// backend does not order by it.
-export function LastChanged({ item }) {
+// backend does not order by it. A node's time moves on a save that changed nothing, which its name does not, so the
+// Nodes list passes `byLabel` to say the name is of the last edit, as the node page does.
+export function LastChanged({ item, byLabel = 'by' }) {
   const changed = lastChange(item)
   if (!changed) return '—'
-  const title = `${formatTimestamp(changed.at)}${changed.by ? ` by ${changed.by}` : ''}`
+  const title = `${formatTimestamp(changed.at)}${changed.by ? ` ${byLabel} ${changed.by}` : ''}`
   return <span title={title}>{formatAge(changed.at)}</span>
 }

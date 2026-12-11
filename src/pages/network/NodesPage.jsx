@@ -61,7 +61,7 @@ const COLUMNS = [
     render: (_, row) => row.collection?.failing_since ? <Age iso={row.collection.failing_since} /> : '—',
   },
   { key: 'collection_agent', label: 'Collection agent', render: (_, row) => row.collection?.agent_name ?? '—' },
-  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} /> },
+  { key: 'updated', label: 'Updated', render: (_, row) => <LastChanged item={row} byLabel="· last edited by" /> },
 ]
 
 // What the list shows until someone chooses.

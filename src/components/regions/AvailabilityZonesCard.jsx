@@ -109,7 +109,7 @@ export default function AvailabilityZonesCard({ region }) {
                 )}
               </Link>
               {hasAudit(audited[zone.id]) && (
-                <span className="text-[10px] text-subtle whitespace-nowrap"><LastChanged item={audited[zone.id]} /></span>
+                <span className="text-[10px] text-subtle whitespace-nowrap">Updated <LastChanged item={audited[zone.id]} /></span>
               )}
               <span className="text-[10px] text-subtle tabular-nums">{sitesIn(zone.name)} sites</span>
               <button

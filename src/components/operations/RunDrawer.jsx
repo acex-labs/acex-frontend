@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Download, X } from 'lucide-react'
 import { downloadReport, fetchRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
+import FailureNote from '../jobs/FailureNote'
+import { JOB_FAILURES } from '../nodes/nodeStatus'
 import { formatDuration, formatTime } from '../jobs/jobs'
 import { PatchChanges, PatchText, Unrendered } from './PatchParts'
 import { FINISHED, runDuration, runProgress, runSummary } from './runs'
@@ -59,7 +61,7 @@ const isPatch = result => !!result && ('patch_hash' in result || 'outcome' in re
 // A node's answer in one line, for its collapsed row: the error, how many commands answered, what a patch changes
 // and how its apply went, or an action's answer.
 function responseSummary(response, action) {
-  if (response.error) return response.error.split('\n')[0]
+  if (response.error) return JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
   const result = response.result
   if (!result) return null
   if (result.outputs) return `${result.outputs.length} command${result.outputs.length === 1 ? '' : 's'}`
@@ -92,6 +94,7 @@ function Response({ response, action }) {
           </span>
         )}
       </button>
+      {open && response.error && <FailureNote category={response.error_category} className="m-3 mb-0" />}
       {open && response.error && (
         <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-red-400 border-t border-edge">{response.error}</pre>
       )}

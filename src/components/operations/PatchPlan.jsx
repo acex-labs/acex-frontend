@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, X } from 'lucide-react'
 import { applyPatch, fetchRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
+import { JOB_FAILURES } from '../nodes/nodeStatus'
 import { ApplyConfirmModal } from './ConfirmModals'
 import { ChangeCounts, PatchChanges, PatchText, Unrendered } from './PatchParts'
 import { FINISHED, orderError, planGroups, runProgress, scopeText } from './runs'
@@ -134,12 +135,15 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
         {groups.failed.length > 0 && (
           <div className="space-y-1">
             <div className="text-[10px] font-semibold uppercase tracking-widest text-red-400">Failed</div>
-            {groups.failed.map(r => (
-              <div key={r.job_id} className="text-[11px] font-mono truncate" title={r.error}>
-                <span className="text-content">{r.hostname ?? `Node ${r.node_id}`}</span>
-                <span className="text-red-400"> · {r.error?.split('\n')[0]}</span>
-              </div>
-            ))}
+            {groups.failed.map(r => {
+              const failure = JOB_FAILURES[r.error_category]
+              return (
+                <div key={r.job_id} className="text-[11px] font-mono truncate" title={failure ? `${failure.text}\n\n${r.error}` : r.error}>
+                  <span className="text-content">{r.hostname ?? `Node ${r.node_id}`}</span>
+                  <span className="text-red-400"> · {failure?.label ?? r.error?.split('\n')[0]}</span>
+                </div>
+              )
+            })}
           </div>
         )}
 

@@ -50,6 +50,24 @@ const HEADINGS = {
   irreversible: 'A rollback could not undo',
 }
 
+// How a node reads against before a push that was not fully rolled back, as diff lines.
+function DiffText({ diff }) {
+  return (
+    <div className="border-t border-edge">
+      <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">
+        As last read, against before the push
+      </div>
+      <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all">
+        {diff.split('\n').map((line, i) => (
+          <span key={i} className={`block ${line.startsWith('+') ? 'text-green-400' : line.startsWith('-') ? 'text-red-400' : 'text-subtle'}`}>
+            {line || ' '}
+          </span>
+        ))}
+      </pre>
+    </div>
+  )
+}
+
 // A rendered patch, or what an apply did: its outcome, what was sent and answered, and what still differs.
 function PatchResult({ result }) {
   const outcome = OUTCOMES[result.outcome]
@@ -58,6 +76,7 @@ function PatchResult({ result }) {
       {outcome && <div className={`px-3 py-1.5 text-[11px] ${outcome.className}`}>{outcome.label}</div>}
       {result.patch && <PatchText patch={result.patch} />}
       {result.output && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-subtle border-t border-edge">{result.output}</pre>}
+      {result.diff && <DiffText diff={result.diff} />}
       {result.changes?.length > 0 && (
         <div className="border-t border-edge">
           {outcome && (

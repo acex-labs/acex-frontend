@@ -5,6 +5,7 @@ import { fetchJob, fetchJobs } from '../../api/workers'
 import JobStateBadge from '../../components/jobs/JobStateBadge'
 import JobsTable from '../../components/jobs/JobsTable'
 import JobActions from '../../components/jobs/JobActions'
+import FailureNote from '../../components/jobs/FailureNote'
 import { childSummary, formatTime } from '../../components/jobs/jobs'
 import { REFRESH_MS } from './JobsPage'
 
@@ -111,6 +112,7 @@ export default function JobPage() {
             </div>
 
             <div className="max-w-2xl space-y-4">
+              <FailureNote category={job.error_category} />
               <Json title="Error" value={job.error} tone="text-red-400" />
               <Json title="Data" value={job.data} />
               <Json title="Result" value={job.result} />

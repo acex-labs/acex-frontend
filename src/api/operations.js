@@ -33,10 +33,11 @@ export const renderPatch = (nodeIds, paths, prune) =>
 export const fetchConfigTree = () => apiFetch('/api/v1/operations/patch/tree')
 
 // Sends a plan's patches to the nodes chosen from it; each is patched only if it still renders the plan's patch.
-export const applyPatch = (planId, nodeIds) =>
+// With rollbackOnFailure a push that fails partway is put back as the node was before it.
+export const applyPatch = (planId, nodeIds, rollbackOnFailure = false) =>
   apiFetch('/api/v1/operations/patch/apply', {
     method: 'POST',
-    body: JSON.stringify({ plan_id: planId, node_ids: nodeIds }),
+    body: JSON.stringify({ plan_id: planId, node_ids: nodeIds, rollback_on_failure: rollbackOnFailure }),
   })
 
 // Runs, newest first; kind is "execute", "actions" or "patch".

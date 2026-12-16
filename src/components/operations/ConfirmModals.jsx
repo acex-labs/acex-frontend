@@ -56,7 +56,7 @@ export function ExecuteConfirmModal({ commands, hostnames, onConfirm, onClose, p
 
 // A plan's patches go out to the devices: the user sees the paths, whether undeclared config is removed and on
 // which nodes, and types "apply on N" to go on.
-export function ApplyConfirmModal({ paths, prune, patches, hostnames, onConfirm, onClose }) {
+export function ApplyConfirmModal({ paths, prune, rollback, unsent = [], patches, hostnames, onConfirm, onClose }) {
   const [typed, setTyped] = useState('')
   const phrase = `apply on ${hostnames.length}`
   return (
@@ -64,7 +64,13 @@ export function ApplyConfirmModal({ paths, prune, patches, hostnames, onConfirm,
       <div className="text-xs text-content">
         <span className="font-mono">{paths.length ? paths.join(', ') : 'The whole configuration tree'}</span> and everything below is brought to its desired state.
         {prune && <span className="text-red-400"> Config there that desired doesn't declare is removed.</span>}
+        {' '}{rollback ? 'A push that fails partway is rolled back, where that can be done.' : 'A push that fails partway is left as it is.'}
       </div>
+      {unsent.length > 0 && (
+        <div className="text-xs text-amber-400">
+          Not sent, as a rollback could not undo it: {unsent.join(', ')}.
+        </div>
+      )}
       <div>
         <div className="text-[10px] font-semibold uppercase tracking-widest text-subtle mb-1">Nodes</div>
         <div className="max-h-32 overflow-auto text-xs text-content">{hostnames.join(', ')}</div>

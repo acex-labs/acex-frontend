@@ -35,6 +35,19 @@ const OUTCOMES = {
   applied: { label: 'Applied and verified', className: 'text-green-400' },
   residual: { label: 'Applied, but the node still differs', className: 'text-amber-400' },
   changed: { label: 'Not sent: the node renders another patch than the plan by now', className: 'text-subtle' },
+  irreversible: { label: 'Not sent: a rollback was asked for, but this push changes something a rollback could not undo', className: 'text-amber-400' },
+  rolled_back: { label: 'The push failed and was rolled back: the node is as it was before it', className: 'text-amber-400' },
+  rollback_incomplete: { label: 'The push failed and the rollback is incomplete: the node may differ from before it', className: 'text-red-400' },
+}
+
+// How a failed push's rollback ended, in short, for the row.
+const ROLLBACKS = { rolled_back: 'rolled back', rollback_incomplete: 'rollback incomplete' }
+
+// What the list under an outcome holds, where it is not simply what still differs.
+const HEADINGS = {
+  rolled_back: 'Still differs from before the push',
+  rollback_incomplete: 'Still differs from before the push',
+  irreversible: 'A rollback could not undo',
 }
 
 // A rendered patch, or what an apply did: its outcome, what was sent and answered, and what still differs.
@@ -47,7 +60,11 @@ function PatchResult({ result }) {
       {result.output && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-subtle border-t border-edge">{result.output}</pre>}
       {result.changes?.length > 0 && (
         <div className="border-t border-edge">
-          {outcome && <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">Still differs</div>}
+          {outcome && (
+            <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">
+              {HEADINGS[result.outcome] ?? 'Still differs'}
+            </div>
+          )}
           <PatchChanges changes={result.changes} />
         </div>
       )}
@@ -61,11 +78,15 @@ const isPatch = result => !!result && ('patch_hash' in result || 'outcome' in re
 // A node's answer in one line, for its collapsed row: the error, how many commands answered, what a patch changes
 // and how its apply went, or an action's answer.
 function responseSummary(response, action) {
-  if (response.error) return JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
+  if (response.error) {
+    const said = JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
+    const rollback = ROLLBACKS[response.result?.outcome]
+    return rollback ? `${said} · ${rollback}` : said
+  }
   const result = response.result
   if (!result) return null
   if (result.outputs) return `${result.outputs.length} command${result.outputs.length === 1 ? '' : 's'}`
-  if ('outcome' in result) return result.outcome
+  if ('outcome' in result) return result.outcome === 'irreversible' ? 'not sent: no rollback possible' : result.outcome
   if ('patch_hash' in result) return result.in_sync ? 'in sync' : `${result.changes.length} change${result.changes.length === 1 ? '' : 's'}`
   return actionSummary(result, action)
 }

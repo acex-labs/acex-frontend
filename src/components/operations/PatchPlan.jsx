@@ -44,6 +44,14 @@ function PatchGroup({ group, excluded, onExclude }) {
               <label key={n.node_id} className="flex items-center gap-1.5 text-[11px] text-content">
                 <input type="checkbox" checked={!excluded.has(n.node_id)} onChange={() => onExclude([n.node_id], !excluded.has(n.node_id))} />
                 {n.hostname ?? `Node ${n.node_id}`}
+                {n.result.irreversible?.length > 0 && (
+                  <span
+                    className="text-[10px] text-amber-400"
+                    title={`A rollback could not undo: ${n.result.irreversible.map(c => c.path).join(', ')}`}
+                  >
+                    no rollback
+                  </span>
+                )}
               </label>
             ))}
           </div>
@@ -63,6 +71,7 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
   })
   const [excluded, setExcluded] = useState(new Set())
   const [confirming, setConfirming] = useState(false)
+  const [rollback, setRollback] = useState(false)
   const [error, setError] = useState(null)
   if (!run) return null
 
@@ -70,6 +79,8 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
   const progress = runProgress(run)
   const chosen = groups.patches.flatMap(g => g.nodes).filter(n => !excluded.has(n.node_id))
   const request = run.request ?? {}
+  // Nodes a rollback could not undo the push on: with the option on they are not sent.
+  const unsent = rollback ? chosen.filter(n => n.result.irreversible?.length > 0) : []
 
   const exclude = (ids, leaveOut) => setExcluded(prev => {
     const next = new Set(prev)
@@ -81,7 +92,7 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
     setConfirming(false)
     setError(null)
     try {
-      const ordered = await applyPatch(planId, chosen.map(n => n.node_id))
+      const ordered = await applyPatch(planId, chosen.map(n => n.node_id), rollback)
       onApplied(ordered.id)
     } catch (err) {
       setError(orderError(err))
@@ -156,10 +167,24 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
             >
               Apply on {chosen.length} node{chosen.length === 1 ? '' : 's'}
             </button>
+            <label
+              className="flex items-center gap-1.5 text-[11px] text-content cursor-pointer"
+              title="If a push fails partway, put the node back as it was before it. A push that changes a secret, which a rollback can't restore, is not sent."
+            >
+              <input type="checkbox" checked={rollback} onChange={e => setRollback(e.target.checked)} />
+              Roll back if the push fails
+            </label>
             <span className="text-[11px] text-subtle">
               Each node is read again first and patched only if it still renders the patch shown here.
             </span>
             {error && <span className="text-xs text-red-400">{error}</span>}
+          </div>
+        )}
+
+        {FINISHED.includes(run.state) && unsent.length > 0 && (
+          <div className="text-[11px] text-amber-400">
+            A rollback could not undo the push on {unsent.length} of the {chosen.length} nodes, as it changes a secret, so with
+            this option they are not sent: {unsent.map(n => n.hostname ?? `Node ${n.node_id}`).join(', ')}.
           </div>
         )}
       </div>
@@ -168,6 +193,8 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
         <ApplyConfirmModal
           paths={request.paths ?? []}
           prune={request.prune}
+          rollback={rollback}
+          unsent={unsent.map(n => n.hostname ?? `Node ${n.node_id}`)}
           patches={groups.patches.filter(g => g.nodes.some(n => !excluded.has(n.node_id))).length}
           hostnames={chosen.map(n => n.hostname ?? `Node ${n.node_id}`)}
           onConfirm={apply}

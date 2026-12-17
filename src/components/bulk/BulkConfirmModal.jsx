@@ -165,8 +165,8 @@ export default function BulkConfirmModal({
                 className={[
                   'px-3 py-2 text-xs font-mono bg-surface-hi border rounded-lg text-content placeholder-subtle/50 focus:outline-none transition-colors',
                   input === '' ? 'border-edge'
-                    : ready ? 'border-green-500/50'
-                    : 'border-red-500/30',
+                    : ready ? 'border-ok/50'
+                    : 'border-bad/30',
                 ].join(' ')}
               />
             </div>
@@ -201,7 +201,7 @@ export default function BulkConfirmModal({
               <span>{progress.done.toLocaleString()} / {progress.total.toLocaleString()} {plural}</span>
               <span>
                 {pct}%
-                {progress.failed > 0 && <span className="text-red-400 ml-2">{progress.failed} failed</span>}
+                {progress.failed > 0 && <span className="text-bad-ink ml-2">{progress.failed} failed</span>}
               </span>
             </div>
           </div>
@@ -213,8 +213,8 @@ export default function BulkConfirmModal({
             <div className={[
               'rounded-lg p-4 border text-xs flex flex-col gap-1',
               result.failed > 0
-                ? 'bg-yellow-500/8 border-yellow-500/20 text-yellow-300'
-                : 'bg-green-500/8 border-green-500/20 text-green-400',
+                ? 'bg-warn/8 border-warn/20 text-warn-ink'
+                : 'bg-ok/8 border-ok/20 text-ok-ink',
             ].join(' ')}>
               <div className="font-semibold">
                 {result.failed === 0 ? 'Completed successfully' : 'Completed with errors'}

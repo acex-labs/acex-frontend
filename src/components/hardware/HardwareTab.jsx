@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import NodeComponents from './NodeComponents'
 import { fetchDesiredConfig } from '../../api/config'
 import { fetchLldpNeighbors } from '../../api/lldp'
 import { resolveProfile } from './chassisProfiles'
@@ -565,20 +566,15 @@ export default function HardwareTab({ nodeId, data }) {
   const handleLeave = useCallback(() => setTooltip(null), [])
 
   const asset = data.asset
-  if (!asset) {
-    return (
-      <div className="flex-1 flex items-center justify-center text-xs text-subtle">
-        No asset assigned to this node.
-      </div>
-    )
-  }
+  const isCluster = asset?.type === 'asset_cluster'
+  const units = !asset ? [] : isCluster ? (asset.assets ?? []) : [asset]
 
-  const isCluster = asset.type === 'asset_cluster'
-  const units = isCluster ? (asset.assets ?? []) : [asset]
-
+  // The front of the chassis takes the room, one unit above the other in a stack; the components keep a column of
+  // their own beside it, scrolling apart, and go below it on a narrow screen.
   return (
-    <div className="flex-1 overflow-hidden flex flex-col">
-      <div className="flex-1 overflow-auto p-6 space-y-4">
+    <div className="flex-1 min-h-0 flex flex-col xl:flex-row overflow-auto xl:overflow-hidden">
+      <div className="flex-1 min-w-0 xl:overflow-auto p-6 space-y-4">
+        {!asset && <div className="text-xs text-subtle">No asset assigned to this node.</div>}
         {units.map((unit, i) => (
           <div key={unit.id ?? i}>
             {isCluster && (
@@ -598,8 +594,12 @@ export default function HardwareTab({ nodeId, data }) {
           </div>
         ))}
 
-        <Legend />
+        {asset && <Legend />}
       </div>
+
+      <aside className="xl:w-[400px] shrink-0 xl:overflow-auto border-t xl:border-t-0 xl:border-l border-edge p-6">
+        <NodeComponents nodeId={nodeId} stacked />
+      </aside>
 
       {tooltip && <PortTooltip port={tooltip} x={tooltip.x} y={tooltip.y} />}
     </div>

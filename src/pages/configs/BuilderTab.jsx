@@ -131,7 +131,7 @@ export default function BuilderTab() {
 
         {/* Generate button */}
         <div className="shrink-0 p-4 border-t border-edge">
-          {error && <p className="text-[11px] text-red-400 mb-2">{error}</p>}
+          {error && <p className="text-[11px] text-bad-ink mb-2">{error}</p>}
           <button
             onClick={generate}
             disabled={generating || instances.length === 0}

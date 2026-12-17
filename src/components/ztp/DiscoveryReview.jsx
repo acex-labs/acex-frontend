@@ -8,17 +8,17 @@ import { formatTime } from '../jobs/jobs'
 const REFRESH_MS = 5000
 
 const REVIEW_STYLES = {
-  unreviewed: 'bg-amber-500/10 text-amber-400',
-  approved:   'bg-green-500/10 text-green-400',
-  rejected:   'bg-red-500/10 text-red-400',
+  unreviewed: 'bg-warn/10 text-warn-ink',
+  approved:   'bg-ok/10 text-ok-ink',
+  rejected:   'bg-bad/10 text-bad-ink',
 }
 
 // What approving does to the asset with the reported serial.
 const ACTIONS = {
   create:    { label: 'Create asset', cls: 'bg-brand/10 text-brand' },
-  update:    { label: 'Update asset', cls: 'bg-amber-500/10 text-amber-400' },
+  update:    { label: 'Update asset', cls: 'bg-warn/10 text-warn-ink' },
   unchanged: { label: 'Asset matches', cls: 'bg-surface-hi text-subtle' },
-  blocked:   { label: 'Blocked',      cls: 'bg-red-500/10 text-red-400' },
+  blocked:   { label: 'Blocked',      cls: 'bg-bad/10 text-bad-ink' },
 }
 
 const ASSET_FIELDS = [
@@ -59,9 +59,9 @@ function Changes({ changes }) {
     <table className="w-full text-xs">
       <tbody>
         {changes.map(c => (
-          <tr key={c.field} className="text-amber-400">
+          <tr key={c.field} className="text-warn-ink">
             <td className="py-0.5 pr-2 text-subtle whitespace-nowrap">{ASSET_FIELDS.find(f => f.key === c.field)?.label ?? c.field}</td>
-            <td className="py-0.5 pr-1 font-mono break-all line-through decoration-amber-400/50">{c.current ?? '—'}</td>
+            <td className="py-0.5 pr-1 font-mono break-all line-through decoration-warn-ink/50">{c.current ?? '—'}</td>
             <td className="py-0.5 pr-1"><ArrowRight size={10} /></td>
             <td className="py-0.5 font-mono break-all">{c.reported ?? '—'}</td>
           </tr>
@@ -101,7 +101,7 @@ function Proposal({ proposal }) {
     case 'update':
       return (
         <div className="space-y-2">
-          <p className="text-xs text-amber-400">Approving writes what the device reported to {assetLink(proposal.asset_id)}:</p>
+          <p className="text-xs text-warn-ink">Approving writes what the device reported to {assetLink(proposal.asset_id)}:</p>
           <Changes changes={proposal.changes} />
         </div>
       )
@@ -111,7 +111,7 @@ function Proposal({ proposal }) {
       return (
         <ul className="space-y-1">
           {proposal.blocked_by.map((reason, i) => (
-            <li key={i} className="flex items-start gap-1.5 text-xs text-red-400">
+            <li key={i} className="flex items-start gap-1.5 text-xs text-bad-ink">
               <Ban size={11} className="mt-0.5 shrink-0" />{reason}
             </li>
           ))}
@@ -173,7 +173,7 @@ function Actions({ discovery, olderIds }) {
           disabled={blocked || mutation.isPending}
           className={[
             'flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded text-white transition-colors disabled:opacity-40',
-            confirming ? 'bg-amber-500 hover:bg-amber-600' : 'bg-brand hover:bg-brand/90',
+            confirming ? 'bg-warn hover:bg-warn/90' : 'bg-brand hover:bg-brand/90',
           ].join(' ')}
         >
           <Check size={12} />
@@ -182,13 +182,13 @@ function Actions({ discovery, olderIds }) {
         <button
           onClick={() => mutation.mutate('reject')}
           disabled={mutation.isPending}
-          className="flex items-center gap-1 px-3 py-1.5 text-xs rounded text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-40"
+          className="flex items-center gap-1 px-3 py-1.5 text-xs rounded text-bad-ink hover:bg-bad/10 transition-colors disabled:opacity-40"
         >
           <X size={12} />
           Reject
         </button>
       </div>
-      {mutation.isError && <p className="text-[11px] text-red-400">{errorText(mutation.error)}</p>}
+      {mutation.isError && <p className="text-[11px] text-bad-ink">{errorText(mutation.error)}</p>}
     </div>
   )
 }
@@ -202,7 +202,7 @@ export function DiscoveryReview({ id, olderIds = [], onSelect }) {
   })
 
   if (isLoading) return <p className="px-4 py-3 text-xs text-subtle animate-pulse">Loading…</p>
-  if (isError || !discovery) return <p className="px-4 py-3 text-xs text-red-400">Discovery {id} could not be loaded.</p>
+  if (isError || !discovery) return <p className="px-4 py-3 text-xs text-bad-ink">Discovery {id} could not be loaded.</p>
 
   return (
     <div className="flex flex-col">
@@ -234,7 +234,7 @@ export function DiscoveryReview({ id, olderIds = [], onSelect }) {
         <Section title={`Conflicts (${discovery.conflicts.length})`}>
           <ul className="space-y-1.5">
             {discovery.conflicts.map((c, i) => (
-              <li key={i} className="flex items-start gap-1.5 text-xs text-amber-400">
+              <li key={i} className="flex items-start gap-1.5 text-xs text-warn-ink">
                 <AlertTriangle size={11} className="mt-0.5 shrink-0" />
                 <span className="flex-1">{c.message}</span>
                 {c.discovery_id != null && (
@@ -283,7 +283,7 @@ function Summary({ summary }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {SUMMARY_ORDER.filter(k => summary[k]).map(k => (
-        <Badge key={k} cls={ACTIONS[k]?.cls ?? (k === 'skipped' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400')}>
+        <Badge key={k} cls={ACTIONS[k]?.cls ?? (k === 'skipped' ? 'bg-bad/10 text-bad-ink' : 'bg-ok/10 text-ok-ink')}>
           {summary[k]} {k}
         </Badge>
       ))}
@@ -297,7 +297,7 @@ function SkippedList({ results, byId }) {
   return (
     <ul className="mt-2 space-y-1">
       {skipped.map(r => (
-        <li key={r.discovery_id} className="text-[11px] text-red-400">
+        <li key={r.discovery_id} className="text-[11px] text-bad-ink">
           <span className="font-mono">{byId[r.discovery_id]?.serial_number ?? `#${r.discovery_id}`}</span>: {r.reason}
         </li>
       ))}
@@ -352,7 +352,7 @@ export function BulkReview({ rows, onDone, onClose }) {
         <>
           <Section title="On approval">
             {preview.isLoading && <p className="text-xs text-subtle animate-pulse">Working out what would happen…</p>}
-            {preview.isError && <p className="text-xs text-red-400">{errorText(preview.error)}</p>}
+            {preview.isError && <p className="text-xs text-bad-ink">{errorText(preview.error)}</p>}
             {preview.data && (
               <div className="space-y-3">
                 <Summary summary={preview.data.summary} />
@@ -363,10 +363,10 @@ export function BulkReview({ rows, onDone, onClose }) {
                         <span className="font-mono text-content">{byId[r.discovery_id]?.serial_number ?? `#${r.discovery_id}`}</span>
                         <span className="font-mono text-subtle">{byId[r.discovery_id]?.source_ip}</span>
                         <span className="ml-auto">
-                          {r.outcome === 'skipped' ? <Badge cls="bg-red-500/10 text-red-400">skipped</Badge> : <ActionBadge action={r.proposal.action} />}
+                          {r.outcome === 'skipped' ? <Badge cls="bg-bad/10 text-bad-ink">skipped</Badge> : <ActionBadge action={r.proposal.action} />}
                         </span>
                       </div>
-                      {r.outcome === 'skipped' && <p className="mt-0.5 text-[11px] text-red-400">{r.reason}</p>}
+                      {r.outcome === 'skipped' && <p className="mt-0.5 text-[11px] text-bad-ink">{r.reason}</p>}
                       {r.outcome !== 'skipped' && r.proposal.action === 'create' && (
                         <p className="mt-0.5 text-[11px] text-subtle">
                           {[r.proposal.asset.vendor, r.proposal.asset.hardware_model, r.proposal.asset.os_version].filter(Boolean).join(' · ')}
@@ -396,13 +396,13 @@ export function BulkReview({ rows, onDone, onClose }) {
               <button
                 onClick={() => reject.mutate()}
                 disabled={busy}
-                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-40"
+                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded text-bad-ink hover:bg-bad/10 transition-colors disabled:opacity-40"
               >
                 <X size={12} />Reject {rows.length}
               </button>
             </div>
             {(approve.isError || reject.isError) && (
-              <p className="text-[11px] text-red-400">{errorText(approve.error ?? reject.error)}</p>
+              <p className="text-[11px] text-bad-ink">{errorText(approve.error ?? reject.error)}</p>
             )}
           </div>
         </>

@@ -163,7 +163,7 @@ export default function CreateAssetModal({ onClose, onSuccess }) {
           </FormField>
 
           {catalogFailed && (
-            <p className="mt-2 text-[11px] text-red-400">Could not load the platform catalog.</p>
+            <p className="mt-2 text-[11px] text-bad-ink">Could not load the platform catalog.</p>
           )}
           <FormError error={mutation.error} fallback="Failed to create asset." fields={['serial_number']} />
         </div>

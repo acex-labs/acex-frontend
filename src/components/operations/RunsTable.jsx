@@ -20,7 +20,7 @@ export default function RunsTable({ kind, onOpen }) {
       key: 'progress', label: 'Nodes',
       render: (_, run) => {
         const { done, total, failed } = runProgress(run)
-        return <span className="tabular-nums">{done}/{total}{failed ? <span className="text-red-400"> · {failed} failed</span> : null}</span>
+        return <span className="tabular-nums">{done}/{total}{failed ? <span className="text-bad-ink"> · {failed} failed</span> : null}</span>
       },
     },
     { key: 'state', label: 'State', render: state => <JobStateBadge state={state} /> },

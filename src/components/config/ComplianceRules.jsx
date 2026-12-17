@@ -27,9 +27,9 @@ export default function ComplianceRules({ diff }) {
       </ul>
       <div className="border-t border-edge pt-2 space-y-0.5">
         <Count label="Declared components" value={diff.total_desired ?? 0} />
-        <Count label="Compliant" value={diff.compliant_count ?? 0} color="text-green-400" />
-        <Count label="Missing on device" value={diff.added?.length ?? 0} color="text-yellow-400" />
-        <Count label="Different" value={diff.changed?.length ?? 0} color="text-yellow-400" />
+        <Count label="Compliant" value={diff.compliant_count ?? 0} color="text-ok-ink" />
+        <Count label="Missing on device" value={diff.added?.length ?? 0} color="text-warn-ink" />
+        <Count label="Different" value={diff.changed?.length ?? 0} color="text-warn-ink" />
         <Count label="Not declared (not counted)" value={diff.undeclared_count ?? diff.removed?.length ?? 0} color="text-subtle" />
         <Count label="Not parsed lines (not counted)" value={diff.unparsed_count ?? 0} color="text-subtle" />
       </div>

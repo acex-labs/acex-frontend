@@ -48,7 +48,7 @@ export default function ApplyPatch({ selected }) {
           <ScopePicker nodes={nodes} scopes={scopes} onChange={setScopes} />
           <label className="flex items-start gap-2 text-[11px] text-subtle">
             <input type="checkbox" checked={prune} onChange={e => setPrune(e.target.checked)} className="mt-0.5" />
-            <span className={prune ? 'text-red-400' : ''}>
+            <span className={prune ? 'text-bad-ink' : ''}>
               Prune
               <span className="block text-[10px] text-subtle/70">Also remove config in the scope that desired doesn't declare.</span>
             </span>
@@ -61,9 +61,9 @@ export default function ApplyPatch({ selected }) {
             >
               Render patch on {nodes.length} node{nodes.length === 1 ? '' : 's'}
             </button>
-            {skipped > 0 && <span className="text-[11px] text-amber-400">{skipped} can't read and write config and will be skipped</span>}
+            {skipped > 0 && <span className="text-[11px] text-warn-ink">{skipped} can't read and write config and will be skipped</span>}
             <span className="text-[11px] text-subtle">Each node is read live. Nothing is sent until you apply the plan.</span>
-            {error && <span className="text-xs text-red-400">{error}</span>}
+            {error && <span className="text-xs text-bad-ink">{error}</span>}
           </div>
         </section>
         {plan != null && <PatchPlan key={plan} planId={plan} onApplied={applied} onClose={() => setPlan(null)} />}

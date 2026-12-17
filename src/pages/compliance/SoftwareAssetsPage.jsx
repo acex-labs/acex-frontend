@@ -170,7 +170,7 @@ export default function SoftwareAssetsPage() {
         onChange={vals => setParams({ ...vals, offset: 0 })}
       />
 
-      {isError && <p className="px-6 py-3 text-xs text-red-400">Could not load the assets.</p>}
+      {isError && <p className="px-6 py-3 text-xs text-bad-ink">Could not load the assets.</p>}
 
       <DataTable
         columns={COLUMNS}

@@ -105,3 +105,12 @@ export async function streamAsk({ prompt, messages, context, model, onToken, onU
 
 export const fetchIntentDiff = (nodeId) =>
   apiFetch(`/api/v1/inventory/node_instances/${nodeId}/configuration/intent_diff`)
+
+// The changes of nodes' configuration, the latest first: each a new snapshot, with the one before it (`previous_hash`
+// null for a node's first), where it came from (`source`: apply, shadow or initial; null for those stored before the
+// source was) and, for one applied by a job, the job and who ordered it. `site` matches a part of a site's name, so a
+// caller wanting one site keeps the rows whose `site` is it.
+export const fetchConfigChanges = ({ site, since, limit = 50 } = {}) => {
+  const qs = new URLSearchParams(Object.entries({ site, since, limit }).filter(([, v]) => v != null && v !== ''))
+  return apiFetch(`/api/v1/operations/configuration/changes?${qs}`)
+}

@@ -19,7 +19,7 @@ function Row({ item }) {
             {item.has_conflicts && (
               <span
                 title="The git host says it cannot be merged as it is"
-                className="shrink-0 rounded bg-amber-500/10 px-1 py-px text-[10px] leading-4 text-amber-400"
+                className="shrink-0 rounded bg-warn/10 px-1 py-px text-[10px] leading-4 text-warn-ink"
               >
                 Conflicts
               </span>
@@ -77,7 +77,7 @@ export default function MergeRequestsMenu({ collapsed }) {
               {count}
             </span>
           ) : (
-            <span className={['h-1.5 w-1.5 rounded-full bg-amber-400', collapsed ? 'absolute top-0.5 right-3' : ''].join(' ')} />
+            <span className={['h-1.5 w-1.5 rounded-full bg-warn', collapsed ? 'absolute top-0.5 right-3' : ''].join(' ')} />
           )}
         </button>
       </DropdownMenu.Trigger>
@@ -111,7 +111,7 @@ export default function MergeRequestsMenu({ collapsed }) {
           )}
 
           {errors.map(error => (
-            <p key={error.repository_id} className="px-2 py-1.5 text-[11px] text-amber-400">
+            <p key={error.repository_id} className="px-2 py-1.5 text-[11px] text-warn-ink">
               <span className="text-content">{error.repository}</span> could not be asked for its merge requests: {error.error}
             </p>
           ))}

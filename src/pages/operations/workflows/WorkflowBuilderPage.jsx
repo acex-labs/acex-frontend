@@ -34,7 +34,7 @@ function Targets({ step, targets, nodesById, canRun, onChange }) {
         </div>
       )}
       {unable.length > 0 && (
-        <div className="flex items-center gap-2 text-[11px] text-amber-400">
+        <div className="flex items-center gap-2 text-[11px] text-warn-ink">
           {unable.length} can't run it, so the run won't start.
           <button onClick={() => onChange(targets.filter(id => !unable.includes(id)))} className="underline hover:no-underline">Remove them</button>
         </div>
@@ -49,8 +49,8 @@ function Findings({ problems = [], warnings = [] }) {
   if (!problems.length && !warnings.length) return null
   return (
     <div className="space-y-1">
-      {problems.map(p => <div key={p} className="flex items-start gap-1.5 text-[11px] text-red-400"><CircleAlert size={12} className="shrink-0 mt-0.5" />{p}</div>)}
-      {warnings.map(w => <div key={w} className="flex items-start gap-1.5 text-[11px] text-amber-400"><TriangleAlert size={12} className="shrink-0 mt-0.5" />{w}</div>)}
+      {problems.map(p => <div key={p} className="flex items-start gap-1.5 text-[11px] text-bad-ink"><CircleAlert size={12} className="shrink-0 mt-0.5" />{p}</div>)}
+      {warnings.map(w => <div key={w} className="flex items-start gap-1.5 text-[11px] text-warn-ink"><TriangleAlert size={12} className="shrink-0 mt-0.5" />{w}</div>)}
     </div>
   )
 }
@@ -76,7 +76,7 @@ function StepPanel({ node, check, keys, taken, nodesById, canRun, onChange, onRe
         <label className="space-y-1">
           <span className={LABEL}>Key</span>
           <input value={key} onChange={e => setKey(e.target.value)} onBlur={rename} onKeyDown={e => e.key === 'Enter' && rename()} className={`${INPUT} font-mono`} />
-          {keyError && <span className="block text-[10px] text-red-400">{keyError}</span>}
+          {keyError && <span className="block text-[10px] text-bad-ink">{keyError}</span>}
         </label>
       </div>
       <StepForm step={step} upstream={check.upstream[node.id] ?? []} taken={taken} onChange={next => onChange(node.id, { step: next })} />
@@ -90,7 +90,7 @@ function StepPanel({ node, check, keys, taken, nodesById, canRun, onChange, onRe
         </div>
       )}
       <div className="pt-4 border-t border-edge">
-        <button onClick={() => onRemove(node.id)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-red-500/40 text-red-400 hover:bg-red-500/10">
+        <button onClick={() => onRemove(node.id)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs rounded border border-bad/40 text-bad-ink hover:bg-bad/10">
           <Trash2 size={12} /> Remove step
         </button>
       </div>
@@ -302,7 +302,7 @@ function Builder({ workflow }) {
           onChange={e => { setName(e.target.value); changed() }}
           className="min-w-0 w-64 px-2 py-1 text-sm font-semibold bg-transparent border border-transparent rounded hover:border-edge focus:border-brand/50 focus:outline-none text-heading"
         />
-        {dirty && <span className="text-[11px] text-amber-400">Unsaved changes</span>}
+        {dirty && <span className="text-[11px] text-warn-ink">Unsaved changes</span>}
         <button onClick={trySave} disabled={!dirty || saving} className={QUIET}><Save size={12} /> Save</button>
         <button onClick={() => setPanel({ add: true })} className={QUIET}><Plus size={12} /> Add step</button>
         <label className="flex items-center gap-1.5 text-[11px] text-subtle" title="How often a step may run in one run before the run fails: a guard against loops that never end">
@@ -325,9 +325,9 @@ function Builder({ workflow }) {
           </button>
         </div>
       </div>
-      {error && <div className="px-4 py-1.5 text-xs text-red-400 border-b border-edge break-words">{error}</div>}
-      {checkError && <div className="px-4 py-1.5 text-xs text-red-400 border-b border-edge break-words">{checkError}</div>}
-      {check.problems[''] && <div className="px-4 py-1.5 text-xs text-amber-400 border-b border-edge">{check.problems[''].join(' · ')}</div>}
+      {error && <div className="px-4 py-1.5 text-xs text-bad-ink border-b border-edge break-words">{error}</div>}
+      {checkError && <div className="px-4 py-1.5 text-xs text-bad-ink border-b border-edge break-words">{checkError}</div>}
+      {check.problems[''] && <div className="px-4 py-1.5 text-xs text-warn-ink border-b border-edge">{check.problems[''].join(' · ')}</div>}
       <div className="px-4 py-1 text-[10px] text-subtle border-b border-edge">
         Drag from a box's right edge to the next box; a condition has a true and a false side. Arrows out of one box run in parallel; a box with several arrows in waits for all of them. Select an arrow or box and press Delete to remove it.
       </div>
@@ -380,7 +380,7 @@ function Builder({ workflow }) {
 export default function WorkflowBuilderPage() {
   const { id } = useParams()
   const { data: workflow, error } = useQuery({ queryKey: ['workflow', id], queryFn: () => fetchWorkflow(id), staleTime: Infinity })
-  if (error) return <p className="p-6 text-xs text-red-400">{error.status === 404 ? 'No such workflow.' : orderError(error)}</p>
+  if (error) return <p className="p-6 text-xs text-bad-ink">{error.status === 404 ? 'No such workflow.' : orderError(error)}</p>
   if (!workflow) return <p className="p-6 text-xs text-subtle">Loading…</p>
   return (
     <ReactFlowProvider>

@@ -8,13 +8,13 @@ function Notes({ reasons }) {
   const detailed = reasons.some(n => n.detail)
   return (
     <div className="pl-4 text-subtle whitespace-normal">
-      <span className="text-amber-300/70">Recognised, but not read: </span>
+      <span className="text-warn-ink/70">Recognised, but not read: </span>
       {reasons.map(n => n.summary).join('; ')}
       {detailed && (
         <button
           type="button"
           onClick={() => setOpen(o => !o)}
-          className="ml-2 underline decoration-dotted hover:text-amber-300"
+          className="ml-2 underline decoration-dotted hover:text-warn-ink"
         >
           {open ? 'Hide details' : 'Details'}
         </button>
@@ -31,7 +31,7 @@ export default function UnparsedLines({ unmatched }) {
     <div className="font-mono text-[11px] leading-5 overflow-x-auto">
       {unparsedRows(unmatched).map((row, i) => (
         <div key={i}>
-          <div className={['whitespace-pre', row.context ? 'text-subtle/50' : 'text-amber-300'].join(' ')}>
+          <div className={['whitespace-pre', row.context ? 'text-subtle/50' : 'text-warn-ink'].join(' ')}>
             {row.text || ' '}
           </div>
           {row.reasons?.length > 0 && <Notes reasons={row.reasons} />}

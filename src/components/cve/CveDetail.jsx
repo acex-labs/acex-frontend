@@ -87,7 +87,7 @@ function StateForm({ cve }) {
         >
           Save
         </button>
-        <FormError error={save.error} className="text-[11px] text-red-400" />
+        <FormError error={save.error} className="text-[11px] text-bad-ink" />
         {cve.state.updated_by && (
           <span className="ml-auto text-[11px] text-subtle">
             {cve.state.updated_by} · {formatTime(cve.state.updated_at)}
@@ -113,7 +113,7 @@ export default function CveDetail({ id }) {
   const { data: events } = useQuery({ queryKey: [...CVES_KEY, id, 'events'], queryFn: () => fetchCveEvents(id) })
 
   if (isLoading) return <p className="text-xs text-subtle">Loading…</p>
-  if (isError || !cve) return <p className="text-xs text-red-400">Could not load the CVE.</p>
+  if (isError || !cve) return <p className="text-xs text-bad-ink">Could not load the CVE.</p>
 
   return (
     <>
@@ -124,7 +124,7 @@ export default function CveDetail({ id }) {
         <StateBadge state={cve.state} resolved={cve.resolved} overdue={cve.overdue} />
       </div>
       {cve.overdue && !cve.resolved && (
-        <div className="rounded border border-red-500/30 bg-red-500/5 p-3 text-xs text-content">
+        <div className="rounded border border-bad/30 bg-bad/5 p-3 text-xs text-content">
           The review date {formatDay(cve.state.review_by)} has passed
           {cve.backlog && cve.state.assessment !== 'remediate'
             ? ', so this is in the backlog. Set a new date to extend the decision, or acknowledge it for remediation.'
@@ -134,7 +134,7 @@ export default function CveDetail({ id }) {
       <p className="text-xs text-content leading-relaxed">{cve.description ?? 'No description.'}</p>
 
       {cve.kev_added && (
-        <div className="rounded border border-red-500/30 bg-red-500/5 p-3 text-xs text-content">
+        <div className="rounded border border-bad/30 bg-bad/5 p-3 text-xs text-content">
           Exploited in the wild according to CISA since {formatDay(cve.kev_added)}
           {cve.kev_due && <>, action due {formatDay(cve.kev_due)}</>}.
           {cve.kev_action && <p className="mt-1 text-subtle">{cve.kev_action}</p>}

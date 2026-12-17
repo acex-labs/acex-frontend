@@ -117,7 +117,7 @@ export default function TranslatorPage() {
           </div>
 
           {error && (
-            <div className="shrink-0 px-4 py-2.5 border-t border-red-500/20 bg-red-500/5 text-[11px] text-red-400">
+            <div className="shrink-0 px-4 py-2.5 border-t border-bad/20 bg-bad/5 text-[11px] text-bad-ink">
               {error}
             </div>
           )}

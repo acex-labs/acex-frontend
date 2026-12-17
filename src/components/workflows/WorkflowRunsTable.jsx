@@ -22,7 +22,7 @@ export default function WorkflowRunsTable({ workflowId, onOpen }) {
     {
       key: 'error', label: 'Outcome',
       render: (error, run) => error
-        ? <span className="text-red-400 truncate inline-block max-w-sm align-bottom" title={error}>{error}</span>
+        ? <span className="text-bad-ink truncate inline-block max-w-sm align-bottom" title={error}>{error}</span>
         : FINISHED.includes(run.state) ? '—' : <span className="text-subtle">{run.state === 'paused' ? 'Waits for continue' : 'Running'}</span>,
     },
     { key: 'created_by', label: 'Started by' },

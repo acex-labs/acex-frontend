@@ -32,7 +32,7 @@ function ModelRow({ model }) {
         {model.supported_os.length > 0
           ? model.supported_os.join(', ')
           : (
-            <span className="inline-flex items-center gap-1 font-sans text-[11px] text-amber-400">
+            <span className="inline-flex items-center gap-1 font-sans text-[11px] text-warn-ink">
               <AlertTriangle size={11} /> No installed NED supports it
             </span>
           )}
@@ -94,7 +94,7 @@ export default function HardwareModelsPage() {
       />
       <div className="flex-1 overflow-auto p-6 space-y-4">
         {platforms.isLoading && <p className="text-xs text-subtle animate-pulse">Loading…</p>}
-        {platforms.isError && <p className="text-xs text-red-400">Could not load the hardware models.</p>}
+        {platforms.isError && <p className="text-xs text-bad-ink">Could not load the hardware models.</p>}
         {platforms.data && sections.length === 0 && (
           <p className="text-xs text-subtle">{needle ? 'No model matches.' : 'No installed NED supports any declared hardware model.'}</p>
         )}

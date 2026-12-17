@@ -128,7 +128,7 @@ export default function ChangeLogicalNodeModal({ nodeId, currentHostname, onClos
         </div>
 
         <div className="flex items-center justify-between px-4 py-3 border-t border-edge shrink-0">
-          <FormError error={mutation.error} fallback="Failed to change logical node." className="text-xs text-red-400" />
+          <FormError error={mutation.error} fallback="Failed to change logical node." className="text-xs text-bad-ink" />
           <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={onClose}

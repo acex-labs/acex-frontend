@@ -29,7 +29,7 @@ function EditField({ label, value, onChange, type = 'text', error }) {
         />
       </div>
       {/* Indented past the label: w-28 plus the gap. */}
-      {error && <div className="ml-32 text-[10px] text-red-400">{error}</div>}
+      {error && <div className="ml-32 text-[10px] text-bad-ink">{error}</div>}
     </div>
   )
 }
@@ -160,11 +160,11 @@ export default function LogicalNodePage() {
               </button>
               {deleteConfirm ? (
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] text-red-400">Delete?</span>
+                  <span className="text-[11px] text-bad-ink">Delete?</span>
                   <button
                     onClick={() => deleteMutation.mutate()}
                     disabled={deleteMutation.isPending}
-                    className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                    className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
                   >
                     Confirm
                   </button>
@@ -180,7 +180,7 @@ export default function LogicalNodePage() {
                   onClick={() => setDeleteConfirm(true)}
                   disabled={instanceCount > 0}
                   title={instanceCount > 0 ? 'Cannot delete: a node instance still references this logical node.' : undefined}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 disabled:opacity-40 disabled:hover:text-subtle transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink disabled:opacity-40 disabled:hover:text-subtle transition-colors"
                 >
                   <Trash2 size={11} />
                   Delete
@@ -195,7 +195,7 @@ export default function LogicalNodePage() {
                 error={mutation.error}
                 fallback="Save failed."
                 fields={['hostname']}
-                className="text-[11px] text-red-400"
+                className="text-[11px] text-bad-ink"
               />
               <button
                 onClick={cancelEdit}

@@ -30,7 +30,7 @@ export default function PurgeJobsButton({ ownOnly = false }) {
     <div className="relative">
       <button
         onClick={() => (open ? close() : setOpen(true))}
-        className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 transition-colors"
+        className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink transition-colors"
       >
         <Trash2 size={11} />
         Purge
@@ -41,7 +41,7 @@ export default function PurgeJobsButton({ ownOnly = false }) {
           <div className="absolute right-0 mt-1 z-30 w-60 bg-canvas border border-edge rounded-md shadow-2xl p-1">
             {choice ? (
               <div className="p-2 space-y-2">
-                <p className="text-[11px] text-red-400">
+                <p className="text-[11px] text-bad-ink">
                   {choice.state
                     ? `Delete every ${choice.state} job${ownOnly ? ' you started' : ''}, also inside batches?`
                     : `Delete every job${ownOnly ? ' you started' : ''}, including queued and running ones?`}
@@ -50,7 +50,7 @@ export default function PurgeJobsButton({ ownOnly = false }) {
                   <button
                     onClick={() => purge.mutate()}
                     disabled={purge.isPending}
-                    className="px-2 py-0.5 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                    className="px-2 py-0.5 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors disabled:opacity-50"
                   >
                     Confirm
                   </button>
@@ -62,7 +62,7 @@ export default function PurgeJobsButton({ ownOnly = false }) {
                   </button>
                 </div>
                 {purge.isError && (
-                  <p className="text-[11px] text-red-400">
+                  <p className="text-[11px] text-bad-ink">
                     {typeof purge.error.detail === 'string' ? purge.error.detail : purge.error.message}
                   </p>
                 )}

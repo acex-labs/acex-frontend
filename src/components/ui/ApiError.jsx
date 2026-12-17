@@ -5,7 +5,7 @@ import { parseApiError, existingRecordPath } from '../../api/apiError'
 function OpenExisting({ duplicate }) {
   const path = existingRecordPath(duplicate)
   if (!path) return null
-  return <Link to={path} className="ml-1 underline hover:text-red-300">Open existing</Link>
+  return <Link to={path} className="ml-1 underline hover:text-bad-ink">Open existing</Link>
 }
 
 // The message of an API error that is about one field, for FormField's `error`.
@@ -24,7 +24,7 @@ export function FieldError({ error, field }) {
 
 // The message of an API error at the foot of a form. `fields` names the fields the form shows
 // a FieldError under: an error about one of them is not said twice.
-export function FormError({ error, fallback, fields = [], className = 'mt-2 text-[11px] text-red-400' }) {
+export function FormError({ error, fallback, fields = [], className = 'mt-2 text-[11px] text-bad-ink' }) {
   if (!error) return null
   const { message, fields: byField, duplicate } = parseApiError(error, fallback)
   if (fields.some(field => byField[field])) return null

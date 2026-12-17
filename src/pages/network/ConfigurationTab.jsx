@@ -51,9 +51,9 @@ function CompliancePill({ diff, isLoading }) {
   if (!diff) return null
   const pct = diff.compliance_percentage
   const color = pct === null ? 'text-subtle bg-surface-hi border-edge'
-              : pct >= 90 ? 'text-green-400 bg-green-500/10 border-green-500/20'
-              : pct >= 70 ? 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20'
-              : 'text-red-400 bg-red-500/10 border-red-500/20'
+              : pct >= 90 ? 'text-ok-ink bg-ok/10 border-ok/20'
+              : pct >= 70 ? 'text-warn-ink bg-warn/10 border-warn/20'
+              : 'text-bad-ink bg-bad/10 border-bad/20'
   return (
     <span className="relative group">
       <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border cursor-help ${color}`}>
@@ -302,14 +302,14 @@ function LineDiff({ desired, observed, desiredLoading, observedLoading }) {
       <div className="flex flex-1 overflow-auto font-mono text-[11px] leading-5">
         <div className="flex-1 border-r border-edge">
           {hunks.map((h, i) => (
-            <div key={i} className={['px-3 whitespace-pre', h.type === 'remove' ? 'bg-red-500/10 text-red-300' : h.type === 'equal' ? 'text-subtle' : 'text-content'].join(' ')}>
+            <div key={i} className={['px-3 whitespace-pre', h.type === 'remove' ? 'bg-bad/10 text-bad-ink' : h.type === 'equal' ? 'text-subtle' : 'text-content'].join(' ')}>
               {h.a ?? ' '}
             </div>
           ))}
         </div>
         <div className="flex-1">
           {hunks.map((h, i) => (
-            <div key={i} className={['px-3 whitespace-pre', h.type === 'add' ? 'bg-green-500/10 text-green-300' : h.type === 'equal' ? 'text-subtle' : 'text-content'].join(' ')}>
+            <div key={i} className={['px-3 whitespace-pre', h.type === 'add' ? 'bg-ok/10 text-ok-ink' : h.type === 'equal' ? 'text-subtle' : 'text-content'].join(' ')}>
               {h.b ?? ' '}
             </div>
           ))}

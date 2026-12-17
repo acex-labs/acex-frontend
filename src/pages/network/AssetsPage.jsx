@@ -241,7 +241,7 @@ export default function AssetsPage() {
                       'inline-flex items-center justify-center rounded-full px-1.5 min-w-[18px] text-[10px] font-semibold',
                       params.assigned === value
                         ? 'bg-brand/20 text-brand'
-                        : 'bg-amber-500/15 text-amber-500',
+                        : 'bg-warn/15 text-warn-ink',
                     ].join(' ')}>
                       {count}
                     </span>

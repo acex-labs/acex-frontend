@@ -3,6 +3,7 @@ import { parseTime } from '../jobs/jobs'
 // What a run was ordered to do, in one line: its commands, its action and target, or the patch's paths.
 export function runSummary(run) {
   const request = run.request ?? {}
+  if (run.type.endsWith('.patch.render') && request.run_id != null) return `roll back run ${request.run_id}`
   if (run.type.endsWith('.patch.render')) return ['render', scopeText(request.paths), request.prune && 'prune'].filter(Boolean).join(' ')
   if (run.type.endsWith('.patch.apply')) return `apply plan ${request.plan_id}`
   if (request.commands) return request.commands.join('; ')
@@ -64,6 +65,14 @@ export function changeCounts(changes) {
   const count = op => changes.filter(c => c.op === op).length
   return { add: count('add'), change: count('change'), remove: count('remove') }
 }
+
+// The nodes of a finished apply run that a rollback can put back: those that pushed something, and are not already
+// put back.
+const ROLLBACKABLE = ['applied', 'residual', 'failed', 'rollback_incomplete']
+export const rollbackNodes = run =>
+  run.responses
+    .filter(r => FINISHED.includes(r.state) && r.result?.before && ROLLBACKABLE.includes(r.result.outcome))
+    .map(r => r.node_id)
 
 // A patch's paths in one line; none is the whole tree.
 export const scopeText = paths => (paths?.length ? paths.join(', ') : 'whole tree')

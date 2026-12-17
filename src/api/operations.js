@@ -40,6 +40,14 @@ export const applyPatch = (planId, nodeIds, rollbackOnFailure = false) =>
     body: JSON.stringify({ plan_id: planId, node_ids: nodeIds, rollback_on_failure: rollbackOnFailure }),
   })
 
+// A plan that puts each node back as it was before an apply run, within what the run touched. Nothing is sent: the
+// plan is applied like any other. Answers the run.
+export const rollbackRun = (runId, nodeIds) =>
+  apiFetch('/api/v1/operations/patch/rollback', {
+    method: 'POST',
+    body: JSON.stringify({ run_id: runId, node_ids: nodeIds }),
+  })
+
 // Runs, newest first; kind is "execute", "actions" or "patch".
 export const fetchRuns = (params = {}) => apiFetch(`/api/v1/operations/runs?${query(params)}`)
 

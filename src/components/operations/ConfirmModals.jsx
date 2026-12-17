@@ -55,17 +55,30 @@ export function ExecuteConfirmModal({ commands, hostnames, onConfirm, onClose, p
 }
 
 // A plan's patches go out to the devices: the user sees the paths, whether undeclared config is removed and on
-// which nodes, and types "apply on N" to go on.
-export function ApplyConfirmModal({ paths, prune, rollback, unsent = [], patches, hostnames, onConfirm, onClose }) {
+// which nodes, and types "apply on N" to go on. The plan of a rollback of run `rollsBack` says so, and types
+// "roll back on N".
+export function ApplyConfirmModal({ paths, prune, rollback, rollsBack, unsent = [], patches, hostnames, onConfirm, onClose }) {
   const [typed, setTyped] = useState('')
-  const phrase = `apply on ${hostnames.length}`
+  const phrase = `${rollsBack != null ? 'roll back' : 'apply'} on ${hostnames.length}`
+  const counts = `${hostnames.length} node${hostnames.length === 1 ? '' : 's'}`
   return (
-    <Modal title={`Apply ${patches} patch${patches === 1 ? '' : 'es'} on ${hostnames.length} node${hostnames.length === 1 ? '' : 's'}`} onClose={onClose}>
-      <div className="text-xs text-content">
-        <span className="font-mono">{paths.length ? paths.join(', ') : 'The whole configuration tree'}</span> and everything below is brought to its desired state.
-        {prune && <span className="text-red-400"> Config there that desired doesn't declare is removed.</span>}
-        {' '}{rollback ? 'A push that fails partway is rolled back, where that can be done.' : 'A push that fails partway is left as it is.'}
-      </div>
+    <Modal
+      title={rollsBack != null ? `Roll back run ${rollsBack} on ${counts}` : `Apply ${patches} patch${patches === 1 ? '' : 'es'} on ${counts}`}
+      onClose={onClose}
+    >
+      {rollsBack != null ? (
+        <div className="text-xs text-content">
+          Each node is put back as it was before run {rollsBack}, where that run changed it: what it added is removed and what it
+          changed is set back, even if it was changed again since. A secret cannot be put back, and a node that has changed since
+          the plan was made is left as it is.
+        </div>
+      ) : (
+        <div className="text-xs text-content">
+          <span className="font-mono">{paths.length ? paths.join(', ') : 'The whole configuration tree'}</span> and everything below is brought to its desired state.
+          {prune && <span className="text-red-400"> Config there that desired doesn't declare is removed.</span>}
+          {' '}{rollback ? 'A push that fails partway is rolled back, where that can be done.' : 'A push that fails partway is left as it is.'}
+        </div>
+      )}
       {unsent.length > 0 && (
         <div className="text-xs text-amber-400">
           Not sent, as a rollback could not undo it: {unsent.join(', ')}.
@@ -76,7 +89,7 @@ export function ApplyConfirmModal({ paths, prune, rollback, unsent = [], patches
         <div className="max-h-32 overflow-auto text-xs text-content">{hostnames.join(', ')}</div>
       </div>
       <label className="text-[11px] text-subtle">
-        A node that renders another patch than the plan's by now is left as it is. Type <span className="font-mono text-content">{phrase}</span> to go on.
+        {rollsBack != null ? 'Nothing is sent to a node that reads differently than when the plan was made.' : "A node that renders another patch than the plan's by now is left as it is."} Type <span className="font-mono text-content">{phrase}</span> to go on.
         <input
           autoFocus
           value={typed}
@@ -92,7 +105,7 @@ export function ApplyConfirmModal({ paths, prune, rollback, unsent = [], patches
           disabled={typed !== phrase}
           className="px-3 py-1.5 text-xs font-semibold rounded bg-red-500/15 border border-red-500/40 text-red-400 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          Apply
+          {rollsBack != null ? 'Roll back' : 'Apply'}
         </button>
       </div>
     </Modal>

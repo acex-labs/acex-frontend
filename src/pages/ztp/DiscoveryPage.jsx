@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Radar, ChevronRight, ChevronDown, RotateCw, AlertTriangle, Network, Trash2 } from 'lucide-react'
@@ -127,58 +128,97 @@ function RetryButton({ call }) {
   )
 }
 
-// Takes the device's attempts and what they reported with it, so it asks twice. An approved report stays: the asset
-// it recorded rests on it. onDeleted: what the page does once the device is gone.
+// Takes the device's calls and what they reported with it, so it asks first. An approved report stays: the asset it
+// recorded rests on it. onDeleted: what the page does once the device is gone.
 function DeleteButton({ call, onDeleted }) {
   const queryClient = useQueryClient()
-  const [confirming, setConfirming] = useState(false)
+  const [open, setOpen] = useState(false)
   const approved = call.attempts.some(a => a.review_status === 'approved')
+  const running = call.attempts.some(a => a.state === 'queued' || a.state === 'running')
+  const serials = [...new Set(call.attempts.map(a => a.serial_number).filter(Boolean))]
+  const calls = `${call.attempts.length} call${call.attempts.length === 1 ? '' : 's'}`
   const mutation = useMutation({
     mutationFn: () => deleteCall(call.source_ip),
     onSuccess: () => {
+      setOpen(false)
       onDeleted()
       queryClient.invalidateQueries({ queryKey: ['ztp'] })
     },
-    onSettled: () => setConfirming(false),
   })
-  const calls = `${call.attempts.length} call${call.attempts.length === 1 ? '' : 's'}`
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = e => { if (e.key === 'Escape' && !mutation.isPending) setOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, mutation.isPending])
+
+  const close = () => { if (!mutation.isPending) setOpen(false) }
+  // The row behind selects its discovery on click, which a click in the dialog must not do.
   const stop = fn => e => { e.stopPropagation(); fn() }
   return (
-    <span className="inline-flex flex-col items-end gap-1">
-      {confirming ? (
-        <span className="inline-flex items-center gap-1">
-          <span className="text-[11px] text-red-400 whitespace-nowrap">Delete {calls}?</span>
-          <button
-            onClick={stop(() => mutation.mutate())}
-            disabled={mutation.isPending}
-            className="px-2 py-0.5 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+    <>
+      <button
+        onClick={stop(() => { mutation.reset(); setOpen(true) })}
+        disabled={approved}
+        title={approved ? 'Approved: the asset it recorded rests on it' : 'Delete this device and what it reported'}
+        aria-label={`Delete ${call.source_ip}`}
+        className="flex items-center p-1 rounded text-subtle hover:text-red-400 hover:bg-surface-hi transition-colors disabled:opacity-30 disabled:hover:text-subtle disabled:hover:bg-transparent"
+      >
+        <Trash2 size={12} />
+      </button>
+      {open && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={stop(close)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Delete ${call.source_ip}`}
+            className="bg-canvas border border-edge rounded-lg shadow-xl w-full max-w-sm mx-4"
+            onClick={e => e.stopPropagation()}
           >
-            Delete
-          </button>
-          <button
-            onClick={stop(() => setConfirming(false))}
-            className="px-2 py-0.5 rounded text-[11px] text-subtle hover:text-content hover:bg-surface-hi transition-colors"
-          >
-            Cancel
-          </button>
-        </span>
-      ) : (
-        <button
-          onClick={stop(() => { mutation.reset(); setConfirming(true) })}
-          disabled={approved}
-          title={approved ? 'Approved: the asset it recorded rests on it' : 'Delete this device and what it reported'}
-          aria-label={`Delete ${call.source_ip}`}
-          className="flex items-center p-1 rounded text-subtle hover:text-red-400 hover:bg-surface-hi transition-colors disabled:opacity-30 disabled:hover:text-subtle disabled:hover:bg-transparent"
-        >
-          <Trash2 size={12} />
-        </button>
+            <div className="px-4 py-3 border-b border-edge">
+              <h2 className="text-sm font-semibold text-content">
+                Delete <span className="font-mono">{call.source_ip}</span>?
+              </h2>
+            </div>
+            <div className="p-4 space-y-2 text-xs text-subtle">
+              <p>
+                This removes the device's {calls} and what {call.attempts.length === 1 ? 'it' : 'they'} reported.
+                It cannot be undone.
+              </p>
+              {serials.length > 0 && (
+                <p>Reported serial: <span className="font-mono text-content">{serials.join(', ')}</span></p>
+              )}
+              {running && (
+                <p className="text-amber-400">Discovery of it is still running. Whatever the worker finds is thrown away.</p>
+              )}
+              {mutation.isError && (
+                <p className="text-red-400">
+                  {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
+                </p>
+              )}
+            </div>
+            <div className="flex justify-end gap-2 px-4 py-3 border-t border-edge">
+              <button
+                autoFocus
+                onClick={stop(close)}
+                className="px-3 py-1 rounded text-xs border border-edge text-subtle hover:text-content transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={stop(() => mutation.mutate())}
+                disabled={mutation.isPending}
+                className="px-3 py-1 rounded text-xs font-medium bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+              >
+                {mutation.isPending ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
       )}
-      {mutation.isError && (
-        <span className="w-56 text-right text-[11px] text-red-400">
-          {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
-        </span>
-      )}
-    </span>
+    </>
   )
 }
 

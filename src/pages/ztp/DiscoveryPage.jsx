@@ -1,8 +1,8 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Radar, ChevronRight, ChevronDown, RotateCw, AlertTriangle, Network } from 'lucide-react'
-import { fetchCalls, fetchDiscoveries, retryDiscovery, reviewOf, IDENTITY_CONFLICTS } from '../../api/ztp'
+import { Radar, ChevronRight, ChevronDown, RotateCw, AlertTriangle, Network, Trash2 } from 'lucide-react'
+import { fetchCalls, fetchDiscoveries, retryDiscovery, deleteCall, reviewOf, IDENTITY_CONFLICTS } from '../../api/ztp'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import { formatTime } from '../../components/jobs/jobs'
 import JobStateBadge from '../../components/jobs/JobStateBadge'
@@ -127,6 +127,61 @@ function RetryButton({ call }) {
   )
 }
 
+// Takes the device's attempts and what they reported with it, so it asks twice. An approved report stays: the asset
+// it recorded rests on it. onDeleted: what the page does once the device is gone.
+function DeleteButton({ call, onDeleted }) {
+  const queryClient = useQueryClient()
+  const [confirming, setConfirming] = useState(false)
+  const approved = call.attempts.some(a => a.review_status === 'approved')
+  const mutation = useMutation({
+    mutationFn: () => deleteCall(call.source_ip),
+    onSuccess: () => {
+      onDeleted()
+      queryClient.invalidateQueries({ queryKey: ['ztp'] })
+    },
+    onSettled: () => setConfirming(false),
+  })
+  const calls = `${call.attempts.length} call${call.attempts.length === 1 ? '' : 's'}`
+  const stop = fn => e => { e.stopPropagation(); fn() }
+  return (
+    <span className="inline-flex flex-col items-end gap-1">
+      {confirming ? (
+        <span className="inline-flex items-center gap-1">
+          <span className="text-[11px] text-red-400 whitespace-nowrap">Delete {calls}?</span>
+          <button
+            onClick={stop(() => mutation.mutate())}
+            disabled={mutation.isPending}
+            className="px-2 py-0.5 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+          >
+            Delete
+          </button>
+          <button
+            onClick={stop(() => setConfirming(false))}
+            className="px-2 py-0.5 rounded text-[11px] text-subtle hover:text-content hover:bg-surface-hi transition-colors"
+          >
+            Cancel
+          </button>
+        </span>
+      ) : (
+        <button
+          onClick={stop(() => { mutation.reset(); setConfirming(true) })}
+          disabled={approved}
+          title={approved ? 'Approved: the asset it recorded rests on it' : 'Delete this device and what it reported'}
+          aria-label={`Delete ${call.source_ip}`}
+          className="flex items-center p-1 rounded text-subtle hover:text-red-400 hover:bg-surface-hi transition-colors disabled:opacity-30 disabled:hover:text-subtle disabled:hover:bg-transparent"
+        >
+          <Trash2 size={12} />
+        </button>
+      )}
+      {mutation.isError && (
+        <span className="w-56 text-right text-[11px] text-red-400">
+          {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
+        </span>
+      )}
+    </span>
+  )
+}
+
 function Attempts({ call, onSelect }) {
   return (
     <table className="w-full text-xs">
@@ -209,7 +264,16 @@ function Group({ label, calls, columns, expanded, onToggle, selectedId, onSelect
                 {call.attempts.length} call{call.attempts.length === 1 ? '' : 's'}
               </td>
               <td className="px-4 py-2.5 text-xs max-w-xs"><Outcome call={call} review={review} /></td>
-              <td className="px-4 py-2.5 text-right"><RetryButton call={call} /></td>
+              <td className="px-4 py-2.5 text-right">
+                <span className="inline-flex items-start justify-end gap-1">
+                  <RetryButton call={call} />
+                  <DeleteButton
+                    call={call}
+                    // The review panel must not stay on a discovery that is gone.
+                    onDeleted={() => call.attempts.some(a => a.discovery_id === selectedId) && onSelect('')}
+                  />
+                </span>
+              </td>
             </tr>
             {open && (
               <tr className="border-b border-edge bg-surface/50">

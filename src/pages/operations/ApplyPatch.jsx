@@ -38,6 +38,13 @@ export default function ApplyPatch({ selected }) {
     setOpenRun(runId)
   }
 
+  // The plan of a rollback of a run opens here, as any plan does, to be reviewed and applied.
+  const rolledBack = planId => {
+    queryClient.invalidateQueries({ queryKey: ['runs', 'patch'] })
+    setOpenRun(null)
+    setPlan(planId)
+  }
+
   // A plan opens here to be applied from; an apply opens as a run.
   const open = (id, run) => (run.type.endsWith('.patch.render') ? setPlan(id) : setOpenRun(id))
 
@@ -73,7 +80,7 @@ export default function ApplyPatch({ selected }) {
         </section>
       </div>
 
-      {openRun != null && <RunDrawer key={openRun} runId={openRun} onClose={() => setOpenRun(null)} />}
+      {openRun != null && <RunDrawer key={openRun} runId={openRun} onClose={() => setOpenRun(null)} onRollback={rolledBack} />}
     </>
   )
 }

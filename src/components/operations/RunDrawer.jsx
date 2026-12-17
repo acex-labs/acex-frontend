@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Download, X } from 'lucide-react'
-import { downloadReport, fetchRun } from '../../api/operations'
+import { downloadReport, fetchRun, rollbackRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
 import FailureNote from '../jobs/FailureNote'
 import { JOB_FAILURES } from '../nodes/nodeStatus'
 import { formatDuration, formatTime } from '../jobs/jobs'
 import { PatchChanges, PatchText, Unrendered } from './PatchParts'
-import { FINISHED, runDuration, runProgress, runSummary } from './runs'
+import { FINISHED, orderError, rollbackNodes, runDuration, runProgress, runSummary } from './runs'
 import ActionResult from './ActionResult'
 import { actionOfRun, actionSummary, useActions } from './actions'
 
@@ -35,23 +35,66 @@ const OUTCOMES = {
   applied: { label: 'Applied and verified', className: 'text-green-400' },
   residual: { label: 'Applied, but the node still differs', className: 'text-amber-400' },
   changed: { label: 'Not sent: the node renders another patch than the plan by now', className: 'text-subtle' },
+  irreversible: { label: 'Not sent: a rollback was asked for, but this push changes something a rollback could not undo', className: 'text-amber-400' },
+  failed: { label: 'The push failed partway and was not rolled back: the node may be partly configured', className: 'text-red-400' },
+  rolled_back: { label: 'The push failed and was rolled back: the node is as it was before it', className: 'text-amber-400' },
+  rollback_incomplete: { label: 'The rollback is incomplete: the node may differ from before the run', className: 'text-red-400' },
+}
+
+// A rollback that did not fail is a rollback run's: it puts the node back as it was before the run it rolls back.
+const ROLLBACK_RUN = {
+  rolled_back: { label: 'Rolled back: the node reads as it did before the run', className: 'text-green-400' },
+  rollback_incomplete: { label: 'Rolled back, but the node does not read as it did before the run', className: 'text-amber-400' },
+}
+
+// How a push that failed, or a rollback, ended, in short, for the row.
+const ROLLBACKS = { failed: 'not rolled back', rolled_back: 'rolled back', rollback_incomplete: 'rollback incomplete' }
+
+// What the list under an outcome holds, where it is not simply what still differs.
+const HEADINGS = {
+  rolled_back: 'Still differs from before the run',
+  rollback_incomplete: 'Still differs from before the run',
+  irreversible: 'A rollback could not undo',
+}
+
+// How a node reads against before a push that was not fully rolled back, as diff lines.
+function DiffText({ diff }) {
+  return (
+    <div className="border-t border-edge">
+      <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">
+        As last read, against before the run
+      </div>
+      <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all">
+        {diff.split('\n').map((line, i) => (
+          <span key={i} className={`block ${line.startsWith('+') ? 'text-green-400' : line.startsWith('-') ? 'text-red-400' : 'text-subtle'}`}>
+            {line || ' '}
+          </span>
+        ))}
+      </pre>
+    </div>
+  )
 }
 
 // A rendered patch, or what an apply did: its outcome, what was sent and answered, and what still differs.
-function PatchResult({ result }) {
-  const outcome = OUTCOMES[result.outcome]
+function PatchResult({ result, failed }) {
+  const outcome = (!failed && ROLLBACK_RUN[result.outcome]) || OUTCOMES[result.outcome]
   return (
     <div className="border-t border-edge">
       {outcome && <div className={`px-3 py-1.5 text-[11px] ${outcome.className}`}>{outcome.label}</div>}
       {result.patch && <PatchText patch={result.patch} />}
       {result.output && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-subtle border-t border-edge">{result.output}</pre>}
+      {result.diff && <DiffText diff={result.diff} />}
       {result.changes?.length > 0 && (
         <div className="border-t border-edge">
-          {outcome && <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">Still differs</div>}
+          {outcome && (
+            <div className="px-3 pt-2 text-[10px] font-semibold uppercase tracking-widest text-subtle">
+              {HEADINGS[result.outcome] ?? 'Still differs'}
+            </div>
+          )}
           <PatchChanges changes={result.changes} />
         </div>
       )}
-      {result.unrendered?.length > 0 && <Unrendered changes={result.unrendered} />}
+      {result.unrendered?.length > 0 && <Unrendered changes={result.unrendered} rollback={!!outcome && result.outcome in ROLLBACKS && result.outcome !== 'failed'} />}
     </div>
   )
 }
@@ -61,11 +104,15 @@ const isPatch = result => !!result && ('patch_hash' in result || 'outcome' in re
 // A node's answer in one line, for its collapsed row: the error, how many commands answered, what a patch changes
 // and how its apply went, or an action's answer.
 function responseSummary(response, action) {
-  if (response.error) return JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
+  if (response.error) {
+    const said = JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
+    const rollback = ROLLBACKS[response.result?.outcome]
+    return rollback ? `${said} · ${rollback}` : said
+  }
   const result = response.result
   if (!result) return null
   if (result.outputs) return `${result.outputs.length} command${result.outputs.length === 1 ? '' : 's'}`
-  if ('outcome' in result) return result.outcome
+  if ('outcome' in result) return result.outcome === 'irreversible' ? 'not sent: no rollback possible' : ROLLBACKS[result.outcome] ?? result.outcome
   if ('patch_hash' in result) return result.in_sync ? 'in sync' : `${result.changes.length} change${result.changes.length === 1 ? '' : 's'}`
   return actionSummary(result, action)
 }
@@ -101,13 +148,13 @@ function Response({ response, action }) {
       {open && response.result?.outputs && <CommandOutputs outputs={response.result.outputs} />}
       {open && response.result && 'sent' in response.result && <PingResult result={response.result} />}
       {open && response.result && action && !('sent' in response.result) && <ActionResult result={response.result} action={action} />}
-      {open && isPatch(response.result) && <PatchResult result={response.result} />}
+      {open && isPatch(response.result) && <PatchResult result={response.result} failed={!!response.error} />}
     </div>
   )
 }
 
 // A run's details: progress while it runs, then every node's response; the report downloads as CSV or JSON.
-export default function RunDrawer({ runId, onClose }) {
+export default function RunDrawer({ runId, onClose, onRollback }) {
   useEffect(() => {
     const onKey = e => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -120,6 +167,7 @@ export default function RunDrawer({ runId, onClose }) {
     refetchInterval: query => (FINISHED.includes(query.state.data?.state) ? false : 2000),
   })
   const progress = run ? runProgress(run) : null
+  const [rollbackError, setRollbackError] = useState(null)
   const { byName } = useActions()
   const action = byName[actionOfRun(run?.type)]
 
@@ -133,6 +181,18 @@ export default function RunDrawer({ runId, onClose }) {
   }, [running])
   const took = run?.finished_at ? `Took ${formatDuration(runDuration(run))}`
     : running ? `Running for ${formatDuration(runDuration(run, now))}` : null
+
+  // An apply run that is done can be rolled back: a plan is made, to be reviewed and applied where the run was opened.
+  const rollable = onRollback && run?.type.endsWith('.patch.apply') && FINISHED.includes(run.state) ? rollbackNodes(run) : null
+  const rollBack = async () => {
+    setRollbackError(null)
+    try {
+      const plan = await rollbackRun(runId, rollable)
+      onRollback(plan.id)
+    } catch (err) {
+      setRollbackError(orderError(err))
+    }
+  }
 
   return (
     <>
@@ -169,6 +229,24 @@ export default function RunDrawer({ runId, onClose }) {
                 </button>
               ))}
             </div>
+            {rollable && (
+              <div className="space-y-1.5">
+                <button
+                  onClick={rollBack}
+                  disabled={rollable.length === 0}
+                  title="Plan putting each node back as it was before this run, within what the run touched. Nothing is sent until you apply the plan."
+                  className="px-3 py-1.5 text-xs font-semibold rounded border border-edge text-content hover:bg-surface-hi disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  Roll back this run{rollable.length > 0 && ` on ${rollable.length} node${rollable.length === 1 ? '' : 's'}`}
+                </button>
+                <div className="text-[11px] text-subtle">
+                  {rollable.length === 0
+                    ? 'Nothing was pushed that a rollback could put back.'
+                    : 'Makes a plan to review first. A secret the run changed cannot be put back.'}
+                </div>
+                {rollbackError && <div className="text-xs text-red-400">{rollbackError}</div>}
+              </div>
+            )}
             <div className="space-y-2">
               {run.responses.map(r => <Response key={r.job_id} response={r} action={action} />)}
             </div>

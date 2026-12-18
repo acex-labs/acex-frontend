@@ -123,6 +123,9 @@ export const fetchAwaitingReview = () =>
 
 export const retryDiscovery = ip => apiFetch(`/api/v1/ztp_calls/${encodeURIComponent(ip)}/retry`, { method: 'POST' })
 
+// Deletes the call-in: its discovery attempts and what they reported. 409 once one of its reports was approved.
+export const deleteCall = ip => apiFetch(`/api/v1/ztp_calls/${encodeURIComponent(ip)}`, { method: 'DELETE' })
+
 // ZTP methods: what an administrator has chosen for each way a device bootstraps.
 export const fetchMethods = () => apiFetch('/api/v1/ztp_methods')
 

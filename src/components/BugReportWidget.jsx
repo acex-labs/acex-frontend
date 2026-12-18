@@ -57,7 +57,7 @@ function Field({ label, error, children }) {
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-content">{label}</label>
       {children}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-bad-ink">{error}</p>}
     </div>
   )
 }
@@ -171,7 +171,7 @@ export default function BugReportWidget() {
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>
         <button
-          className="fixed bottom-[120px] right-5 z-50 flex items-center justify-center rounded-full w-11 h-11 shadow-lg transition-colors bg-surface border-2 border-edge text-subtle hover:border-red-400 hover:text-red-400"
+          className="fixed bottom-[120px] right-5 z-50 flex items-center justify-center rounded-full w-11 h-11 shadow-lg transition-colors bg-surface border-2 border-edge text-subtle hover:border-bad hover:text-bad-ink"
           title="Report a bug or suggest a feature"
         >
           <Bug size={18} />
@@ -186,7 +186,7 @@ export default function BugReportWidget() {
         >
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-sm font-semibold text-content flex items-center gap-2">
-              <kind.Icon size={15} className={form.type === 'bug' ? 'text-red-400' : 'text-yellow-400'} />
+              <kind.Icon size={15} className={form.type === 'bug' ? 'text-bad-ink' : 'text-warn-ink'} />
               {kind.dialogTitle}
             </Dialog.Title>
             <Dialog.Close className="text-subtle hover:text-content transition-colors">
@@ -312,17 +312,17 @@ export default function BugReportWidget() {
                   onChange={e => { handleFiles(e.target.files); e.target.value = '' }}
                 />
 
-                {screenshotError && <p className="text-xs text-red-500">{screenshotError}</p>}
+                {screenshotError && <p className="text-xs text-bad-ink">{screenshotError}</p>}
               </div>
 
               {status === 'error' && (
-                <p className="text-xs text-red-500">{errorText}</p>
+                <p className="text-xs text-bad-ink">{errorText}</p>
               )}
 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="mt-1 w-full rounded-md bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white text-sm font-medium py-1.5 transition-colors"
+                className="mt-1 w-full rounded-md bg-bad hover:bg-bad/90 disabled:opacity-50 text-white text-sm font-medium py-1.5 transition-colors"
               >
                 {status === 'loading' ? 'Submitting…' : kind.submit}
               </button>

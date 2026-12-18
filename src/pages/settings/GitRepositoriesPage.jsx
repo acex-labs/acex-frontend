@@ -71,9 +71,9 @@ function errorText(err, fallback) {
 
 function repoStatus(repo) {
   if (!repo.enabled) return { label: 'Disabled', cls: 'bg-surface-hi text-subtle border border-edge' }
-  if (repo.last_error) return { label: 'Error', cls: 'bg-red-500/10 text-red-400' }
-  if (repo.commit) return { label: 'Synced', cls: 'bg-emerald-500/10 text-emerald-400' }
-  return { label: 'Pending', cls: 'bg-amber-500/10 text-amber-400' }
+  if (repo.last_error) return { label: 'Error', cls: 'bg-bad/10 text-bad-ink' }
+  if (repo.commit) return { label: 'Synced', cls: 'bg-ok/10 text-ok-ink' }
+  return { label: 'Pending', cls: 'bg-warn/10 text-warn-ink' }
 }
 
 function StatusBadge({ repo }) {
@@ -85,7 +85,7 @@ function FormField({ label, required, hint, children }) {
   return (
     <div className="mb-3">
       <label className="block text-[11px] text-subtle mb-1">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
+        {label}{required && <span className="text-bad-ink ml-0.5">*</span>}
       </label>
       {children}
       {hint && <p className="mt-1 text-[10px] text-subtle">{hint}</p>}
@@ -533,7 +533,7 @@ function RepositoryModal({ repo, tokenCredentials, onClose, onSaved }) {
       </label>
 
       {mutation.isError && (
-        <p className="mt-3 text-[11px] text-red-400">{errorText(mutation.error, 'Failed to save the repository.')}</p>
+        <p className="mt-3 text-[11px] text-bad-ink">{errorText(mutation.error, 'Failed to save the repository.')}</p>
       )}
     </Modal>
   )
@@ -577,18 +577,18 @@ function DetailPanel({ repo, credentialName, webhookCredentialName, mergeRequest
           </button>
           {deleteConfirm ? (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] text-red-400">Delete? Its ConfigMaps stop being used.</span>
+              <span className="text-[11px] text-bad-ink">Delete? Its ConfigMaps stop being used.</span>
               <button
                 onClick={() => remove.mutate()}
                 disabled={remove.isPending}
-                className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
               >
                 Confirm
               </button>
               <button onClick={() => setDeleteConfirm(false)} className={BTN_CLS}>Cancel</button>
             </div>
           ) : (
-            <button onClick={() => setDeleteConfirm(true)} className={`${BTN_CLS} hover:text-red-400`}>
+            <button onClick={() => setDeleteConfirm(true)} className={`${BTN_CLS} hover:text-bad-ink`}>
               <Trash2 size={11} />
               Delete
             </button>
@@ -601,10 +601,10 @@ function DetailPanel({ repo, credentialName, webhookCredentialName, mergeRequest
 
       <div className="px-4 py-3 space-y-3">
         {(sync.isError || remove.isError) && (
-          <p className="text-[11px] text-red-400">{errorText(sync.error || remove.error, 'The request failed.')}</p>
+          <p className="text-[11px] text-bad-ink">{errorText(sync.error || remove.error, 'The request failed.')}</p>
         )}
         {repo.last_error && (
-          <pre className="text-[11px] text-red-400 bg-red-500/5 border border-red-500/20 rounded p-2 whitespace-pre-wrap break-words font-mono">
+          <pre className="text-[11px] text-bad-ink bg-bad/5 border border-bad/20 rounded p-2 whitespace-pre-wrap break-words font-mono">
             {repo.last_error}
           </pre>
         )}
@@ -760,7 +760,7 @@ export default function GitRepositoriesPage() {
             </tbody>
           </table>
           {error && (
-            <div className="px-6 py-8 text-xs text-red-400">{errorText(error, 'Could not load the repositories.')}</div>
+            <div className="px-6 py-8 text-xs text-bad-ink">{errorText(error, 'Could not load the repositories.')}</div>
           )}
           {!isLoading && !error && repos.length === 0 && (
             <div className="px-6 py-8 text-xs text-subtle">

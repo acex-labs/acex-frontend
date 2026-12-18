@@ -53,7 +53,7 @@ function TimelineRow({ run, stepRun, onOpen }) {
       </div>
       {open && (
         <div className="px-2 pb-2 space-y-2">
-          {stepRun.error && <pre className="px-2 py-1 text-[11px] font-mono whitespace-pre-wrap break-all text-red-400">{stepRun.error}</pre>}
+          {stepRun.error && <pre className="px-2 py-1 text-[11px] font-mono whitespace-pre-wrap break-all text-bad-ink">{stepRun.error}</pre>}
           {leaves ? <RoundArtifacts run={run} stepRun={stepRun} /> : <p className="text-[11px] text-subtle">This step leaves no artifacts.</p>}
         </div>
       )}
@@ -117,10 +117,10 @@ function StepDetail({ run, stepKey, round, onRound, onBack }) {
           <div className="text-[11px] text-subtle space-y-1">
             <div className="flex items-center gap-2"><JobStateBadge state={current.state} />{current.jobs && <span>{childSummary(current.jobs)}</span>}</div>
             <div>Started {formatTime(current.created_at)}{current.finished_at && ` · finished ${formatTime(current.finished_at)}`}</div>
-            {current.state === 'scheduled' && current.run_at && <div className="text-amber-400">Waits until {formatTime(current.run_at)}</div>}
+            {current.state === 'scheduled' && current.run_at && <div className="text-warn-ink">Waits until {formatTime(current.run_at)}</div>}
             {run.branches[stepKey] && <div>Took its {run.branches[stepKey]} side</div>}
           </div>
-          {current.error && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-red-400 border border-red-500/30 rounded-md">{current.error}</pre>}
+          {current.error && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-bad-ink border border-bad/30 rounded-md">{current.error}</pre>}
           {box.step.artifacts.length > 0 && (
             <div className="space-y-2">
               <div className={LABEL}>Artifacts{rounds.length > 1 && `, round ${current.round}`}</div>
@@ -207,14 +207,14 @@ function RunView({ run }) {
               <button onClick={() => act(id => continueRun(id, true))} className={QUIET} title="Run the rest without pausing"><FastForward size={12} /> Run to end</button>
             </>
           )}
-          {live && <button onClick={() => act(stopRun)} className={`${QUIET} hover:text-red-400`}><Square size={12} /> Stop</button>}
+          {live && <button onClick={() => act(stopRun)} className={`${QUIET} hover:text-bad-ink`}><Square size={12} /> Stop</button>}
           {!live && <button onClick={() => setDeleting(true)} className={QUIET} title="Delete the run with all it made"><Trash2 size={12} /></button>}
         </div>
       </div>
-      {run.error && <div className="px-4 py-1.5 text-xs font-mono text-red-400 border-b border-edge whitespace-pre-wrap break-words max-h-40 overflow-auto">{run.error}</div>}
-      {error && <div className="px-4 py-1.5 text-xs text-red-400 border-b border-edge break-words">{error}</div>}
+      {run.error && <div className="px-4 py-1.5 text-xs font-mono text-bad-ink border-b border-edge whitespace-pre-wrap break-words max-h-40 overflow-auto">{run.error}</div>}
+      {error && <div className="px-4 py-1.5 text-xs text-bad-ink border-b border-edge break-words">{error}</div>}
       {run.state === 'paused' && (
-        <div className="px-4 py-1.5 text-xs text-amber-400 border-b border-edge">
+        <div className="px-4 py-1.5 text-xs text-warn-ink border-b border-edge">
           Paused after {pendingNames}. Look at what they did, then continue with the steps after them.
         </div>
       )}
@@ -264,7 +264,7 @@ export default function WorkflowRunPage() {
     queryFn: () => fetchRun(runId),
     refetchInterval: query => (FINISHED.includes(query.state.data?.state) || query.state.data?.state === 'paused' ? false : 2000),
   })
-  if (error) return <p className="p-6 text-xs text-red-400">{error.status === 404 ? 'No such run.' : orderError(error)}</p>
+  if (error) return <p className="p-6 text-xs text-bad-ink">{error.status === 404 ? 'No such run.' : orderError(error)}</p>
   if (!run) return <p className="p-6 text-xs text-subtle">Loading…</p>
   return (
     <ReactFlowProvider>

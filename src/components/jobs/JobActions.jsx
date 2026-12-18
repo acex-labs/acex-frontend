@@ -43,11 +43,11 @@ export default function JobActions({ job, onDeleted }) {
     <span className="inline-flex flex-col items-end gap-1" onClick={e => e.stopPropagation()}>
       {confirming ? (
         <span className="inline-flex items-center gap-1 whitespace-nowrap">
-          <span className="text-[11px] text-red-400">{question}</span>
+          <span className="text-[11px] text-bad-ink">{question}</span>
           <button
             onClick={stop(() => remove.mutate())}
             disabled={remove.isPending}
-            className="px-2 py-0.5 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+            className="px-2 py-0.5 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
           >
             Confirm
           </button>
@@ -75,7 +75,7 @@ export default function JobActions({ job, onDeleted }) {
               onClick={stop(() => cancel.mutate())}
               disabled={cancel.isPending}
               title={isBatch ? "Cancel the batch's unfinished jobs" : 'Cancel the job'}
-              className={`${ICON_BUTTON} hover:text-amber-400`}
+              className={`${ICON_BUTTON} hover:text-warn-ink`}
             >
               <Ban size={12} />
             </button>
@@ -83,13 +83,13 @@ export default function JobActions({ job, onDeleted }) {
           <button
             onClick={stop(() => setConfirming(true))}
             title={isBatch ? 'Delete the batch and its jobs' : 'Delete the job'}
-            className={`${ICON_BUTTON} hover:text-red-400`}
+            className={`${ICON_BUTTON} hover:text-bad-ink`}
           >
             <Trash2 size={12} />
           </button>
         </span>
       )}
-      {error && <span className="w-56 text-right text-[11px] text-red-400">{errorText(error)}</span>}
+      {error && <span className="w-56 text-right text-[11px] text-bad-ink">{errorText(error)}</span>}
     </span>
   )
 }

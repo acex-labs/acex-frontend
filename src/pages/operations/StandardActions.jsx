@@ -74,8 +74,8 @@ export default function StandardActions({ selected }) {
             >
               {action.label} on {nodes.length} node{nodes.length === 1 ? '' : 's'}
             </button>
-            {skipped > 0 && <span className="text-[11px] text-amber-400">{skipped} can't run {action.name} and will be skipped</span>}
-            {error && <span className="text-xs text-red-400">{error}</span>}
+            {skipped > 0 && <span className="text-[11px] text-warn-ink">{skipped} can't run {action.name} and will be skipped</span>}
+            {error && <span className="text-xs text-bad-ink">{error}</span>}
           </div>
         </section>
         <section className="border border-edge rounded-md overflow-hidden flex flex-col">

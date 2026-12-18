@@ -58,7 +58,7 @@ export default function ConfigViewer({ content, isLoading, error, spans }) {
   }
 
   if (isLoading) return <div className="p-6 text-xs text-subtle animate-pulse">Loading…</div>
-  if (error)     return <div className="p-6 text-xs text-red-400">{error}</div>
+  if (error)     return <div className="p-6 text-xs text-bad-ink">{error}</div>
   if (!content)  return <div className="p-6 text-xs text-subtle">No configuration available.</div>
 
   const hoveredKey = originKey(hover?.origin)
@@ -71,7 +71,7 @@ export default function ConfigViewer({ content, isLoading, error, spans }) {
           onClick={copy}
           className="flex items-center gap-1.5 text-[11px] text-subtle hover:text-content transition-colors"
         >
-          {copied ? <Check size={11} className="text-green-400" /> : <Copy size={11} />}
+          {copied ? <Check size={11} className="text-ok-ink" /> : <Copy size={11} />}
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>

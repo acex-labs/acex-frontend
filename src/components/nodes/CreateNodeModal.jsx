@@ -291,7 +291,7 @@ export default function CreateNodeModal({ onClose, onSuccess }) {
               </FormField>
             </div>
 
-            <FormError error={mutation.error} fallback="Failed to create node." className="text-[11px] text-red-400" />
+            <FormError error={mutation.error} fallback="Failed to create node." className="text-[11px] text-bad-ink" />
           </div>
         </div>
 

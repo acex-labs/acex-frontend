@@ -24,7 +24,7 @@ function ErrorText({ error }) {
   const [first] = Array.isArray(error.detail) ? error.detail : []
   const text = typeof error.detail === 'string' ? error.detail
     : first ? first.msg.replace(/^Value error, /, '') : error.message
-  return <p className="text-[11px] text-red-400">{text}</p>
+  return <p className="text-[11px] text-bad-ink">{text}</p>
 }
 
 function LastChanged({ item }) {
@@ -154,7 +154,7 @@ function VersionRow({ version, golden }) {
       <td className="px-6 py-2 font-mono text-content">{version.os_version}</td>
       <td className="px-6 py-2">
         {version.golden
-          ? <span className="px-1.5 py-0.5 rounded bg-amber-400/15 text-[10px] font-medium text-amber-400">Golden</span>
+          ? <span className="px-1.5 py-0.5 rounded bg-warn/15 text-[10px] font-medium text-warn-ink">Golden</span>
           : <span className="text-[11px] text-subtle">Accepted</span>}
       </td>
       <td className="px-6 py-2 text-[11px] text-subtle"><LastChanged item={version} /></td>
@@ -177,7 +177,7 @@ function VersionRow({ version, golden }) {
           onClick={() => remove.mutate()}
           disabled={remove.isPending}
           title="Withdraw"
-          className="ml-1 p-1 rounded text-subtle hover:text-red-400 disabled:opacity-40 transition-colors"
+          className="ml-1 p-1 rounded text-subtle hover:text-bad-ink disabled:opacity-40 transition-colors"
         >
           <Trash2 size={12} />
         </button>
@@ -204,7 +204,7 @@ function SoftwareTab() {
 
   if (versions.isLoading || platforms.isLoading) return <p className="p-6 text-xs text-subtle animate-pulse">Loading…</p>
   if (versions.isError || platforms.isError) {
-    return <p className="p-6 text-xs text-red-400">Could not load {versions.isError ? 'the software policy' : 'platforms'}.</p>
+    return <p className="p-6 text-xs text-bad-ink">Could not load {versions.isError ? 'the software policy' : 'platforms'}.</p>
   }
   const offered = offeredModels(platforms.data)
   const groups = groupVersions(versions.data)

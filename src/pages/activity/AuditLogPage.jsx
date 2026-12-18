@@ -99,7 +99,7 @@ export default function AuditLogPage() {
       {error?.status === 403 ? (
         <p className="px-6 py-4 text-xs text-subtle">Reading the audit log needs the permission audit.read.</p>
       ) : error ? (
-        <p className="px-6 py-4 text-xs text-red-400">Could not load the audit log.</p>
+        <p className="px-6 py-4 text-xs text-bad-ink">Could not load the audit log.</p>
       ) : (
         <div className="flex-1 overflow-auto">
           <table className="w-full border-collapse">

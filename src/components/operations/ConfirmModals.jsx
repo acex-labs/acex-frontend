@@ -45,7 +45,7 @@ export function ExecuteConfirmModal({ commands, hostnames, onConfirm, onClose, p
         <button
           onClick={onConfirm}
           disabled={typed !== phrase}
-          className="px-3 py-1.5 text-xs font-semibold rounded bg-red-500/15 border border-red-500/40 text-red-400 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 text-xs font-semibold rounded bg-bad/15 border border-bad/40 text-bad-ink disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Execute
         </button>
@@ -63,7 +63,7 @@ export function ApplyConfirmModal({ paths, prune, patches, hostnames, onConfirm,
     <Modal title={`Apply ${patches} patch${patches === 1 ? '' : 'es'} on ${hostnames.length} node${hostnames.length === 1 ? '' : 's'}`} onClose={onClose}>
       <div className="text-xs text-content">
         <span className="font-mono">{paths.length ? paths.join(', ') : 'The whole configuration tree'}</span> and everything below is brought to its desired state.
-        {prune && <span className="text-red-400"> Config there that desired doesn't declare is removed.</span>}
+        {prune && <span className="text-bad-ink"> Config there that desired doesn't declare is removed.</span>}
       </div>
       <div>
         <div className="text-[10px] font-semibold uppercase tracking-widest text-subtle mb-1">Nodes</div>
@@ -84,7 +84,7 @@ export function ApplyConfirmModal({ paths, prune, patches, hostnames, onConfirm,
         <button
           onClick={onConfirm}
           disabled={typed !== phrase}
-          className="px-3 py-1.5 text-xs font-semibold rounded bg-red-500/15 border border-red-500/40 text-red-400 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="px-3 py-1.5 text-xs font-semibold rounded bg-bad/15 border border-bad/40 text-bad-ink disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Apply
         </button>

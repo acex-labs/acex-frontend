@@ -1,10 +1,10 @@
 const STYLES = {
-  scheduled: 'bg-amber-500/10 text-amber-400',
+  scheduled: 'bg-warn/10 text-warn-ink',
   queued:    'bg-surface-hi text-subtle',
   running:   'bg-brand/10 text-brand',
-  paused:    'bg-amber-500/10 text-amber-400',
-  succeeded: 'bg-green-500/10 text-green-400',
-  failed:    'bg-red-500/10 text-red-400',
+  paused:    'bg-warn/10 text-warn-ink',
+  succeeded: 'bg-ok/10 text-ok-ink',
+  failed:    'bg-bad/10 text-bad-ink',
   cancelled: 'bg-surface-hi text-content',
 }
 

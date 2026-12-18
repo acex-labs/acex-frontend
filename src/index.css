@@ -15,6 +15,15 @@
   --color-heading:     var(--heading);
   --color-subtle:      var(--subtle);
 
+  /* States, the same everywhere: a dot, bar, fill or edge in `ok`, `warn` or `bad`; text in their `-ink` steps,
+     which read at 4.5:1 on every surface. */
+  --color-ok:          var(--status-ok);
+  --color-warn:        var(--status-warn);
+  --color-bad:         var(--status-bad);
+  --color-ok-ink:      var(--status-ok-ink);
+  --color-warn-ink:    var(--status-warn-ink);
+  --color-bad-ink:     var(--status-bad-ink);
+
   /* Compliance parts, validated as a set against both surfaces (dataviz palette check). */
   --color-cmp-good:        var(--cmp-good);
   --color-cmp-accepted:    var(--cmp-accepted);
@@ -23,11 +32,13 @@
   --color-cmp-unmeasured:  var(--cmp-unmeasured);
 }
 
-/* A site's state on the map (siteHealth.js): the compliance colours, which are checked for both themes. */
+/* States, everywhere in the app. Ok, warn and bad are set per theme below: an emerald, an amber and a red, checked as
+   a set with the compliance parts for colour vision deficiency (dataviz palette check), ok leaning teal so that it
+   stays apart from bad for deutan and protan readers. Compliance's good, bad and unknown are these. */
 :root {
-  --status-bad:        var(--cmp-bad);
-  --status-warn:       var(--cmp-unknown);
-  --status-ok:         var(--cmp-good);
+  --cmp-good:          var(--status-ok);
+  --cmp-bad:           var(--status-bad);
+  --cmp-unknown:       var(--status-warn);
   --status-silent:     var(--cmp-unmeasured);
   --status-unmeasured: var(--subtle);
   --status-info:       var(--subtle);
@@ -52,13 +63,24 @@
   --heading:     #FFFFFF;
   --subtle:      #7A8090;
 
+  /* States: ok, warn, bad, and the steps of them that text is set in. */
+  --status-ok:        #2DBE9A;
+  --status-warn:      #EBA23A;
+  --status-bad:       #E5484D;
+  --status-ok-ink:    #2DBE9A;
+  --status-warn-ink:  #EBA23A;
+  --status-bad-ink:   #F07174;
+
   /* Compliance parts: golden / compliant, accepted, not allowed / deviating, unknown, not measured.
-     Good, bad and unknown are the fixed status steps; unknown always comes with its label. */
-  --cmp-good:       #0CA30C;
+     Good, bad and unknown are the states above; unknown always comes with its label. */
   --cmp-accepted:   #3987E5;
-  --cmp-bad:        #D03B3B;
-  --cmp-unknown:    #FAB219;
   --cmp-unmeasured: #4B5160;
+
+  /* The site map's basemap: land a step above the water, borders and names recessive. */
+  --map-land:    #23272F;
+  --map-water:   #15181E;
+  --map-border:  #3A3F4C;
+  --map-label:   #6B7180;
 
   color-scheme: dark;
 }
@@ -82,6 +104,18 @@
 
   --cmp-accepted:   #2A78D6;
   --cmp-unmeasured: #C3C2B7;
+
+  --status-ok:        #13997F;
+  --status-warn:      #C98112;
+  --status-bad:       #D03C45;
+  --status-ok-ink:    #0B7561;
+  --status-warn-ink:  #9A620A;
+  --status-bad-ink:   #C23540;
+
+  --map-land:    #FBFBFC;
+  --map-water:   #E2E6EB;
+  --map-border:  #CBD0D8;
+  --map-label:   #8B919D;
 
   color-scheme: light;
 }
@@ -134,80 +168,44 @@ html {
 }
 .leaflet-control-attribution a { color: var(--subtle); }
 
-/* ── Site tooltip ───────────────────────────────────────────────────── */
-.site-tooltip.leaflet-tooltip {
+/* ── Site map (SiteMap.jsx) ─────────────────────────────────────────── */
+.site-map .maplibregl-map { font: inherit; background: var(--map-water); }
+.site-map .maplibregl-ctrl-group {
   background: var(--surface);
   border: 1px solid var(--edge);
-  border-radius: 5px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.7);
+  border-radius: 6px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.site-map .maplibregl-ctrl-group button { width: 28px; height: 28px; }
+.site-map .maplibregl-ctrl-group button + button { border-top: 1px solid var(--edge); }
+.site-map .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--surface-hi); }
+.site-map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: var(--map-ctrl-icon, none); }
+:root:not(.light) .site-map { --map-ctrl-icon: invert(0.85); }
+/* The data's attribution: a quiet line in the corner. */
+.site-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: transparent;
+  margin: 0 6px 4px 0;
   padding: 0;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.site-map .maplibregl-ctrl-attrib a { color: var(--map-label); }
+.site-map .maplibregl-ctrl-attrib a:hover { color: var(--content); text-decoration: none; }
+
+/* A site's tooltip: above the point, off the pointer. */
+.site-tooltip {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, calc(-100% - 14px));
+  pointer-events: none;
+  min-width: 150px;
+  max-width: 260px;
+  padding: 8px 11px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
   color: var(--content);
 }
-.site-tooltip.leaflet-tooltip::before {
-  border-top-color: var(--edge);
-}
-
-/* ── Site marker ────────────────────────────────────────────────────── */
-.site-icon-root {
-  background: transparent !important;
-  border: none !important;
-}
-
-.site-wrapper {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-/* solid centre dot */
-.site-dot {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--brand);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--brand) 85%, transparent), 0 0 2px color-mix(in srgb, var(--brand) 50%, transparent);
-}
-
-
-/* ── A site's state ───────────────────────────────────────────────────── */
-.site-ok .site-dot,
-.site-warn .site-dot,
-.site-bad .site-dot,
-.site-silent .site-dot {
-  width: 9px;
-  height: 9px;
-}
-.site-ok .site-dot     { background: var(--status-ok);     box-shadow: 0 0 6px color-mix(in srgb, var(--status-ok) 70%, transparent); }
-.site-warn .site-dot   { background: var(--status-warn);   box-shadow: 0 0 6px color-mix(in srgb, var(--status-warn) 80%, transparent); }
-.site-bad .site-dot    { background: var(--status-bad);    box-shadow: 0 0 8px color-mix(in srgb, var(--status-bad) 90%, transparent); }
-.site-silent .site-dot { background: var(--status-silent); box-shadow: none; }
-/* Not measured: a ring, so that it reads as unknown rather than as a colour. */
-.site-unmeasured .site-dot {
-  width: 9px;
-  height: 9px;
-  background: transparent;
-  border: 1.5px solid var(--status-unmeasured);
-  box-shadow: none;
-}
-/* A site with a node down asks to be looked at. */
-.site-bad::after {
-  content: '';
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  border: 2px solid var(--status-bad);
-  animation: site-alarm 1.8s ease-out infinite;
-}
-@keyframes site-alarm {
-  from { transform: scale(1); opacity: 0.8; }
-  to   { transform: scale(2.6); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .site-bad::after { animation: none; }
-}
+:root.light .site-tooltip { box-shadow: 0 6px 20px rgba(16, 24, 40, 0.12); }

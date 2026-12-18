@@ -55,7 +55,7 @@ export default function SyncCves() {
         <ChevronDown size={12} />
       </button>
       {job && running && <JobStateBadge state={job.state} />}
-      {job?.state === 'failed' && !running && <span className="text-[11px] text-red-400">Last load failed</span>}
+      {job?.state === 'failed' && !running && <span className="text-[11px] text-bad-ink">Last load failed</span>}
       <button
         type="button"
         onClick={() => sync.mutate()}
@@ -65,7 +65,7 @@ export default function SyncCves() {
         <RefreshCw size={12} className={running ? 'animate-spin' : ''} />
         {running ? 'Loading CVEs…' : 'Load CVEs'}
       </button>
-      {sync.isError && <span className="text-[11px] text-red-400">{sync.error.message}</span>}
+      {sync.isError && <span className="text-[11px] text-bad-ink">{sync.error.message}</span>}
 
       {open && (
         <div className="absolute right-0 top-full mt-2 z-30 w-[28rem] rounded-lg border border-edge bg-surface shadow-xl p-3">

@@ -157,7 +157,7 @@ export default function VulnerabilitiesPage() {
         onChange={vals => setParams({ ...vals, offset: 0 })}
       />
 
-      {isError && <p className="px-6 py-3 text-xs text-red-400">Could not load the CVEs.</p>}
+      {isError && <p className="px-6 py-3 text-xs text-bad-ink">Could not load the CVEs.</p>}
       {data && Object.values(data.applicability_counts ?? {}).every(n => n === 0) && !params.q && (
         <p className="px-6 py-3 text-xs text-subtle">No vulnerabilities loaded yet: Load CVEs fetches them from NVD.</p>
       )}

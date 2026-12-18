@@ -90,7 +90,7 @@ export default function MatchRulesPanel({ rules = [], onAdd, onRemove }) {
                 </div>
                 <button
                   onClick={() => onRemove(rule.id)}
-                  className="opacity-0 group-hover:opacity-100 text-xs text-red-400/60 hover:text-red-400 transition-all"
+                  className="opacity-0 group-hover:opacity-100 text-xs text-bad-ink/60 hover:text-bad-ink transition-all"
                 >
                   Remove
                 </button>

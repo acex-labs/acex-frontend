@@ -93,7 +93,7 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
       <div className="px-4 py-2 border-b border-edge flex items-center gap-2">
         <span className="text-[11px] font-semibold text-subtle uppercase tracking-wider">Plan {planId}</span>
         <span className="text-[11px] font-mono text-content truncate">{scopeText(request.paths)}</span>
-        {request.prune && <span className="text-[10px] font-semibold uppercase text-red-400">prune</span>}
+        {request.prune && <span className="text-[10px] font-semibold uppercase text-bad-ink">prune</span>}
         <JobStateBadge state={run.state} />
         <button onClick={onClose} className="ml-auto text-subtle hover:text-content"><X size={14} /></button>
       </div>
@@ -104,7 +104,7 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
             <span className="text-content">{groups.patches.reduce((a, g) => a + g.nodes.length, 0)} with a patch</span>
             <span>{groups.inSync.length} in sync</span>
             {groups.unwritable.length > 0 && <span>{groups.unwritable.length} only differ where their driver can't write</span>}
-            {groups.failed.length > 0 && <span className="text-red-400">{groups.failed.length} failed</span>}
+            {groups.failed.length > 0 && <span className="text-bad-ink">{groups.failed.length} failed</span>}
           </div>
           <div className="h-1.5 bg-surface-hi rounded-full overflow-hidden">
             <div className="h-full bg-brand transition-all" style={{ width: `${(progress.done / (progress.total || 1)) * 100}%` }} />
@@ -134,13 +134,13 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
 
         {groups.failed.length > 0 && (
           <div className="space-y-1">
-            <div className="text-[10px] font-semibold uppercase tracking-widest text-red-400">Failed</div>
+            <div className="text-[10px] font-semibold uppercase tracking-widest text-bad-ink">Failed</div>
             {groups.failed.map(r => {
               const failure = JOB_FAILURES[r.error_category]
               return (
                 <div key={r.job_id} className="text-[11px] font-mono truncate" title={failure ? `${failure.text}\n\n${r.error}` : r.error}>
                   <span className="text-content">{r.hostname ?? `Node ${r.node_id}`}</span>
-                  <span className="text-red-400"> · {failure?.label ?? r.error?.split('\n')[0]}</span>
+                  <span className="text-bad-ink"> · {failure?.label ?? r.error?.split('\n')[0]}</span>
                 </div>
               )
             })}
@@ -159,7 +159,7 @@ export default function PatchPlan({ planId, onApplied, onClose }) {
             <span className="text-[11px] text-subtle">
               Each node is read again first and patched only if it still renders the patch shown here.
             </span>
-            {error && <span className="text-xs text-red-400">{error}</span>}
+            {error && <span className="text-xs text-bad-ink">{error}</span>}
           </div>
         )}
       </div>

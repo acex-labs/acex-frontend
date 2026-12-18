@@ -78,7 +78,7 @@ export default function AvailabilityZonesCard({ region }) {
             placeholder="Display name"
             className={INPUT_CLS}
           />
-          {create.isError && <p className="text-[11px] text-red-400">Failed to add the zone; is the name taken?</p>}
+          {create.isError && <p className="text-[11px] text-bad-ink">Failed to add the zone; is the name taken?</p>}
           <div className="flex justify-end">
             <button
               onClick={() => create.mutate()}
@@ -116,14 +116,14 @@ export default function AvailabilityZonesCard({ region }) {
                 onClick={() => remove.mutate(zone)}
                 disabled={remove.isPending}
                 title="Delete zone"
-                className="opacity-0 group-hover:opacity-100 p-0.5 text-subtle hover:text-red-400 transition-all shrink-0 disabled:opacity-30"
+                className="opacity-0 group-hover:opacity-100 p-0.5 text-subtle hover:text-bad-ink transition-all shrink-0 disabled:opacity-30"
               >
                 <X size={11} />
               </button>
             </div>
           ))
         )}
-        {refusal && <p className="pb-2 text-[11px] text-red-400">{refusal}</p>}
+        {refusal && <p className="pb-2 text-[11px] text-bad-ink">{refusal}</p>}
       </div>
     </div>
   )

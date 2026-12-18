@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ArrowLeftRight, Plus, X, Trash2, Pencil } from 'lucide-react'
+import { ChevronLeft, ArrowLeftRight, Plus, X, Trash2, Pencil, ExternalLink } from 'lucide-react'
 import {
+  fetchAllSites,
   fetchNode,
   updateNodeInstance,
   deleteNodeInstance,
@@ -28,6 +29,14 @@ import { AuditFields } from '../../components/ui/AuditFields'
 import { useConfigSync } from '../../hooks/useConfigSync'
 import HardwareTab from '../../components/hardware/HardwareTab'
 import LldpTab from './LldpTab'
+import { NodeCards, NodeInterfaces, NodeChanges, NodeHardware } from '../../components/nodes/NodeReadouts'
+import { toldNode } from '../../components/dashboard/networkHealth'
+import { useSiteHealth } from '../../hooks/useSiteHealth'
+import { useNodeLive } from '../../hooks/useNetworkHealth'
+import { fetchIntentDiff } from '../../api/config'
+import { fetchMetricCatalog } from '../../api/metrics'
+import { fetchGrafanaDashboards } from '../../api/observability'
+import { GRAFANA_URL } from '../../config'
 
 const NODE_OVERVIEW_STARTER_LABELS = [
   { key: 'summarize', label: 'Summarize this node' },
@@ -97,6 +106,7 @@ function buildOverviewContext(data) {
 
 const TABS = [
   { key: 'overview',      label: 'Overview' },
+  { key: 'details',       label: 'Details' },
   { key: 'configuration', label: 'Configuration' },
   { key: 'hardware',      label: 'Hardware' },
   { key: 'lldp',          label: 'LLDP' },
@@ -168,8 +178,8 @@ function AssetCard({ asset, onChangeAsset }) {
         <div className="flex items-center gap-2">
           <h3 className="text-[10px] font-semibold uppercase tracking-widest text-subtle">Asset</h3>
           {asset && (
-            <span className="flex items-center gap-1 text-[10px] text-green-400 font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
+            <span className="flex items-center gap-1 text-[10px] text-ok-ink font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-ok" />
               Active
             </span>
           )}
@@ -265,7 +275,7 @@ function DeleteConfirm({ onConfirm, onCancel, pending }) {
       <button
         onClick={onConfirm}
         disabled={pending}
-        className="px-1.5 py-0.5 rounded text-[10px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+        className="px-1.5 py-0.5 rounded text-[10px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
       >
         Confirm
       </button>
@@ -335,12 +345,12 @@ function ManagementConnectionsCard({ nodeId }) {
       </div>
 
       {setPrimaryMutation.isError && (
-        <div role="alert" className="px-4 py-2 border-b border-edge/50 text-[11px] text-red-400">
+        <div role="alert" className="px-4 py-2 border-b border-edge/50 text-[11px] text-bad-ink">
           Failed to set the primary connection.
         </div>
       )}
       {deleteMutation.isError && (
-        <div role="alert" className="px-4 py-2 border-b border-edge/50 text-[11px] text-red-400">
+        <div role="alert" className="px-4 py-2 border-b border-edge/50 text-[11px] text-bad-ink">
           Failed to delete the connection.
         </div>
       )}
@@ -357,7 +367,7 @@ function ManagementConnectionsCard({ nodeId }) {
               <span className="text-xs text-content font-mono truncate">{conn.target_ip || '—'}</span>
               <div className="ml-auto flex items-center gap-2 shrink-0">
                 {conn.primary ? (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-green-500/10 text-green-400">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider bg-ok/10 text-ok-ink">
                     Primary
                   </span>
                 ) : (
@@ -378,7 +388,7 @@ function ManagementConnectionsCard({ nodeId }) {
                 ) : (
                   <button
                     onClick={() => setConfirmDeleteId(conn.id)}
-                    className="text-subtle hover:text-red-400 transition-colors"
+                    className="text-subtle hover:text-bad-ink transition-colors"
                   >
                     <X size={12} />
                   </button>
@@ -416,7 +426,7 @@ function ManagementConnectionsCard({ nodeId }) {
                 Set as primary
               </label>
               {createMutation.isError && (
-                <div className="text-[11px] text-red-400">Failed to add connection.</div>
+                <div className="text-[11px] text-bad-ink">Failed to add connection.</div>
               )}
               <div className="flex items-center gap-2">
                 <button
@@ -521,7 +531,7 @@ function NodeCredentialsCard({ nodeId }) {
                 ) : (
                   <button
                     onClick={() => setConfirmDeleteId(nc.credential_id)}
-                    className="text-subtle hover:text-red-400 transition-colors"
+                    className="text-subtle hover:text-bad-ink transition-colors"
                   >
                     <X size={12} />
                   </button>
@@ -544,7 +554,7 @@ function NodeCredentialsCard({ nodeId }) {
                 ))}
               </select>
               {assignMutation.isError && (
-                <div className="text-[11px] text-red-400">Failed to map credential.</div>
+                <div className="text-[11px] text-bad-ink">Failed to map credential.</div>
               )}
               <div className="flex items-center gap-2">
                 <button
@@ -588,7 +598,7 @@ function CollectionCard({ collection, sync, syncKnown }) {
   )
 }
 
-function OverviewTab({ data, nodeId, onChangeAsset, onChangeLogicalNode }) {
+function DetailsTab({ data, nodeId, onChangeAsset, onChangeLogicalNode }) {
   const ln = data.logical_node ?? {}
   const { data: sync, isSuccess: syncKnown } = useConfigSync(nodeId)
   return (
@@ -636,6 +646,53 @@ function OverviewTab({ data, nodeId, onChangeAsset, onChangeLogicalNode }) {
   )
 }
 
+// The node for whoever looks after it, on one screen: its state now in cards; its interfaces, those to look at first;
+// beside them the changes of its configuration and what its hardware is made of. The interface table and the changes keep a height of their own and
+// scroll within it.
+function LiveTab({ nodeId, hostname, live, intent, operStates, onOpenHardware }) {
+  const [picked, setPicked] = useState(null)
+  return (
+    <div className="flex-1 min-h-0 p-6 flex flex-col gap-5 overflow-auto xl:overflow-hidden">
+      {live.stale && (
+        <div className="text-[11px] text-warn-ink -mb-2">
+          Telemetry did not answer{live.asOf ? `; as of ${live.asOf.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+        </div>
+      )}
+      <NodeCards live={live} intent={intent} picked={picked} onPick={setPicked} onOpenHardware={onOpenHardware} />
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:flex-1 xl:min-h-0">
+        <NodeInterfaces
+          className="xl:col-span-2 h-[460px] xl:h-auto xl:min-h-0"
+          interfaces={live.interfaces}
+          loading={live.loading}
+          picked={picked}
+          onClearPick={() => setPicked(null)}
+          operStates={operStates}
+        />
+        <div className="flex flex-col gap-4 min-w-0 xl:min-h-0">
+          <NodeChanges nodeId={nodeId} hostname={hostname} uptime={live.uptime} className="h-[260px] xl:h-auto xl:max-h-[45%] shrink-0" />
+          <NodeHardware hardware={live.hardware} onOpen={onOpenHardware} className="h-[360px] xl:h-auto xl:flex-1 xl:min-h-0" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// The node's state in a line beside its name: a dot and what is wrong, or that all measured is well.
+function NodeState({ health }) {
+  if (!health) return null
+  return (
+    <span className="flex items-center gap-2 text-xs text-content min-w-0">
+      <span
+        className="inline-block w-2 h-2 rounded-full shrink-0"
+        style={health.status === 'unmeasured'
+          ? { border: '1.5px solid var(--status-unmeasured)' }
+          : { background: `var(--status-${health.status})` }}
+      />
+      <span className="truncate">{toldNode(health)}</span>
+    </span>
+  )
+}
+
 export default function NodePage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -654,6 +711,14 @@ export default function NodePage() {
     queryKey: ['node', id],
     queryFn: () => fetchNode(id),
   })
+
+  const siteHealth = useSiteHealth()
+  const live = useNodeLive(id, siteHealth.flags, siteHealth.collected)
+  const intent = useQuery({ queryKey: ['config-intent-diff', id], queryFn: () => fetchIntentDiff(id) })
+  const { data: catalog } = useQuery({ queryKey: ['metrics', 'catalog'], queryFn: fetchMetricCatalog, staleTime: 5 * 60_000, retry: false })
+  const operStates = catalog?.find(m => m.name === 'interface.oper_status')?.states
+  const { data: dashboards } = useQuery({ queryKey: ['grafana-dashboards'], queryFn: fetchGrafanaDashboards, retry: false, staleTime: 5 * 60_000 })
+  const { data: allSites = [] } = useQuery({ queryKey: ['all-sites'], queryFn: fetchAllSites, staleTime: 120_000 })
 
   const statusMutation = useMutation({
     mutationFn: (admin_status) => updateNodeInstance(id, { admin_status }),
@@ -688,20 +753,27 @@ export default function NodePage() {
   }
 
   const hostname = data?.logical_node?.hostname ?? `Node ${id}`
+  const site = data?.logical_node?.site
+  const siteId = allSites.find(s => s.name === site)?.id
+  const grafana = dashboards?.some(d => d.uid === 'acex-node') && site && data?.logical_node?.hostname
+    ? `${GRAFANA_URL}/d/acex-node?${new URLSearchParams({ 'var-site': site, 'var-node': data.logical_node.hostname })}`
+    : null
 
   const aiContext = data
     ? activeTab === 'overview'
-      ? buildOverviewContext(data)
-      : tabContext
+      ? [buildOverviewContext(data), live.health && `State now: ${toldNode(live.health)}`,
+        ...live.interfaces.filter(i => i.state === 'warn').map(i => `Interface ${i.name}: ${[i.errors > 0 && 'errors', i.discards > 0 && 'discards', i.full && 'full'].filter(Boolean).join(', ')}`),
+      ].filter(Boolean).join('\n')
+      : activeTab === 'details' ? buildOverviewContext(data) : tabContext
     : ''
 
   const starters =
-    activeTab === 'overview' ? NODE_OVERVIEW_STARTER_LABELS :
+    activeTab === 'overview' || activeTab === 'details' ? NODE_OVERVIEW_STARTER_LABELS :
     onHistory ? (diffPayload ? NODE_HISTORY_STARTER_LABELS : []) :
     NODE_CONFIG_STARTER_LABELS
 
   const placeholder =
-    activeTab === 'overview' ? 'Ask about this node…' :
+    activeTab === 'overview' || activeTab === 'details' ? 'Ask about this node…' :
     onHistory ? 'Ask about the config history…' :
     'Ask about the configuration…'
 
@@ -739,19 +811,38 @@ export default function NodePage() {
             )}
             {data?.provision_status && <ProvisionStatusBadge status={data.provision_status} />}
             <CollectionBadge collection={data?.collection} />
+            {site && (
+              <span className="text-[11px] text-subtle shrink-0">
+                {siteId ? <Link to={`/network/sites/${siteId}`} className="hover:text-content">{site}</Link> : site}
+                {data?.region && <> · {data.region}</>}
+              </span>
+            )}
+            {live.health && <><span className="w-px h-3.5 bg-edge shrink-0" /><NodeState health={live.health} /></>}
           </div>
 
           {!isLoading && data && (
-            deleteConfirm ? (
+            <div className="flex items-center gap-2 shrink-0">
+            {grafana && (
+              <a
+                href={grafana}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-content transition-colors"
+              >
+                <ExternalLink size={11} />
+                Grafana
+              </a>
+            )}
+            {deleteConfirm ? (
               <div className="flex items-center gap-1">
                 {deleteMutation.isError && (
-                  <span className="text-[11px] text-red-400 mr-1">Delete failed.</span>
+                  <span className="text-[11px] text-bad-ink mr-1">Delete failed.</span>
                 )}
-                <span className="text-[11px] text-red-400">Delete?</span>
+                <span className="text-[11px] text-bad-ink">Delete?</span>
                 <button
                   onClick={() => deleteMutation.mutate()}
                   disabled={deleteMutation.isPending}
-                  className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                  className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
                 >
                   Confirm
                 </button>
@@ -765,12 +856,13 @@ export default function NodePage() {
             ) : (
               <button
                 onClick={() => setDeleteConfirm(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink transition-colors"
               >
                 <Trash2 size={11} />
                 Delete
               </button>
-            )
+            )}
+            </div>
           )}
         </div>
       </div>
@@ -802,7 +894,10 @@ export default function NodePage() {
         ) : (
           <>
             {activeTab === 'overview' && (
-              <OverviewTab
+              <LiveTab nodeId={id} hostname={hostname} live={live} intent={intent} operStates={operStates} onOpenHardware={() => setTab('hardware')} />
+            )}
+            {activeTab === 'details' && (
+              <DetailsTab
                 data={data}
                 nodeId={id}
                 onChangeAsset={() => setShowChangeAsset(true)}

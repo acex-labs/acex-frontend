@@ -229,7 +229,7 @@ function DeployModal({ agentType, agentId, agentName, agent, onClose }) {
             onClick={handleCopy}
             className="flex items-center gap-1.5 text-xs text-subtle hover:text-content transition-colors px-2 py-1 rounded hover:bg-surface-hi"
           >
-            {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+            {copied ? <Check size={11} className="text-ok-ink" /> : <Copy size={11} />}
             {copied ? 'Copied!' : 'Copy'}
           </button>
         </div>

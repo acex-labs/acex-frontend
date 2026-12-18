@@ -194,9 +194,9 @@ function Artifacts({ step, set, picker, taken }) {
           <div className="flex gap-2">
             <input value={row.name} onChange={e => setRow(i, { name: e.target.value })} placeholder="name" className={`${BOX} font-mono w-36 shrink-0`} />
             <Insertable picker={picker} value={row.expression} onChange={v => setRow(i, { expression: v })} placeholder={result ? 'Empty: all of result' : 'column(lines(output, "down"), 1)'} className={`${BOX} font-mono flex-1 min-w-0`} />
-            <button type="button" onClick={() => set({ artifacts: rows.filter((_, j) => j !== i) })} className="text-subtle hover:text-red-400" title="Remove"><X size={13} /></button>
+            <button type="button" onClick={() => set({ artifacts: rows.filter((_, j) => j !== i) })} className="text-subtle hover:text-bad-ink" title="Remove"><X size={13} /></button>
           </div>
-          {problem(row.name, i) && <p className="text-[10px] text-red-400">{problem(row.name, i)}</p>}
+          {problem(row.name, i) && <p className="text-[10px] text-bad-ink">{problem(row.name, i)}</p>}
         </div>
       ))}
       <button type="button" onClick={() => set({ artifacts: [...rows, { name: '', expression: '' }] })} className="flex items-center gap-1 text-[11px] text-brand hover:underline">

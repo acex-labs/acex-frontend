@@ -9,9 +9,9 @@ const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 t
 function PhaseBadge({ phase }) {
   if (!phase) return null
   const colors = {
-    Ready:       'bg-green-500/10 text-green-400',
-    Pending:     'bg-yellow-500/10 text-yellow-400',
-    Failed:      'bg-red-500/10 text-red-400',
+    Ready:       'bg-ok/10 text-ok-ink',
+    Pending:     'bg-warn/10 text-warn-ink',
+    Failed:      'bg-bad/10 text-bad-ink',
     Terminating: 'bg-orange-500/10 text-orange-400',
   }
   return (
@@ -25,7 +25,7 @@ function FormField({ label, required, children }) {
   return (
     <div className="mb-3">
       <label className="block text-[11px] text-subtle mb-1">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
+        {label}{required && <span className="text-bad-ink ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -62,7 +62,7 @@ function CreateModal({ onClose, onSuccess }) {
     }>
       <FormField label="Name" required><input autoFocus type="text" value={name} onChange={e => setName(e.target.value)} className={INPUT_CLS} placeholder="my-workspace" /></FormField>
       <FormField label="Owner" required><input type="text" value={owner} onChange={e => setOwner(e.target.value)} className={INPUT_CLS} placeholder="team@acebit.se" /></FormField>
-      {mutation.isError && <p className="mt-1 text-[11px] text-red-400">{mutation.error.message}</p>}
+      {mutation.isError && <p className="mt-1 text-[11px] text-bad-ink">{mutation.error.message}</p>}
     </Modal>
   )
 }
@@ -80,7 +80,7 @@ function EditModal({ workspace, onClose, onSuccess }) {
       </>
     }>
       <FormField label="Owner" required><input autoFocus type="text" value={owner} onChange={e => setOwner(e.target.value)} className={INPUT_CLS} /></FormField>
-      {mutation.isError && <p className="mt-1 text-[11px] text-red-400">{mutation.error.message}</p>}
+      {mutation.isError && <p className="mt-1 text-[11px] text-bad-ink">{mutation.error.message}</p>}
     </Modal>
   )
 }
@@ -98,12 +98,12 @@ function DetailPanel({ workspace, onClose, onEdit, onDelete }) {
           <button onClick={onEdit} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content transition-colors"><Pencil size={11} /> Edit</button>
           {deleteConfirm ? (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] text-red-400">Delete?</span>
-              <button onClick={() => onDelete(workspace.name)} className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors">Confirm</button>
+              <span className="text-[11px] text-bad-ink">Delete?</span>
+              <button onClick={() => onDelete(workspace.name)} className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors">Confirm</button>
               <button onClick={() => setDeleteConfirm(false)} className="px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content transition-colors">Cancel</button>
             </div>
           ) : (
-            <button onClick={() => setDeleteConfirm(true)} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-red-400 transition-colors"><Trash2 size={11} /> Delete</button>
+            <button onClick={() => setDeleteConfirm(true)} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-bad-ink transition-colors"><Trash2 size={11} /> Delete</button>
           )}
           <button onClick={onClose} className="p-1 rounded text-subtle hover:text-content transition-colors ml-1"><X size={13} /></button>
         </div>

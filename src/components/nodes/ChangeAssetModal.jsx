@@ -236,7 +236,7 @@ export default function ChangeAssetModal({ nodeId, onClose }) {
 
         {/* Footer */}
         <div className="flex items-center justify-between px-4 py-3 border-t border-edge shrink-0">
-          <FormError error={mutation.error} fallback="Failed to update asset." className="text-xs text-red-400" />
+          <FormError error={mutation.error} fallback="Failed to update asset." className="text-xs text-bad-ink" />
           <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={onClose}

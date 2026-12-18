@@ -33,11 +33,11 @@ const SOURCE_CLASSES = {
 function CapCell({ coverage }) {
   if (!coverage) return <span className="text-subtle/40">—</span>
   if (coverage.status === 'rendered') {
-    return <Check size={13} className="text-emerald-400" aria-label="Rendered" />
+    return <Check size={13} className="text-ok-ink" aria-label="Rendered" />
   }
   return (
     <span title={reasonText(coverage)} aria-label={`Skipped: ${reasonText(coverage)}`}>
-      <Minus size={13} className="text-amber-400" />
+      <Minus size={13} className="text-warn-ink" />
     </span>
   )
 }
@@ -109,7 +109,7 @@ export default function NodeCoverageModal({
                 ].join(' ')}
               >
                 {t.label}
-                <span className={`ml-1.5 tabular-nums ${t.key !== 'all' && t.key !== 'rendered' && counts[t.key] > 0 ? 'text-amber-400' : 'text-subtle'}`}>
+                <span className={`ml-1.5 tabular-nums ${t.key !== 'all' && t.key !== 'rendered' && counts[t.key] > 0 ? 'text-warn-ink' : 'text-subtle'}`}>
                   {counts[t.key]}
                 </span>
               </button>

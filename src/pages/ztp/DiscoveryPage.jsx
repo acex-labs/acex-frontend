@@ -36,11 +36,11 @@ const STAGES = [
 const STAGE_STYLES = {
   waiting:     'bg-surface-hi text-subtle',
   discovering: 'bg-brand/10 text-brand',
-  failed:      'bg-red-500/10 text-red-400',
-  reported:    'bg-green-500/10 text-green-400',
-  unreviewed:  'bg-amber-500/10 text-amber-400',
-  approved:    'bg-green-500/10 text-green-400',
-  rejected:    'bg-red-500/10 text-red-400',
+  failed:      'bg-bad/10 text-bad-ink',
+  reported:    'bg-ok/10 text-ok-ink',
+  unreviewed:  'bg-warn/10 text-warn-ink',
+  approved:    'bg-ok/10 text-ok-ink',
+  rejected:    'bg-bad/10 text-bad-ink',
 }
 
 // Grouping is only a way to see devices that called in from the same network
@@ -84,7 +84,7 @@ function StageBadge({ call, review }) {
         {shown === 'unreviewed' ? 'to review' : shown}
       </span>
       {stale && (
-        <span className="inline-flex items-center gap-1 text-[11px] text-amber-400 whitespace-nowrap" title="Is a worker running for acex.ztp?">
+        <span className="inline-flex items-center gap-1 text-[11px] text-warn-ink whitespace-nowrap" title="Is a worker running for acex.ztp?">
           <AlertTriangle size={11} /> no worker has picked it up
         </span>
       )}
@@ -95,7 +95,7 @@ function StageBadge({ call, review }) {
 function Outcome({ call, review }) {
   const latest = call.attempts[0]
   if (call.stage === 'failed') {
-    return <span className="text-red-400 line-clamp-1" title={latest.error ?? ''}>{latest.error ?? 'Failed'}</span>
+    return <span className="text-bad-ink line-clamp-1" title={latest.error ?? ''}>{latest.error ?? 'Failed'}</span>
   }
   if (review.target) return <span className="font-mono text-content">{review.target.serial_number}</span>
   return <span className="text-subtle">—</span>
@@ -120,7 +120,7 @@ function RetryButton({ call }) {
         Retry
       </button>
       {mutation.isError && (
-        <span className="w-56 text-right text-[11px] text-red-400">
+        <span className="w-56 text-right text-[11px] text-bad-ink">
           {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
         </span>
       )}
@@ -244,7 +244,7 @@ function Attempts({ call, onSelect }) {
             <td className="py-0.5 pr-4">
               {a.serial_number
                 ? <span className="font-mono text-content">{a.serial_number}</span>
-                : a.error ? <span className="text-red-400">{a.error}</span> : <span className="text-subtle">—</span>}
+                : a.error ? <span className="text-bad-ink">{a.error}</span> : <span className="text-subtle">—</span>}
             </td>
             <td className="py-0.5 pr-4">
               {a.discovery_id != null

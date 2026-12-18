@@ -97,7 +97,7 @@ function FormField({ label, required, children }) {
   return (
     <div className="mb-3">
       <label className="block text-[11px] text-subtle mb-1">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
+        {label}{required && <span className="text-bad-ink ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -246,7 +246,7 @@ function CreateModal({ onClose, onSuccess }) {
       )}
 
       {mutation.isError && (
-        <p className="mt-2 text-[11px] text-red-400">Failed to create credential.</p>
+        <p className="mt-2 text-[11px] text-bad-ink">Failed to create credential.</p>
       )}
     </Modal>
   )
@@ -314,7 +314,7 @@ function EditModal({ credential, onClose, onSuccess }) {
       <p className="text-[10px] text-subtle -mt-1">Leave sensitive fields empty to keep current values.</p>
 
       {mutation.isError && (
-        <p className="mt-2 text-[11px] text-red-400">Failed to save.</p>
+        <p className="mt-2 text-[11px] text-bad-ink">Failed to save.</p>
       )}
     </Modal>
   )
@@ -421,7 +421,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
                     className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content disabled:opacity-40 transition-colors"
                   >
                     {copyState === 'copied'
-                      ? <Check size={11} className="text-green-400" />
+                      ? <Check size={11} className="text-ok-ink" />
                       : <Clipboard size={11} />
                     }
                     {copyState === 'copied' ? 'Copied!' : 'Copy to clipboard'}
@@ -439,10 +439,10 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
           </button>
           {deleteConfirm ? (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] text-red-400">Delete?</span>
+              <span className="text-[11px] text-bad-ink">Delete?</span>
               <button
                 onClick={() => onDelete(credential.id)}
-                className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
               >
                 Confirm
               </button>
@@ -456,7 +456,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
           ) : (
             <button
               onClick={() => setDeleteConfirm(true)}
-              className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-red-400 transition-colors"
+              className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-bad-ink transition-colors"
             >
               <Trash2 size={11} />
               Delete
@@ -470,7 +470,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
 
       <div className="px-4 py-3">
         {secretError && (
-          <div role="alert" className="mb-2 text-[11px] text-red-400">{secretError}</div>
+          <div role="alert" className="mb-2 text-[11px] text-bad-ink">{secretError}</div>
         )}
         {credential.source === 'vault' ? (
           <div className="text-[11px] text-subtle">
@@ -489,7 +489,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
                 <div key={f.name} className="flex items-center gap-3">
                   <span className="w-28 shrink-0 text-[11px] text-subtle font-mono">{f.name}</span>
                   <span className={`flex-1 text-[11px] font-mono break-all ${
-                    f.sensitive && revealed ? 'text-amber-300' : 'text-content'
+                    f.sensitive && revealed ? 'text-warn-ink' : 'text-content'
                   }`}>
                     {displayValue}
                   </span>

@@ -22,7 +22,7 @@ export default function ModelPicker() {
       title={selectedModel ? `${selectedModel.provider}/${selectedModel.model}` : 'model'}
     >
       {unreachable && (
-        <span title="A provider is unreachable"><TriangleAlert size={10} className="text-amber-500 shrink-0" /></span>
+        <span title="A provider is unreachable"><TriangleAlert size={10} className="text-warn-ink shrink-0" /></span>
       )}
       <span className="truncate">{shortName(selectedModel?.model) ?? 'model'}</span>
     </span>

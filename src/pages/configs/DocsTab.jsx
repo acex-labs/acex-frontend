@@ -99,7 +99,7 @@ function ComponentDetail({ component }) {
                 </td>
                 <td className="px-4 py-2 text-[11px]">
                   {f.required
-                    ? <span className="text-red-400">yes</span>
+                    ? <span className="text-bad-ink">yes</span>
                     : <span className="text-subtle/40">—</span>}
                 </td>
                 <td className="px-4 py-2 text-[11px] text-subtle">

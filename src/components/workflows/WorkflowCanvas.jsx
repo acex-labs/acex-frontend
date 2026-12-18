@@ -9,11 +9,11 @@ const HANDLE = { width: 9, height: 9, background: 'var(--surface)', border: '1.5
 
 // A box's border by how its latest round went, in a run.
 const BORDERS = {
-  scheduled: 'border-amber-400/60',
+  scheduled: 'border-warn/60',
   queued: 'border-edge',
   running: 'border-brand ring-2 ring-brand/25',
-  succeeded: 'border-green-500/60',
-  failed: 'border-red-500/70 ring-2 ring-red-500/20',
+  succeeded: 'border-ok/60',
+  failed: 'border-bad/70 ring-2 ring-bad/20',
   cancelled: 'border-edge opacity-70',
 }
 
@@ -32,7 +32,7 @@ const EndNode = ({ selected }) => <Terminal label="End" icon={Flag} selected={se
 
 // A condition's two ways out: true above, false below.
 function Sides({ taken }) {
-  return [['true', '30%', 'text-green-400'], ['false', '70%', 'text-red-400']].map(([side, top, color]) => (
+  return [['true', '30%', 'text-ok-ink'], ['false', '70%', 'text-bad-ink']].map(([side, top, color]) => (
     <div key={side}>
       <Handle id={side} type="source" position={Position.Right} style={{ ...HANDLE, top }} />
       <span className={`absolute right-2 text-[9px] font-semibold ${color} ${taken && taken !== side ? 'opacity-30' : ''}`} style={{ top, transform: 'translateY(-50%)' }}>
@@ -47,9 +47,9 @@ function Sides({ taken }) {
 function StepNode({ data, selected }) {
   const kind = STEP_TYPES[data.step.type]
   const condition = data.step.type === 'condition'
-  const border = data.pending ? 'border-amber-400/70 ring-2 ring-amber-400/20'
+  const border = data.pending ? 'border-warn/70 ring-2 ring-warn/20'
     : data.state ? BORDERS[data.state] ?? 'border-edge'
-    : data.problems?.length ? 'border-red-500/50'
+    : data.problems?.length ? 'border-bad/50'
     : 'border-edge'
   return (
     <div className={`relative w-[230px] rounded-lg border bg-surface px-3 py-2 space-y-1 ${condition ? 'pr-10' : ''} ${border} ${selected ? 'outline outline-2 outline-brand/60 outline-offset-2' : ''}`}>
@@ -60,12 +60,12 @@ function StepNode({ data, selected }) {
         {data.round > 1 && <span className="normal-case tracking-normal">· round {data.round}</span>}
         {data.state && <span className="ml-auto"><JobStateBadge state={data.state} /></span>}
         {!data.state && data.problems?.length > 0 && (
-          <span className="ml-auto flex items-center gap-0.5 text-red-400 normal-case" title={data.problems.join('\n')}>
+          <span className="ml-auto flex items-center gap-0.5 text-bad-ink normal-case" title={data.problems.join('\n')}>
             <CircleAlert size={11} /> {data.problems.length}
           </span>
         )}
         {!data.state && data.warnings?.length > 0 && (
-          <span className={`${data.problems?.length ? '' : 'ml-auto'} flex items-center gap-0.5 text-amber-400 normal-case`} title={data.warnings.join('\n')}>
+          <span className={`${data.problems?.length ? '' : 'ml-auto'} flex items-center gap-0.5 text-warn-ink normal-case`} title={data.warnings.join('\n')}>
             <TriangleAlert size={11} /> {data.warnings.length}
           </span>
         )}
@@ -77,8 +77,8 @@ function StepNode({ data, selected }) {
           <span className="ml-auto shrink-0 text-subtle">{data.targets.length} node{data.targets.length === 1 ? '' : 's'}</span>
         )}
       </div>
-      {data.pending && <div className="text-[10px] text-amber-400">Waits for continue</div>}
-      {data.waitsUntil && <div className="text-[10px] text-amber-400">Waits until {data.waitsUntil}</div>}
+      {data.pending && <div className="text-[10px] text-warn-ink">Waits for continue</div>}
+      {data.waitsUntil && <div className="text-[10px] text-warn-ink">Waits until {data.waitsUntil}</div>}
       {data.artifactCount > 0 && <div className="text-[10px] text-brand">{data.artifactCount} artifact{data.artifactCount === 1 ? '' : 's'}</div>}
       {condition ? <Sides taken={data.branch} /> : <Handle type="source" position={Position.Right} style={HANDLE} />}
     </div>

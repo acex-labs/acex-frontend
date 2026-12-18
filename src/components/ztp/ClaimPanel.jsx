@@ -51,7 +51,7 @@ export default function ClaimPanel({ discovery, onClaimed, onClose }) {
             <div className="text-[11px] text-subtle">{[target.site, target.role].filter(Boolean).join(' · ') || '—'}</div>
           </div>
           {target.assigned && (
-            <p className="flex items-center gap-1 text-[11px] text-amber-400">
+            <p className="flex items-center gap-1 text-[11px] text-warn-ink">
               <AlertTriangle size={11} />
               Replaces the device in service. The node will need to be provisioned again.
             </p>
@@ -69,13 +69,13 @@ export default function ClaimPanel({ discovery, onClaimed, onClose }) {
               disabled={busy}
               className={[
                 'ml-auto px-4 py-1.5 text-xs font-medium rounded transition-colors disabled:opacity-50 text-white',
-                target.assigned ? 'bg-amber-500 hover:bg-amber-600' : 'bg-brand hover:bg-brand/90',
+                target.assigned ? 'bg-warn hover:bg-warn/90' : 'bg-brand hover:bg-brand/90',
               ].join(' ')}
             >
               {busy ? 'Claiming…' : target.assigned ? 'Replace device' : 'Claim'}
             </button>
           </div>
-          <FormError error={mutation.error} fallback={mutation.error?.message} className="text-[11px] text-red-400" />
+          <FormError error={mutation.error} fallback={mutation.error?.message} className="text-[11px] text-bad-ink" />
         </div>
       ) : (
         <div className="flex-1 min-h-0">

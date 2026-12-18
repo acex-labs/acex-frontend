@@ -7,7 +7,7 @@ export default function ActionResult({ result, action }) {
     return (
       <div className="border-t border-edge overflow-x-auto">
         {result.truncated && (
-          <div className="px-3 py-1.5 text-[11px] text-amber-400">The first {rows.length} of {result.total}</div>
+          <div className="px-3 py-1.5 text-[11px] text-warn-ink">The first {rows.length} of {result.total}</div>
         )}
         {rows.length === 0 ? (
           <div className="px-3 py-2 text-[11px] text-subtle">None</div>

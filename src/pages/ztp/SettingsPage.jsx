@@ -27,12 +27,12 @@ function ErrorText({ error }) {
   const [first] = Array.isArray(error.detail) ? error.detail : []
   const text = typeof error.detail === 'string' ? error.detail
     : first ? `${first.loc?.at(-1)}: ${first.msg}` : error.message
-  return <p className="text-[11px] text-red-400">{text}</p>
+  return <p className="text-[11px] text-bad-ink">{text}</p>
 }
 
 function Warning({ children }) {
   return (
-    <span className="inline-flex items-center gap-1 text-[11px] text-amber-400">
+    <span className="inline-flex items-center gap-1 text-[11px] text-warn-ink">
       <AlertTriangle size={11} /> {children}
     </span>
   )
@@ -134,7 +134,7 @@ function MethodsTab({ selected, onSelect }) {
     return <p className="p-6 text-xs text-subtle animate-pulse">Loading…</p>
   }
   if (methods.isError || neds.isError) {
-    return <p className="p-6 text-xs text-red-400">Could not load {methods.isError ? 'ZTP methods' : 'NEDs'}.</p>
+    return <p className="p-6 text-xs text-bad-ink">Could not load {methods.isError ? 'ZTP methods' : 'NEDs'}.</p>
   }
   const current = methods.data.find(m => m.method === selected) ?? methods.data[0]
 
@@ -251,7 +251,7 @@ function VendorClassRow({ vendorClass, methods }) {
           onClick={() => remove.mutate()}
           disabled={remove.isPending}
           title="Delete"
-          className="p-1 rounded text-subtle hover:text-red-400 disabled:opacity-40 transition-colors"
+          className="p-1 rounded text-subtle hover:text-bad-ink disabled:opacity-40 transition-colors"
         >
           <Trash2 size={12} />
         </button>
@@ -295,7 +295,7 @@ function MethodMappingTab() {
     return <p className="p-6 text-xs text-subtle animate-pulse">Loading…</p>
   }
   if (vendorClasses.isError || methods.isError) {
-    return <p className="p-6 text-xs text-red-400">Could not load vendor classes.</p>
+    return <p className="p-6 text-xs text-bad-ink">Could not load vendor classes.</p>
   }
   return (
     <div className="h-full overflow-auto">
@@ -422,7 +422,7 @@ function DhcpScopeRow({ scope }) {
           onClick={() => remove.mutate()}
           disabled={remove.isPending}
           title="Delete"
-          className="p-1 rounded text-subtle hover:text-red-400 disabled:opacity-40 transition-colors"
+          className="p-1 rounded text-subtle hover:text-bad-ink disabled:opacity-40 transition-colors"
         >
           <Trash2 size={12} />
         </button>
@@ -436,7 +436,7 @@ function DhcpScopesTab() {
   const scopes = useQuery({ queryKey: ['ztp', 'dhcp-scopes'], queryFn: fetchDhcpScopes })
 
   if (scopes.isLoading) return <p className="p-6 text-xs text-subtle animate-pulse">Loading…</p>
-  if (scopes.isError) return <p className="p-6 text-xs text-red-400">Could not load DHCP scopes.</p>
+  if (scopes.isError) return <p className="p-6 text-xs text-bad-ink">Could not load DHCP scopes.</p>
   return (
     <div className="h-full overflow-auto">
       <div className="px-6 py-3 border-b border-edge"><ScopeForm /></div>

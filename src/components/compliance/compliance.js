@@ -1,9 +1,9 @@
 // Compliance thresholds shared by every ring and bar, for configuration and software alike.
 export const complianceTone = pct =>
   pct == null ? null
-  : pct >= 90 ? { stroke: 'stroke-green-400', fill: 'bg-green-400' }
-  : pct >= 70 ? { stroke: 'stroke-yellow-400', fill: 'bg-yellow-400' }
-  : { stroke: 'stroke-red-400', fill: 'bg-red-400' }
+  : pct >= 90 ? { stroke: 'stroke-ok', fill: 'bg-ok' }
+  : pct >= 70 ? { stroke: 'stroke-warn', fill: 'bg-warn' }
+  : { stroke: 'stroke-bad', fill: 'bg-bad' }
 
 // Nodes or sites below this percentage count as needing attention.
 export const COMPLIANCE_TARGET = 90

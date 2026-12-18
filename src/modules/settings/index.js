@@ -1,4 +1,4 @@
-import { Settings, KeyRound, Radio, HardDriveDownload, GitBranch, Cpu, Sparkles, Info } from 'lucide-react'
+import { Settings, KeyRound, Radio, HardDriveDownload, Container, GitBranch, Cpu, Sparkles, Info } from 'lucide-react'
 
 export const SettingsModule = {
   id: 'settings',
@@ -8,6 +8,7 @@ export const SettingsModule = {
     { to: '/settings/credentials',       text: 'Credentials',       icon: KeyRound },
     { to: '/settings/telemetry-agents',  text: 'Telemetry Agents',  icon: Radio },
     { to: '/settings/collection-agents', text: 'Collection Agents', icon: HardDriveDownload },
+    { to: '/settings/kubernetes-agents', text: 'Kubernetes Agents', icon: Container },
     { to: '/settings/git-repositories',  text: 'Git Repositories',  icon: GitBranch },
     { to: '/settings/hardware-models',   text: 'Hardware Models',   icon: Cpu },
     { to: '/settings/changelog',         text: "What's new",        icon: Sparkles },
@@ -17,6 +18,7 @@ export const SettingsModule = {
     { path: '/settings/credentials',       load: () => import('../../pages/settings/CredentialsPage') },
     { path: '/settings/telemetry-agents',  load: () => import('../../pages/settings/TelemetryAgentsPage') },
     { path: '/settings/collection-agents/:id?', load: () => import('../../pages/settings/CollectionAgentsPage') },
+    { path: '/settings/kubernetes-agents/:id?', load: () => import('../../pages/settings/KubernetesAgentsPage') },
     { path: '/settings/git-repositories',  load: () => import('../../pages/settings/GitRepositoriesPage') },
     { path: '/settings/hardware-models',   load: () => import('../../pages/settings/HardwareModelsPage') },
     { path: '/settings/changelog',         load: () => import('../../pages/settings/ChangelogPage') },

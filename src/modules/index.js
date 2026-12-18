@@ -1,4 +1,5 @@
 import { NetworkModule }    from './network'
+import { KubernetesModule } from './kubernetes'
 import { ConfigsModule }    from './configs'
 import { OperationsModule } from './operations'
 import { ObserveModule }    from './observe'
@@ -9,7 +10,9 @@ import { SettingsModule }   from './settings'
 import { ActivityModule }   from './activity'
 import { VulnerabilitiesModule } from './vulnerabilities'
 import { SamruaiModule }    from './samruai'
+import { ExtensionsModule } from './extensions'
 import { hasService }       from '../services'
+import { extensions }       from '../extensions'
 
 /**
  * All registered modules in display order.
@@ -26,6 +29,7 @@ import { hasService }       from '../services'
  *   icon:      LucideIcon      — section icon
  *   requires?: string          — a service from GET /api/v1/services; the module
  *                                is only shown when ACEX lists it (see services.js)
+ *   requiresExtensions?: boolean — only shown when extension manifests are available
  *   nav:    [{ to, text, icon, needs? }]
  *            needs = string       (shown only when the sidebar finds it offered, such as 'usage')
  *   routes: [{ path, load?, placeholder? }]
@@ -35,6 +39,7 @@ import { hasService }       from '../services'
  */
 export const MODULES = [
   NetworkModule,
+  KubernetesModule,
   ConfigsModule,
   OperationsModule,
   ObserveModule,
@@ -44,10 +49,13 @@ export const MODULES = [
   VulnerabilitiesModule,
   SamruaiModule,
   ActivityModule,
+  ExtensionsModule,
   SettingsModule,
 ]
 
-export const isModuleAvailable = (m) => !m.requires || hasService(m.requires)
+export const isModuleAvailable = (m) =>
+  (!m.requires || hasService(m.requires)) &&
+  (!m.requiresExtensions || extensions().length > 0)
 
 /** The modules this deployment has. Call it while rendering: services load before the app renders. */
 export const activeModules = () => MODULES.filter(isModuleAvailable)

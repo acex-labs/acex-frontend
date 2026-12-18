@@ -14,6 +14,11 @@ import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
 
 const CRED_TYPES = {
+  kubeconfig: {
+    label: 'Kubernetes Kubeconfig',
+    color: 'blue',
+    fields: [{ name: 'kubeconfig', sensitive: true, file: true }],
+  },
   userpass: {
     label: 'Username / Password',
     color: 'blue',
@@ -104,13 +109,36 @@ function FormField({ label, required, children }) {
 }
 
 function DynamicFields({ credType, values, onChange, showSensitive = true }) {
+  const [fileError, setFileError] = useState('')
   const typeDef = CRED_TYPES[credType]
   if (!typeDef) return null
   return (
     <>
       {typeDef.fields.map(f => (
         <FormField key={f.name} label={f.name.replace(/_/g, ' ')}>
-          {f.options ? (
+          {f.file ? (
+            <>
+              <input type="file" aria-label="Kubeconfig file" accept=".yaml,.yml,.conf,.kubeconfig"
+                className={INPUT_CLS} onChange={async event => {
+                  const file = event.target.files[0]
+                  onChange(f.name, '')
+                  setFileError('')
+                  if (!file) return
+                  if (file.size > 128 * 1024) {
+                    setFileError('Choose a kubeconfig smaller than 128 KiB.')
+                    return
+                  }
+                  try {
+                    const contents = await file.text()
+                    if (event.target.files[0] === file) onChange(f.name, contents)
+                  } catch {
+                    if (event.target.files[0] === file) setFileError('Could not read the kubeconfig file.')
+                  }
+                }} />
+              <p className="mt-1 text-[10px] text-subtle">Use one context with embedded CA, client certificate, and key.</p>
+              {fileError && <p role="alert" className="mt-1 text-[11px] text-red-400">{fileError}</p>}
+            </>
+          ) : f.options ? (
             <select
               value={values[f.name] ?? ''}
               onChange={e => onChange(f.name, e.target.value)}
@@ -192,7 +220,7 @@ function CreateModal({ onClose, onSuccess }) {
           </button>
           <button
             onClick={submit}
-            disabled={!name.trim() || mutation.isPending}
+            disabled={!name.trim() || (credType === 'kubeconfig' && !fieldValues.kubeconfig) || mutation.isPending}
             className="px-3 py-1 rounded text-xs bg-brand text-white font-semibold disabled:opacity-40 transition-opacity"
           >
             {mutation.isPending ? 'Creating…' : 'Create'}
@@ -213,7 +241,11 @@ function CreateModal({ onClose, onSuccess }) {
       <FormField label="Type" required>
         <select
           value={credType}
-          onChange={e => { setCredType(e.target.value); setFieldValues({}) }}
+          onChange={e => {
+            setCredType(e.target.value)
+            setFieldValues({})
+            if (e.target.value === 'kubeconfig') setSource('local')
+          }}
           className={INPUT_CLS}
         >
           {Object.entries(CRED_TYPES).map(([k, v]) => (
@@ -223,7 +255,7 @@ function CreateModal({ onClose, onSuccess }) {
       </FormField>
 
       <FormField label="Source" required>
-        <select value={source} onChange={e => setSource(e.target.value)} className={INPUT_CLS}>
+        <select value={source} disabled={credType === 'kubeconfig'} onChange={e => setSource(e.target.value)} className={INPUT_CLS}>
           <option value="local">Local (encrypted in database)</option>
           <option value="vault">HashiCorp Vault</option>
         </select>
@@ -241,11 +273,13 @@ function CreateModal({ onClose, onSuccess }) {
           <p className="mt-1 text-[10px] text-subtle">KV v2 path. Keys must match field names for this type.</p>
         </FormField>
       ) : (
-        <DynamicFields credType={credType} values={fieldValues} onChange={setField} />
+        <DynamicFields key={credType} credType={credType} values={fieldValues} onChange={setField} />
       )}
 
       {mutation.isError && (
-        <p className="mt-2 text-[11px] text-red-400">Failed to create credential.</p>
+        <p className="mt-2 text-[11px] text-red-400">{mutation.error.status === 422 && credType === 'kubeconfig'
+          ? 'Use a single-context HTTPS kubeconfig with embedded CA, client certificate, and key.'
+          : 'Failed to create credential.'}</p>
       )}
     </Modal>
   )
@@ -313,7 +347,9 @@ function EditModal({ credential, onClose, onSuccess }) {
       <p className="text-[10px] text-subtle -mt-1">Leave sensitive fields empty to keep current values.</p>
 
       {mutation.isError && (
-        <p className="mt-2 text-[11px] text-red-400">Failed to save.</p>
+        <p className="mt-2 text-[11px] text-red-400">{mutation.error.status === 422 && credential.credential_type === 'kubeconfig'
+          ? 'Use a single-context HTTPS kubeconfig with embedded CA, client certificate, and key.'
+          : 'Failed to save.'}</p>
       )}
     </Modal>
   )
@@ -396,7 +432,7 @@ function DetailPanel({ credential, onClose, onEdit, onDelete }) {
           <SourceBadge source={credential.source} />
         </div>
         <div className="flex items-center gap-1 shrink-0 ml-3">
-          {credential.source === 'local' && hasSensitive && (
+          {credential.source === 'local' && credential.credential_type !== 'kubeconfig' && hasSensitive && (
             <>
               <button
                 onMouseDown={handleRevealDown}

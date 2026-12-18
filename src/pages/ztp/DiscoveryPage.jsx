@@ -163,7 +163,7 @@ function DeleteButton({ call, onDeleted }) {
         disabled={approved}
         title={approved ? 'Approved: the asset it recorded rests on it' : 'Delete this device and what it reported'}
         aria-label={`Delete ${call.source_ip}`}
-        className="flex items-center p-1 rounded text-subtle hover:text-red-400 hover:bg-surface-hi transition-colors disabled:opacity-30 disabled:hover:text-subtle disabled:hover:bg-transparent"
+        className="flex items-center p-1 rounded text-subtle hover:text-bad-ink hover:bg-surface-hi transition-colors disabled:opacity-30 disabled:hover:text-subtle disabled:hover:bg-transparent"
       >
         <Trash2 size={12} />
       </button>
@@ -190,10 +190,10 @@ function DeleteButton({ call, onDeleted }) {
                 <p>Reported serial: <span className="font-mono text-content">{serials.join(', ')}</span></p>
               )}
               {running && (
-                <p className="text-amber-400">Discovery of it is still running. Whatever the worker finds is thrown away.</p>
+                <p className="text-warn-ink">Discovery of it is still running. Whatever the worker finds is thrown away.</p>
               )}
               {mutation.isError && (
-                <p className="text-red-400">
+                <p className="text-bad-ink">
                   {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
                 </p>
               )}
@@ -209,7 +209,7 @@ function DeleteButton({ call, onDeleted }) {
               <button
                 onClick={stop(() => mutation.mutate())}
                 disabled={mutation.isPending}
-                className="px-3 py-1 rounded text-xs font-medium bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                className="px-3 py-1 rounded text-xs font-medium bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors disabled:opacity-50"
               >
                 {mutation.isPending ? 'Deleting…' : 'Delete'}
               </button>

@@ -5,6 +5,7 @@ import { fetchJob, fetchJobs } from '../../api/workers'
 import JobStateBadge from '../../components/jobs/JobStateBadge'
 import JobsTable from '../../components/jobs/JobsTable'
 import JobActions from '../../components/jobs/JobActions'
+import FailureNote from '../../components/jobs/FailureNote'
 import { childSummary, formatTime } from '../../components/jobs/jobs'
 import { REFRESH_MS } from './JobsPage'
 
@@ -81,7 +82,7 @@ export default function JobPage() {
 
       <div className="flex-1 overflow-auto p-6 space-y-4">
         {error && (
-          <p className="text-xs text-red-400">
+          <p className="text-xs text-bad-ink">
             {error.status === 404 ? `There is no job ${id}.` : `Could not load job ${id}.`}
           </p>
         )}
@@ -111,7 +112,8 @@ export default function JobPage() {
             </div>
 
             <div className="max-w-2xl space-y-4">
-              <Json title="Error" value={job.error} tone="text-red-400" />
+              <FailureNote category={job.error_category} />
+              <Json title="Error" value={job.error} tone="text-bad-ink" />
               <Json title="Data" value={job.data} />
               <Json title="Result" value={job.result} />
             </div>

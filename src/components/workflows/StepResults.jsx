@@ -109,9 +109,9 @@ function Result({ result }) {
         {result.checks.map((c, i) => (
           <div key={i} className="text-[11px] font-mono space-y-0.5">
             <div className="flex items-start gap-2">
-              {c.passed ? <Check size={12} className="text-green-400 shrink-0 mt-0.5" /> : <X size={12} className="text-red-400 shrink-0 mt-0.5" />}
+              {c.passed ? <Check size={12} className="text-ok-ink shrink-0 mt-0.5" /> : <X size={12} className="text-bad-ink shrink-0 mt-0.5" />}
               <span className="text-content break-all">{c.check}</span>
-              {c.failed_on.length > 0 && <span className="text-red-400 shrink-0">on {c.failed_on.join(', ')}</span>}
+              {c.failed_on.length > 0 && <span className="text-bad-ink shrink-0">on {c.failed_on.join(', ')}</span>}
             </div>
             <Inputs inputs={c.inputs} />
           </div>
@@ -122,7 +122,7 @@ function Result({ result }) {
   if ('value' in result && 'inputs' in result) {
     return (
       <div className="px-3 py-2 space-y-1 border-t border-edge text-[11px] font-mono">
-        <div className="text-content">Took its <span className={result.value ? 'text-green-400' : 'text-red-400'}>{String(result.value)}</span> side, reading:</div>
+        <div className="text-content">Took its <span className={result.value ? 'text-ok-ink' : 'text-bad-ink'}>{String(result.value)}</span> side, reading:</div>
         <Inputs inputs={result.inputs} />
       </div>
     )
@@ -153,7 +153,7 @@ function Fold({ title, state, summary, failed, children }) {
         <span className="text-xs font-semibold text-content shrink-0">{title}</span>
         {state && <JobStateBadge state={state} />}
         {summary && (
-          <span className={`ml-auto text-[11px] font-mono truncate ${failed ? 'text-red-400' : 'text-subtle'}`} title={summary}>{summary}</span>
+          <span className={`ml-auto text-[11px] font-mono truncate ${failed ? 'text-bad-ink' : 'text-subtle'}`} title={summary}>{summary}</span>
         )}
       </button>
       {open && children}
@@ -171,7 +171,7 @@ export function NodeResponses({ responses }) {
           <Fold key={r.job_id} title={r.hostname ?? `Node ${r.node_id}`} state={r.state} summary={summarize(result, r.error)} failed={!!r.error}>
             {(r.error || result) && (
               <>
-                {r.error && <pre className={`${PRE} text-red-400 border-t border-edge`}>{r.error}</pre>}
+                {r.error && <pre className={`${PRE} text-bad-ink border-t border-edge`}>{r.error}</pre>}
                 {result && <Result result={result} />}
               </>
             )}

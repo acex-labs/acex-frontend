@@ -1,9 +1,9 @@
 import { changeCounts } from './runs'
 
 const OPS = {
-  add: { sign: '+', className: 'text-green-400' },
-  change: { sign: '~', className: 'text-amber-400' },
-  remove: { sign: '−', className: 'text-red-400' },
+  add: { sign: '+', className: 'text-ok-ink' },
+  change: { sign: '~', className: 'text-warn-ink' },
+  remove: { sign: '−', className: 'text-bad-ink' },
 }
 
 // A patch as it is sent to the device, in the device's own syntax.

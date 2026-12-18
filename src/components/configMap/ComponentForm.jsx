@@ -93,7 +93,7 @@ export default function ComponentForm({ instance, component, instances, onChange
         />
         <button
           onClick={onRemove}
-          className="text-subtle hover:text-red-400 transition-colors ml-1"
+          className="text-subtle hover:text-bad-ink transition-colors ml-1"
           title="Remove"
         >
           <Trash2 size={13} />
@@ -106,7 +106,7 @@ export default function ComponentForm({ instance, component, instances, onChange
           <div key={f.name} className="grid grid-cols-[130px_1fr] gap-2 items-center">
             <label className="text-[11px] font-mono text-content truncate" title={f.name}>
               {f.name}
-              <span className="text-red-400/70 ml-0.5">*</span>
+              <span className="text-bad-ink/70 ml-0.5">*</span>
             </label>
             <FieldInput
               field={f}

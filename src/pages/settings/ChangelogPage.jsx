@@ -80,7 +80,7 @@ function Markdown({ children }) {
 
 function Badge({ children, tone = 'subtle' }) {
   const classes = tone === 'red'
-    ? 'text-red-400 bg-red-400/10 border-red-400/20'
+    ? 'text-bad-ink bg-bad/10 border-bad/20'
     : tone === 'brand'
       ? 'text-brand bg-brand/10 border-brand/20'
       : 'text-subtle bg-surface border-edge'
@@ -107,7 +107,7 @@ function Entry({ entry }) {
     <li className="text-[13px] text-content">
       <div className="flex items-start gap-2">
         <span>
-          {entry.breaking && <span className="font-semibold text-red-400">Action needed: </span>}
+          {entry.breaking && <span className="font-semibold text-bad-ink">Action needed: </span>}
           {entry.title}
         </span>
         {AUDIENCE[entry.audience] && <Badge>{AUDIENCE[entry.audience]}</Badge>}
@@ -493,7 +493,7 @@ export default function ChangelogPage() {
       />
       <div ref={bodyRef} tabIndex={-1} className="flex-1 overflow-auto px-6 py-4 max-w-3xl outline-none">
         {isLoading && <p className="text-xs text-subtle">Loading…</p>}
-        {error && <p className="text-xs text-red-400">Could not load release notes: {error.message}</p>}
+        {error && <p className="text-xs text-bad-ink">Could not load release notes: {error.message}</p>}
         {data?.backendError && (
           <p className="text-xs text-subtle mb-4">
             The release notes of the backend could not be loaded ({data.backendError}). Only the web

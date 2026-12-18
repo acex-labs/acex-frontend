@@ -132,7 +132,7 @@ export default function AboutPage() {
       <PageHeader title="About" description="Builds and versions of the ACEX stack components" />
       <div className="flex-1 overflow-auto px-6 py-4 max-w-xl">
         {isLoading && <p className="text-xs text-subtle">Loading…</p>}
-        {error && <p className="text-xs text-red-400">Failed to load: {error.message}</p>}
+        {error && <p className="text-xs text-bad-ink">Failed to load: {error.message}</p>}
 
         <Section
           title="Application"

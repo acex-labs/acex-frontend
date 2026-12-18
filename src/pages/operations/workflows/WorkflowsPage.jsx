@@ -39,8 +39,8 @@ function WorkflowList() {
       render: check => {
         const problems = Object.values(check.problems).flat().length
         return problems
-          ? <span className="text-amber-400">{problems} problem{problems === 1 ? '' : 's'}</span>
-          : <span className="text-green-400">Ready to run</span>
+          ? <span className="text-warn-ink">{problems} problem{problems === 1 ? '' : 's'}</span>
+          : <span className="text-ok-ink">Ready to run</span>
       },
     },
     { key: 'updated_by', label: 'Changed by' },
@@ -63,7 +63,7 @@ function WorkflowList() {
           />
           <button type="submit" disabled={!name.trim()} className={BUTTON}>Create</button>
           <button type="button" onClick={() => setName(null)} className="text-subtle hover:text-content"><X size={14} /></button>
-          {error && <span className="text-xs text-red-400">{error}</span>}
+          {error && <span className="text-xs text-bad-ink">{error}</span>}
         </form>
       )}
       <section className="border border-edge rounded-md overflow-hidden flex flex-col">

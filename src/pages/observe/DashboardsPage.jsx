@@ -71,7 +71,7 @@ export default function DashboardsPage() {
             <div className="text-sm text-subtle animate-pulse">Loading dashboards…</div>
           )}
           {isError && (
-            <div className="text-sm text-red-500">Failed to load dashboards.</div>
+            <div className="text-sm text-bad-ink">Failed to load dashboards.</div>
           )}
           {!isLoading && !isError && dashboards.length === 0 && (
             <div className="text-sm text-subtle">No dashboards available.</div>

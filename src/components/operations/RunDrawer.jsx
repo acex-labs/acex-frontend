@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronRight, Download, X } from 'lucide-react'
 import { downloadReport, fetchRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
+import FailureNote from '../jobs/FailureNote'
+import { JOB_FAILURES } from '../nodes/nodeStatus'
 import { formatDuration, formatTime } from '../jobs/jobs'
 import { PatchChanges, PatchText, Unrendered } from './PatchParts'
 import { FINISHED, runDuration, runProgress, runSummary } from './runs'
@@ -23,15 +25,15 @@ function CommandOutputs({ outputs }) {
 function PingResult({ result }) {
   const rtt = result.rtt_avg_ms != null ? ` · rtt ${result.rtt_min_ms}/${result.rtt_avg_ms}/${result.rtt_max_ms} ms` : ''
   return (
-    <div className={`px-3 py-2 text-xs font-mono border-t border-edge ${result.success ? 'text-green-400' : 'text-red-400'}`}>
+    <div className={`px-3 py-2 text-xs font-mono border-t border-edge ${result.success ? 'text-ok-ink' : 'text-bad-ink'}`}>
       {result.received}/{result.sent} received · {result.success_rate}%{rtt}
     </div>
   )
 }
 
 const OUTCOMES = {
-  applied: { label: 'Applied and verified', className: 'text-green-400' },
-  residual: { label: 'Applied, but the node still differs', className: 'text-amber-400' },
+  applied: { label: 'Applied and verified', className: 'text-ok-ink' },
+  residual: { label: 'Applied, but the node still differs', className: 'text-warn-ink' },
   changed: { label: 'Not sent: the node renders another patch than the plan by now', className: 'text-subtle' },
 }
 
@@ -59,7 +61,7 @@ const isPatch = result => !!result && ('patch_hash' in result || 'outcome' in re
 // A node's answer in one line, for its collapsed row: the error, how many commands answered, what a patch changes
 // and how its apply went, or an action's answer.
 function responseSummary(response, action) {
-  if (response.error) return response.error.split('\n')[0]
+  if (response.error) return JOB_FAILURES[response.error_category]?.label ?? response.error.split('\n')[0]
   const result = response.result
   if (!result) return null
   if (result.outputs) return `${result.outputs.length} command${result.outputs.length === 1 ? '' : 's'}`
@@ -87,13 +89,14 @@ function Response({ response, action }) {
         <span className="text-xs font-semibold text-content shrink-0">{response.hostname ?? `Node ${response.node_id}`}</span>
         <JobStateBadge state={response.state} />
         {summary && (
-          <span className={`ml-auto text-[11px] font-mono truncate ${response.error ? 'text-red-400' : 'text-subtle'}`} title={summary}>
+          <span className={`ml-auto text-[11px] font-mono truncate ${response.error ? 'text-bad-ink' : 'text-subtle'}`} title={summary}>
             {summary}
           </span>
         )}
       </button>
+      {open && response.error && <FailureNote category={response.error_category} className="m-3 mb-0" />}
       {open && response.error && (
-        <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-red-400 border-t border-edge">{response.error}</pre>
+        <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-bad-ink border-t border-edge">{response.error}</pre>
       )}
       {open && response.result?.outputs && <CommandOutputs outputs={response.result.outputs} />}
       {open && response.result && 'sent' in response.result && <PingResult result={response.result} />}
@@ -149,7 +152,7 @@ export default function RunDrawer({ runId, onClose }) {
             <div>
               <div className="flex justify-between text-[11px] text-subtle mb-1">
                 <span>{progress.done} of {progress.total} nodes done</span>
-                {progress.failed > 0 && <span className="text-red-400">{progress.failed} failed</span>}
+                {progress.failed > 0 && <span className="text-bad-ink">{progress.failed} failed</span>}
               </div>
               <div className="h-1.5 bg-surface-hi rounded-full overflow-hidden">
                 <div className="h-full bg-brand transition-all" style={{ width: `${(progress.done / (progress.total || 1)) * 100}%` }} />

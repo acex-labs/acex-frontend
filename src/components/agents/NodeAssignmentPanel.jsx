@@ -68,7 +68,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
           {onRemoveAll && explicitCount > 0 && !confirmRemoveAll && (
             <button
               onClick={() => { setError(null); setConfirmRemoveAll(true) }}
-              className="text-xs text-red-400/70 hover:text-red-400 transition-colors px-2 py-1 rounded hover:bg-red-500/5"
+              className="text-xs text-bad-ink/70 hover:text-bad-ink transition-colors px-2 py-1 rounded hover:bg-bad/5"
             >
               Remove all
             </button>
@@ -82,10 +82,10 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
         </div>
       </div>
 
-      {error && <p className="mb-2 text-[11px] text-red-400">{error}</p>}
+      {error && <p className="mb-2 text-[11px] text-bad-ink">{error}</p>}
 
       {confirmRemoveAll && (
-        <div className="mb-3 px-3 py-2.5 rounded-lg border border-red-500/25 bg-red-500/5">
+        <div className="mb-3 px-3 py-2.5 rounded-lg border border-bad/25 bg-bad/5">
           <p className="text-xs text-content">
             Remove all {explicitCount} explicitly mapped node{explicitCount !== 1 ? 's' : ''}?
           </p>
@@ -94,7 +94,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
             <button
               onClick={handleRemoveAll}
               disabled={removingAll}
-              className="px-3 py-1 rounded text-xs font-semibold border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-40"
+              className="px-3 py-1 rounded text-xs font-semibold border border-bad/30 text-bad-ink hover:bg-bad/10 transition-colors disabled:opacity-40"
             >
               {removingAll ? 'Removing…' : `Remove ${explicitCount}`}
             </button>
@@ -121,7 +121,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
               #{id}
               <button
                 onClick={() => handleRemove(id)}
-                className="opacity-0 group-hover:opacity-100 text-red-400/60 hover:text-red-400 transition-opacity leading-none"
+                className="opacity-0 group-hover:opacity-100 text-bad-ink/60 hover:text-bad-ink transition-opacity leading-none"
               >
                 <X size={9} />
               </button>
@@ -150,7 +150,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
                 <span className="text-xs font-mono text-content">#{id}</span>
                 <button
                   onClick={() => handleRemove(id)}
-                  className="opacity-0 group-hover:opacity-100 text-xs text-red-400/60 hover:text-red-400 transition-all"
+                  className="opacity-0 group-hover:opacity-100 text-xs text-bad-ink/60 hover:text-bad-ink transition-all"
                 >
                   Remove
                 </button>
@@ -209,7 +209,7 @@ export default function NodeAssignmentPanel({ nodes = [], resolvedNodes = [], on
 
             <div className="flex items-center justify-between px-5 py-4 border-t border-edge">
               {error ? (
-                <span className="text-xs text-red-400">{error}</span>
+                <span className="text-xs text-bad-ink">{error}</span>
               ) : (
                 <span />
               )}

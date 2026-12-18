@@ -41,7 +41,7 @@ export default function OverviewPage() {
               {me.data ? me.data.username ?? me.data.sub ?? 'dev mode (no auth)' : me.isLoading ? '…' : '–'}
             </Row>
           </div>
-          {error && <p className="mt-2 text-[12px] text-red-500">{explain(error)}</p>}
+          {error && <p className="mt-2 text-[12px] text-bad-ink">{explain(error)}</p>}
         </section>
       </div>
     </div>

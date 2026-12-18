@@ -157,7 +157,7 @@ export default function ConfigureTableModal({ allColumns, selectedKeys, defaultK
           <button
             type="button"
             onClick={() => { setSelected(defaultKeys); setPickedAvailable(new Set()); setPickedSelected(new Set()) }}
-            className="px-3 py-1 rounded text-xs border border-red-500/30 text-red-400/80 hover:text-red-400 hover:border-red-500/50 transition-colors"
+            className="px-3 py-1 rounded text-xs border border-bad/30 text-bad-ink/80 hover:text-bad-ink hover:border-bad/50 transition-colors"
           >
             Reset
           </button>

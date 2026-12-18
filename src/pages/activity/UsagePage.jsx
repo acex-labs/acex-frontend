@@ -123,7 +123,7 @@ export default function UsagePage() {
       <div className="flex-1 overflow-auto p-6 space-y-4">
         {error?.status === 403 && <p className="text-xs text-subtle">Reading the usage statistics needs the permission audit.read.</p>}
         {error?.status === 404 && <p className="text-xs text-subtle">This installation keeps no usage statistics.</p>}
-        {error && ![403, 404].includes(error.status) && <p className="text-xs text-red-400">Could not load the usage statistics.</p>}
+        {error && ![403, 404].includes(error.status) && <p className="text-xs text-bad-ink">Could not load the usage statistics.</p>}
         {isLoading && <p className="text-xs text-subtle">Loading…</p>}
         {data && !error && <Usage data={data} />}
       </div>

@@ -58,7 +58,7 @@ export default function CveTargets() {
                     onClick={() => remove.mutate(t.cpe)}
                     disabled={remove.isPending}
                     title="Stop loading its CVEs. Those already loaded are kept."
-                    className="text-subtle hover:text-red-400 disabled:opacity-40"
+                    className="text-subtle hover:text-bad-ink disabled:opacity-40"
                   >
                     <Trash2 size={13} />
                   </button>

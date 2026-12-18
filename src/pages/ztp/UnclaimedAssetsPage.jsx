@@ -195,7 +195,7 @@ export default function UnclaimedAssetsPage() {
                             <ArrowRight size={11} className="text-subtle" />
                             <span className="text-content font-medium">{ln.hostname}</span>
                             {ln.assigned && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400">replaces device</span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-warn/10 text-warn-ink">replaces device</span>
                             )}
                             <button
                               onClick={e => { e.stopPropagation(); unmap(asset.id) }}
@@ -208,7 +208,7 @@ export default function UnclaimedAssetsPage() {
                         ) : (
                           <span className="text-subtle">—</span>
                         )}
-                        {err && <div className="mt-1 text-[11px] text-red-400">{err}</div>}
+                        {err && <div className="mt-1 text-[11px] text-bad-ink">{err}</div>}
                       </td>
                     </tr>
                   )
@@ -234,10 +234,10 @@ export default function UnclaimedAssetsPage() {
         <div className="flex items-center gap-3 px-6 py-3 border-t border-edge bg-surface shrink-0">
           <span className="text-xs text-content">
             {mappings.size - replaceCount} new node{mappings.size - replaceCount === 1 ? '' : 's'}
-            {replaceCount > 0 && <span className="text-amber-400"> · {replaceCount} device replacement{replaceCount === 1 ? '' : 's'}</span>}
+            {replaceCount > 0 && <span className="text-warn-ink"> · {replaceCount} device replacement{replaceCount === 1 ? '' : 's'}</span>}
           </span>
           {confirmReplace && (
-            <span className="flex items-center gap-1 text-[11px] text-amber-400">
+            <span className="flex items-center gap-1 text-[11px] text-warn-ink">
               <AlertTriangle size={11} />
               Replaced devices' nodes will need to be provisioned again.
             </span>
@@ -255,7 +255,7 @@ export default function UnclaimedAssetsPage() {
               disabled={applying}
               className={[
                 'px-4 py-1.5 text-xs font-medium rounded transition-colors disabled:opacity-50',
-                confirmReplace ? 'bg-amber-500 text-white hover:bg-amber-600' : 'bg-brand text-white hover:bg-brand/90',
+                confirmReplace ? 'bg-warn text-white hover:bg-warn/90' : 'bg-brand text-white hover:bg-brand/90',
               ].join(' ')}
             >
               {applying ? 'Applying…' : confirmReplace ? 'Confirm' : `Apply ${mappings.size}`}

@@ -15,7 +15,7 @@ const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 t
 function Readers({ readers }) {
   if (readers.length === 0) {
     return (
-      <p className="-mt-1 mb-3 text-[10px] text-amber-400">
+      <p className="-mt-1 mb-3 text-[10px] text-warn-ink">
         ACEX does not read this folder. The file can be merged, but it is not used until a git repository is added for the folder.
       </p>
     )
@@ -133,7 +133,7 @@ export default function MergeRequestDialog({ code, onClose }) {
             <div className="p-4 overflow-auto flex-1">
               {repositories.isLoading && <p className="text-xs text-subtle">Reading the git repositories…</p>}
               {repositories.isError && (
-                <p className="text-xs text-red-400">{apiErrorMessage(repositories.error, 'Could not load the git repositories.')}</p>
+                <p className="text-xs text-bad-ink">{apiErrorMessage(repositories.error, 'Could not load the git repositories.')}</p>
               )}
               {repositories.isSuccess && !repo && (
                 <p className="text-xs text-subtle">
@@ -194,14 +194,14 @@ export default function MergeRequestDialog({ code, onClose }) {
                   </div>
 
                   {tree.isError && (
-                    <p className="-mt-1 mb-3 text-[10px] text-red-400">
+                    <p className="-mt-1 mb-3 text-[10px] text-bad-ink">
                       {apiErrorMessage(tree.error, 'Could not read the folders of the repository.')}
                     </p>
                   )}
                   <Readers readers={readersOf(all, repo, pathOf(inFolder, name || 'file'))} />
 
                   {exists && (
-                    <label className="mb-3 flex items-start gap-2 text-[11px] text-amber-400">
+                    <label className="mb-3 flex items-start gap-2 text-[11px] text-warn-ink">
                       <input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} className="mt-0.5" />
                       <span>
                         <span className="font-mono">{path}</span> is already in the repository. Replace it: the merge request then changes that file.
@@ -222,7 +222,7 @@ export default function MergeRequestDialog({ code, onClose }) {
                   </FormField>
 
                   {send.isError && !refused && (
-                    <p className="text-[11px] text-red-400">{apiErrorMessage(send.error, 'The merge request could not be sent.')}</p>
+                    <p className="text-[11px] text-bad-ink">{apiErrorMessage(send.error, 'The merge request could not be sent.')}</p>
                   )}
                 </>
               )}

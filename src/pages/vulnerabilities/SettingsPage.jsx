@@ -60,9 +60,9 @@ export default function SettingsPage() {
               >
                 {keyMutation.isPending ? 'Saving…' : 'Save API key'}
               </button>
-              {saved && <span role="status" className="text-xs text-emerald-400">API key saved. Its value is hidden.</span>}
+              {saved && <span role="status" className="text-xs text-ok-ink">API key saved. Its value is hidden.</span>}
               {keyMutation.isError && (
-                <span role="alert" className="text-xs text-red-400">
+                <span role="alert" className="text-xs text-bad-ink">
                   Failed to save API key: {keyMutation.error.message}
                 </span>
               )}

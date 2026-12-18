@@ -110,7 +110,7 @@ export default function ContactPage() {
           {editing && (
             <div className="flex items-center gap-2">
               {mutation.isError && (
-                <span className="text-[11px] text-red-400">Save failed.</span>
+                <span className="text-[11px] text-bad-ink">Save failed.</span>
               )}
               <button
                 onClick={cancelEdit}

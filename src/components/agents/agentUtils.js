@@ -27,9 +27,9 @@ export function timeAgo(iso) {
 }
 
 const STATUS_CLASSES = {
-  green:  'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
-  red:    'text-red-400 bg-red-400/10 border-red-400/20',
-  yellow: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
+  green:  'text-ok-ink bg-ok/10 border-ok/20',
+  red:    'text-bad-ink bg-bad/10 border-bad/20',
+  yellow: 'text-warn-ink bg-warn/10 border-warn/20',
   gray:   'text-subtle bg-surface border-edge',
 }
 

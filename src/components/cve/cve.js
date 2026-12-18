@@ -4,14 +4,14 @@ import { parseTime } from '../jobs/jobs'
 export const APPLICABILITY = {
   affected: {
     label: 'Affected',
-    swatch: 'bg-red-500',
-    badge: 'bg-red-500/10 text-red-400',
+    swatch: 'bg-bad',
+    badge: 'bg-bad/10 text-bad-ink',
     hint: 'At least one asset runs a vulnerable version, or model, the CVE names.',
   },
   unknown: {
     label: 'Unknown',
-    swatch: 'bg-amber-500',
-    badge: 'bg-amber-500/10 text-amber-400',
+    swatch: 'bg-warn',
+    badge: 'bg-warn/10 text-warn-ink',
     hint: 'Cannot be told yet: an asset has not reported its version, or NVD has not analysed the CVE.',
   },
   not_applicable: {
@@ -26,7 +26,7 @@ export const APPLICABILITY = {
 export const STATUS = {
   new: { label: 'New', badge: 'bg-brand/10 text-brand' },
   seen: { label: 'Seen', badge: 'bg-surface-hi text-content' },
-  acknowledged: { label: 'Acknowledged', badge: 'bg-green-500/10 text-green-400' },
+  acknowledged: { label: 'Acknowledged', badge: 'bg-ok/10 text-ok-ink' },
 }
 
 // What was decided when a CVE was acknowledged.

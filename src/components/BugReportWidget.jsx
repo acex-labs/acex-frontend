@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { Bug, ImagePlus, X } from 'lucide-react'
+import { Bug, ImagePlus, Lightbulb, X } from 'lucide-react'
 import { submitBugReport } from '../api/bugReport'
 
 const MAX_SCREENSHOTS = 3
@@ -13,6 +13,29 @@ function readAsDataURL(file) {
     reader.onerror = reject
     reader.readAsDataURL(file)
   })
+}
+
+const KINDS = {
+  bug: {
+    label: 'Bug',
+    Icon: Bug,
+    dialogTitle: 'Report a bug',
+    titlePlaceholder: 'Short description of the bug',
+    descriptionPlaceholder: 'What happened? What did you expect?',
+    severityLabel: 'Severity',
+    submit: 'Submit bug report',
+    done: 'Report submitted!',
+  },
+  feature_request: {
+    label: 'Feature request',
+    Icon: Lightbulb,
+    dialogTitle: 'Suggest a feature',
+    titlePlaceholder: 'What would you like ACEX to do?',
+    descriptionPlaceholder: 'What do you want to do, and what gets in the way today?',
+    severityLabel: 'Priority',
+    submit: 'Submit feature request',
+    done: 'Feature request submitted!',
+  },
 }
 
 const SEVERITIES = [
@@ -34,9 +57,22 @@ function Field({ label, error, children }) {
     <div className="flex flex-col gap-1">
       <label className="text-xs font-medium text-content">{label}</label>
       {children}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-xs text-bad-ink">{error}</p>}
     </div>
   )
+}
+
+function failure(error) {
+  if (!error.status) return 'Could not reach the server. Check your connection and try again.'
+  if (error.status === 401 || error.status === 403) return 'You are not signed in any more. Sign in again and try once more.'
+  if (error.status === 413) return 'The report is too large to send. Remove a screenshot and try again.'
+  if (error.status === 422) {
+    const first = Array.isArray(error.detail) ? error.detail[0] : null
+    const field = first?.loc?.at(-1)
+    return first ? `The server did not accept the report${field ? ` (${field})` : ''}: ${first.msg}` : 'The server did not accept the report.'
+  }
+  if (typeof error.detail === 'string') return error.detail
+  return `Failed to submit (error ${error.status}). Please try again.`
 }
 
 function validate(form) {
@@ -52,14 +88,17 @@ function validate(form) {
 
 export default function BugReportWidget() {
   const [open, setOpen] = useState(false)
-  const [form, setForm] = useState({ title: '', description: '', severity: 'medium', steps: '' })
+  const [form, setForm] = useState({ type: 'bug', title: '', description: '', severity: 'medium', steps: '' })
   const [screenshots, setScreenshots] = useState([]) // [{ dataUrl, name }]
   const [screenshotError, setScreenshotError] = useState(null)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState(null) // null | 'loading' | 'success' | 'error'
+  const [errorText, setErrorText] = useState('')
+  const [lostScreenshots, setLostScreenshots] = useState(false)
   const fileInputRef = useRef(null)
 
   const set = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }))
+  const kind = KINDS[form.type]
 
   const handleFiles = async (files) => {
     setScreenshotError(null)
@@ -87,24 +126,29 @@ export default function BugReportWidget() {
 
     setStatus('loading')
     try {
-      await submitBugReport({
+      const answer = await submitBugReport({
+        type: form.type,
         title: form.title,
         description: form.description,
         severity: form.severity,
-        steps: form.steps || undefined,
+        steps: form.type === 'bug' ? form.steps || undefined : undefined,
         page_url: window.location.href,
         screenshots: screenshots.length > 0 ? screenshots.map(s => s.dataUrl) : undefined,
       })
+      const lost = screenshots.length > 0 && answer?.screenshots_kept === false
+      setLostScreenshots(lost)
       setStatus('success')
       setTimeout(() => {
         setOpen(false)
         setStatus(null)
-        setForm({ title: '', description: '', severity: 'medium', steps: '' })
+        setLostScreenshots(false)
+        setForm({ type: 'bug', title: '', description: '', severity: 'medium', steps: '' })
         setScreenshots([])
         setScreenshotError(null)
         setErrors({})
-      }, 2000)
-    } catch {
+      }, lost ? 6000 : 2000)
+    } catch (error) {
+      setErrorText(failure(error))
       setStatus('error')
     }
   }
@@ -127,8 +171,8 @@ export default function BugReportWidget() {
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>
         <button
-          className="fixed bottom-[120px] right-5 z-50 flex items-center justify-center rounded-full w-11 h-11 shadow-lg transition-colors bg-surface border-2 border-edge text-subtle hover:border-red-400 hover:text-red-400"
-          title="Report a bug"
+          className="fixed bottom-[120px] right-5 z-50 flex items-center justify-center rounded-full w-11 h-11 shadow-lg transition-colors bg-surface border-2 border-edge text-subtle hover:border-bad hover:text-bad-ink"
+          title="Report a bug or suggest a feature"
         >
           <Bug size={18} />
         </button>
@@ -142,8 +186,8 @@ export default function BugReportWidget() {
         >
           <div className="flex items-center justify-between">
             <Dialog.Title className="text-sm font-semibold text-content flex items-center gap-2">
-              <Bug size={15} className="text-red-400" />
-              Report a bug
+              <kind.Icon size={15} className={form.type === 'bug' ? 'text-bad-ink' : 'text-warn-ink'} />
+              {kind.dialogTitle}
             </Dialog.Title>
             <Dialog.Close className="text-subtle hover:text-content transition-colors">
               <X size={16} />
@@ -152,22 +196,42 @@ export default function BugReportWidget() {
 
           {status === 'success' ? (
             <div className="py-6 text-center">
-              <p className="text-sm font-medium text-content">Report submitted!</p>
+              <p className="text-sm font-medium text-content">{kind.done}</p>
               <p className="text-xs text-subtle mt-1">The team has been notified.</p>
+              {lostScreenshots && (
+                <p className="text-xs text-subtle mt-2">
+                  The screenshots were not included: the places reports go to on this installation cannot keep them.
+                </p>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+              <div role="group" aria-label="Kind of report" className="flex items-center rounded border border-edge overflow-hidden self-start">
+                {Object.entries(KINDS).map(([value, option]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={form.type === value}
+                    onClick={() => setForm(f => ({ ...f, type: value }))}
+                    className={['px-3 py-1 text-xs font-medium transition-colors',
+                      form.type === value ? 'bg-brand/15 text-brand' : 'text-subtle hover:text-content'].join(' ')}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
               <Field label="Title" error={errors.title}>
                 <input
                   className="w-full rounded-md border border-edge bg-canvas px-3 py-1.5 text-sm text-content placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-brand"
-                  placeholder="Short description of the bug"
+                  placeholder={kind.titlePlaceholder}
                   value={form.title}
                   onChange={set('title')}
                   maxLength={200}
                 />
               </Field>
 
-              <Field label="Severity" error={errors.severity}>
+              <Field label={kind.severityLabel} error={errors.severity}>
                 <select
                   className="w-full rounded-md border border-edge bg-canvas px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-brand"
                   value={form.severity}
@@ -184,7 +248,7 @@ export default function BugReportWidget() {
               <Field label="Description" error={errors.description}>
                 <textarea
                   className="w-full rounded-md border border-edge bg-canvas px-3 py-1.5 text-sm text-content placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-brand resize-none"
-                  placeholder="What happened? What did you expect?"
+                  placeholder={kind.descriptionPlaceholder}
                   rows={3}
                   value={form.description}
                   onChange={set('description')}
@@ -192,16 +256,18 @@ export default function BugReportWidget() {
                 />
               </Field>
 
-              <Field label="Steps to reproduce (optional)" error={errors.steps}>
-                <textarea
-                  className="w-full rounded-md border border-edge bg-canvas px-3 py-1.5 text-sm text-content placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-brand resize-none"
-                  placeholder="1. Go to...\n2. Click..."
-                  rows={2}
-                  value={form.steps}
-                  onChange={set('steps')}
-                  maxLength={2000}
-                />
-              </Field>
+              {form.type === 'bug' && (
+                <Field label="Steps to reproduce (optional)" error={errors.steps}>
+                  <textarea
+                    className="w-full rounded-md border border-edge bg-canvas px-3 py-1.5 text-sm text-content placeholder:text-subtle focus:outline-none focus:ring-1 focus:ring-brand resize-none"
+                    placeholder="1. Go to...\n2. Click..."
+                    rows={2}
+                    value={form.steps}
+                    onChange={set('steps')}
+                    maxLength={2000}
+                  />
+                </Field>
+              )}
 
               <div className="flex flex-col gap-1">
                 <label className="text-xs font-medium text-content">
@@ -246,19 +312,19 @@ export default function BugReportWidget() {
                   onChange={e => { handleFiles(e.target.files); e.target.value = '' }}
                 />
 
-                {screenshotError && <p className="text-xs text-red-500">{screenshotError}</p>}
+                {screenshotError && <p className="text-xs text-bad-ink">{screenshotError}</p>}
               </div>
 
               {status === 'error' && (
-                <p className="text-xs text-red-500">Failed to submit. Please try again.</p>
+                <p className="text-xs text-bad-ink">{errorText}</p>
               )}
 
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="mt-1 w-full rounded-md bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white text-sm font-medium py-1.5 transition-colors"
+                className="mt-1 w-full rounded-md bg-bad hover:bg-bad/90 disabled:opacity-50 text-white text-sm font-medium py-1.5 transition-colors"
               >
-                {status === 'loading' ? 'Submitting…' : 'Submit bug report'}
+                {status === 'loading' ? 'Submitting…' : kind.submit}
               </button>
             </form>
           )}

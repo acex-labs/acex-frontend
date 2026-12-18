@@ -8,12 +8,12 @@ const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 t
 
 function PhaseBadge({ phase }) {
   if (!phase) return null
-  const colors = { Ready: 'bg-green-500/10 text-green-400', Pending: 'bg-yellow-500/10 text-yellow-400', Failed: 'bg-red-500/10 text-red-400', Terminating: 'bg-orange-500/10 text-orange-400' }
+  const colors = { Ready: 'bg-ok/10 text-ok-ink', Pending: 'bg-warn/10 text-warn-ink', Failed: 'bg-bad/10 text-bad-ink', Terminating: 'bg-orange-500/10 text-orange-400' }
   return <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${colors[phase] ?? 'bg-surface-hi text-subtle border border-edge'}`}>{phase}</span>
 }
 
 function ActiveBadge({ active }) {
-  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${active ? 'bg-green-500/10 text-green-400' : 'bg-surface-hi text-subtle border border-edge'}`}>{active ? 'Active' : 'Inactive'}</span>
+  return <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium ${active ? 'bg-ok/10 text-ok-ink' : 'bg-surface-hi text-subtle border border-edge'}`}>{active ? 'Active' : 'Inactive'}</span>
 }
 
 function StatusToggle({ value, onChange }) {
@@ -24,7 +24,7 @@ function StatusToggle({ value, onChange }) {
         const selected = value === isActive
         return (
           <button key={label} type="button" onClick={() => onChange(isActive)}
-            className={`px-3 py-1 rounded text-[11px] border transition-colors ${selected ? (isActive ? 'bg-green-500/10 border-green-500/40 text-green-400' : 'bg-surface-hi border-edge text-content') : 'border-edge text-subtle hover:text-content'}`}>
+            className={`px-3 py-1 rounded text-[11px] border transition-colors ${selected ? (isActive ? 'bg-ok/10 border-ok/40 text-ok-ink' : 'bg-surface-hi border-edge text-content') : 'border-edge text-subtle hover:text-content'}`}>
             {label}
           </button>
         )
@@ -36,7 +36,7 @@ function StatusToggle({ value, onChange }) {
 function FormField({ label, required, children }) {
   return (
     <div className="mb-3">
-      <label className="block text-[11px] text-subtle mb-1">{label}{required && <span className="text-red-400 ml-0.5">*</span>}</label>
+      <label className="block text-[11px] text-subtle mb-1">{label}{required && <span className="text-bad-ink ml-0.5">*</span>}</label>
       {children}
     </div>
   )
@@ -72,7 +72,7 @@ function CreateModal({ onClose, onSuccess }) {
     }>
       <FormField label="Name" required><input autoFocus type="text" value={name} onChange={e => setName(e.target.value)} className={INPUT_CLS} placeholder="acme-corp" /></FormField>
       <FormField label="Status"><StatusToggle value={active} onChange={setActive} /></FormField>
-      {mutation.isError && <p className="mt-1 text-[11px] text-red-400">{mutation.error.message}</p>}
+      {mutation.isError && <p className="mt-1 text-[11px] text-bad-ink">{mutation.error.message}</p>}
     </Modal>
   )
 }
@@ -90,7 +90,7 @@ function EditModal({ customer, onClose, onSuccess }) {
       </>
     }>
       <FormField label="Status"><StatusToggle value={active} onChange={setActive} /></FormField>
-      {mutation.isError && <p className="mt-1 text-[11px] text-red-400">{mutation.error.message}</p>}
+      {mutation.isError && <p className="mt-1 text-[11px] text-bad-ink">{mutation.error.message}</p>}
     </Modal>
   )
 }
@@ -109,12 +109,12 @@ function DetailPanel({ customer, onClose, onEdit, onDelete }) {
           <button onClick={onEdit} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content transition-colors"><Pencil size={11} /> Edit</button>
           {deleteConfirm ? (
             <div className="flex items-center gap-1">
-              <span className="text-[11px] text-red-400">Delete?</span>
-              <button onClick={() => onDelete(customer.name)} className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors">Confirm</button>
+              <span className="text-[11px] text-bad-ink">Delete?</span>
+              <button onClick={() => onDelete(customer.name)} className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors">Confirm</button>
               <button onClick={() => setDeleteConfirm(false)} className="px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-content transition-colors">Cancel</button>
             </div>
           ) : (
-            <button onClick={() => setDeleteConfirm(true)} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-red-400 transition-colors"><Trash2 size={11} /> Delete</button>
+            <button onClick={() => setDeleteConfirm(true)} className="flex items-center gap-1 px-2 py-1 rounded text-[11px] border border-edge text-subtle hover:text-bad-ink transition-colors"><Trash2 size={11} /> Delete</button>
           )}
           <button onClick={onClose} className="p-1 rounded text-subtle hover:text-content transition-colors ml-1"><X size={13} /></button>
         </div>

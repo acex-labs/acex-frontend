@@ -208,7 +208,7 @@ export default function TelemetryAgentsPage() {
         const sync = getConfigSyncStatus(row)
         return (
           <span className="flex items-center gap-1.5" title={sync.tip}>
-            <span className={`inline-block w-1.5 h-1.5 rounded-full ${sync.variant === 'green' ? 'bg-emerald-400' : sync.variant === 'yellow' ? 'bg-amber-400' : 'bg-subtle'}`} />
+            <span className={`inline-block w-1.5 h-1.5 rounded-full ${sync.variant === 'green' ? 'bg-ok' : sync.variant === 'yellow' ? 'bg-warn' : 'bg-subtle'}`} />
             <span className="text-xs">{row.config_revision || 0}</span>
           </span>
         )
@@ -393,7 +393,7 @@ function DetailPanel({ agent, coverage, onClose, onEdit, onDelete, deleting, onA
           <button
             onClick={onDelete}
             disabled={deleting}
-            className="px-3 py-1 rounded text-xs border border-red-500/20 text-red-400/70 hover:text-red-400 hover:border-red-500/40 transition-colors disabled:opacity-40"
+            className="px-3 py-1 rounded text-xs border border-bad/20 text-bad-ink/70 hover:text-bad-ink hover:border-bad/40 transition-colors disabled:opacity-40"
           >
             {deleting ? 'Deleting…' : 'Delete'}
           </button>
@@ -419,16 +419,16 @@ function DetailPanel({ agent, coverage, onClose, onEdit, onDelete, deleting, onA
             : []),
         ].map(s => (
           <div key={s.label} className="flex items-baseline gap-1.5">
-            <span className={`text-base font-bold tabular-nums ${s.warn ? 'text-amber-400' : 'text-content'}`}>{s.value}</span>
+            <span className={`text-base font-bold tabular-nums ${s.warn ? 'text-warn-ink' : 'text-content'}`}>{s.value}</span>
             <span className="text-[10px] text-subtle uppercase tracking-wide">{s.label}</span>
           </div>
         ))}
         <div className="flex items-baseline gap-1.5" title={sync.tip}>
-          <span className={`text-base font-bold tabular-nums ${sync.variant === 'green' ? 'text-emerald-400' : sync.variant === 'yellow' ? 'text-amber-400' : 'text-subtle'}`}>
+          <span className={`text-base font-bold tabular-nums ${sync.variant === 'green' ? 'text-ok-ink' : sync.variant === 'yellow' ? 'text-warn-ink' : 'text-subtle'}`}>
             {agent.config_revision || 0}
           </span>
           <span className="text-[10px] text-subtle uppercase tracking-wide">Config rev</span>
-          <span className={`text-[10px] ${sync.variant === 'green' ? 'text-emerald-400' : sync.variant === 'yellow' ? 'text-amber-400' : 'text-subtle'}`}>
+          <span className={`text-[10px] ${sync.variant === 'green' ? 'text-ok-ink' : sync.variant === 'yellow' ? 'text-warn-ink' : 'text-subtle'}`}>
             · {sync.label}
           </span>
         </div>
@@ -471,7 +471,7 @@ function DetailPanel({ agent, coverage, onClose, onEdit, onDelete, deleting, onA
           {/* Nodes */}
           <Section title="Nodes">
             {incomplete > 0 && (
-              <div className="flex items-center gap-2 mb-3 px-2.5 py-2 rounded border border-amber-500/25 bg-amber-500/5 text-amber-500">
+              <div className="flex items-center gap-2 mb-3 px-2.5 py-2 rounded border border-warn/25 bg-warn/5 text-warn-ink">
                 <TriangleAlert size={13} className="shrink-0" />
                 <span className="text-xs flex-1">
                   {counts.excluded > 0 && `${counts.excluded} not rendered`}
@@ -480,7 +480,7 @@ function DetailPanel({ agent, coverage, onClose, onEdit, onDelete, deleting, onA
                 </span>
                 <button
                   onClick={() => onBrowseResolved(counts.excluded > 0 ? 'excluded' : 'partial')}
-                  className="text-xs text-amber-400 hover:text-amber-300 underline-offset-2 hover:underline"
+                  className="text-xs text-warn-ink hover:text-warn-ink underline-offset-2 hover:underline"
                 >
                   Show
                 </button>
@@ -556,11 +556,11 @@ function BackendOutputsPanel() {
             {outputs.map((out, i) => (
               <div
                 key={i}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-400/5 border border-emerald-400/15"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg bg-ok/5 border border-ok/15"
               >
-                <div className="w-1 h-4 rounded-full bg-emerald-400/60 shrink-0" />
+                <div className="w-1 h-4 rounded-full bg-ok/60 shrink-0" />
                 <span className="text-xs font-medium text-content">{out.url}</span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded text-emerald-400 bg-emerald-400/10">
+                <span className="text-[10px] px-1.5 py-0.5 rounded text-ok-ink bg-ok/10">
                   {out.version}
                 </span>
               </div>
@@ -598,7 +598,7 @@ function AgentConfigModal({ agentId, agentName, onClose }) {
         </div>
         <div className="flex-1 overflow-auto">
           {isLoading && <p className="px-5 py-4 text-xs text-subtle animate-pulse">Loading…</p>}
-          {isError && <p className="px-5 py-4 text-xs text-red-400">Failed to load config.</p>}
+          {isError && <p className="px-5 py-4 text-xs text-bad-ink">Failed to load config.</p>}
           {config && (
             <pre className="px-5 py-4 text-[11px] leading-5 font-mono text-content whitespace-pre overflow-x-auto">
               {config}
@@ -694,7 +694,7 @@ function AgentFormModal({ mode, form, onChange, onToggleCap, onSave, saving, err
 
         <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-edge">
           {error && (
-            <span className="mr-auto text-xs text-red-400">
+            <span className="mr-auto text-xs text-bad-ink">
               {typeof error.detail === 'string' ? error.detail : error.message}
             </span>
           )}

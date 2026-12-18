@@ -92,7 +92,7 @@ export default function BacklogPage() {
         values={{ q: params.q, kev: params.kev }}
         onChange={vals => setParams({ ...vals, offset: 0 })}
       />
-      {isError && <p className="px-6 py-3 text-xs text-red-400">Could not load the backlog.</p>}
+      {isError && <p className="px-6 py-3 text-xs text-bad-ink">Could not load the backlog.</p>}
       {data && total === 0 && !params.q && !params.kev && (
         <p className="px-6 py-3 text-xs text-subtle">Nothing to fix. Acknowledge a vulnerability for remediation and it is listed here.</p>
       )}

@@ -10,9 +10,9 @@ import { ProvisionStatusBadge } from '../nodes/NodeStatusBadge'
 const REFRESH_MS = 10_000
 
 const REVIEW_STYLES = {
-  unreviewed: 'text-amber-400',
-  approved:   'text-green-400',
-  rejected:   'text-red-400',
+  unreviewed: 'text-warn-ink',
+  approved:   'text-ok-ink',
+  rejected:   'text-bad-ink',
 }
 
 // How far along each stage is: steps before it are done, it is the current one.
@@ -33,8 +33,8 @@ function Section({ title, children, aside }) {
 }
 
 function StepIcon({ state }) {
-  if (state === 'done') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-green-500/15 text-green-400"><Check size={10} /></span>
-  if (state === 'failed') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-red-500/15 text-red-400"><X size={10} /></span>
+  if (state === 'done') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-ok/15 text-ok-ink"><Check size={10} /></span>
+  if (state === 'failed') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-bad/15 text-bad-ink"><X size={10} /></span>
   // Held: nothing is running, the node waits for someone to start the step.
   if (state === 'waiting') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-sky-500/15 text-sky-400"><Pause size={10} /></span>
   if (state === 'current') return <span className="flex items-center justify-center w-4 h-4 rounded-full bg-brand/15 text-brand"><Loader2 size={10} className="animate-spin [animation-duration:2.5s]" /></span>
@@ -146,10 +146,10 @@ function NextAction({ node }) {
 
   const tones = {
     brand: 'border-brand/30 bg-brand/5',
-    amber: 'border-amber-500/30 bg-amber-500/5',
+    amber: 'border-warn/30 bg-warn/5',
     sky:   'border-sky-500/30 bg-sky-500/5',
-    red:   'border-red-500/30 bg-red-500/5 text-red-300',
-    green: 'border-green-500/30 bg-green-500/5',
+    red:   'border-bad/30 bg-bad/5 text-bad-ink',
+    green: 'border-ok/30 bg-ok/5',
     subtle: 'border-edge bg-surface-hi/40',
   }
   return (
@@ -170,7 +170,7 @@ function Discoveries({ discoveries }) {
             <span className="font-mono text-content">{d.source_ip}</span>
             <span className="text-subtle">{formatTime(d.created_at)}</span>
             {d.conflicts.length > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-amber-400" title={d.conflicts.map(c => c.message).join('\n')}>
+              <span className="inline-flex items-center gap-0.5 text-warn-ink" title={d.conflicts.map(c => c.message).join('\n')}>
                 <AlertTriangle size={10} />{d.conflicts.length}
               </span>
             )}
@@ -195,7 +195,7 @@ function Jobs({ jobs }) {
             <JobStateBadge state={job.state} />
             <span className="ml-auto text-subtle">{formatTime(job.created_at)}</span>
           </Link>
-          {job.error && <p className="px-2 text-[11px] text-red-400 font-mono break-all">{job.error}</p>}
+          {job.error && <p className="px-2 text-[11px] text-bad-ink font-mono break-all">{job.error}</p>}
         </li>
       ))}
     </ul>
@@ -210,7 +210,7 @@ function ConfirmButton({ icon: Icon, label, confirm, tone = 'default', disabled,
   const tones = {
     primary: 'bg-brand text-white hover:bg-brand/90',
     default: 'text-content bg-surface-hi hover:bg-edge',
-    danger:  'text-red-400 hover:bg-red-500/10',
+    danger:  'text-bad-ink hover:bg-bad/10',
   }
   return (
     <div className="space-y-1">
@@ -220,7 +220,7 @@ function ConfirmButton({ icon: Icon, label, confirm, tone = 'default', disabled,
         disabled={disabled}
         className={[
           'flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors disabled:opacity-50',
-          armed ? 'bg-red-500/15 text-red-400' : tones[tone],
+          armed ? 'bg-bad/15 text-bad-ink' : tones[tone],
         ].join(' ')}
       >
         <Icon size={12} />{armed ? `Confirm: ${label.toLowerCase()}` : label}
@@ -313,7 +313,7 @@ function Actions({ node, onUnclaimed }) {
         )}
       </div>
       {mutation.isError && (
-        <p className="text-[11px] text-red-400">
+        <p className="text-[11px] text-bad-ink">
           {typeof mutation.error.detail === 'string' ? mutation.error.detail : mutation.error.message}
         </p>
       )}
@@ -330,7 +330,7 @@ export default function ZtpNodePanel({ nodeId, onClose }) {
   })
 
   if (isLoading) return <p className="px-4 py-3 text-xs text-subtle animate-pulse">Loading…</p>
-  if (isError || !node) return <p className="px-4 py-3 text-xs text-red-400">Node {nodeId} could not be loaded.</p>
+  if (isError || !node) return <p className="px-4 py-3 text-xs text-bad-ink">Node {nodeId} could not be loaded.</p>
 
   return (
     <div className="flex flex-col">

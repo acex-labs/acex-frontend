@@ -368,3 +368,20 @@ export const updateManagementConnection = (id, patch) =>
 
 export const deleteManagementConnection = (id) =>
   apiFetch(`/api/v1/inventory/management_connections/${id}`, { method: 'DELETE' })
+
+// How much of the inventory there is and how its nodes divide (by role, vendor, OS, admin and provisioning status),
+// with the sites and nodes of each region, zone and site: of everything, or of what `region`, `availability_zone`
+// and `site` allow, as the lists filter.
+// A backend from before the summary answers 404: then the counts come from the lists, without the shares.
+export const fetchInventorySummary = async ({ region, availability_zone, site } = {}) => {
+  try {
+    return await apiFetch(`/api/v1/inventory/summary?${buildQs({ region, availability_zone, site })}`)
+  } catch (error) {
+    if (error?.status !== 404) throw error
+    return {
+      ...(await fetchStats()), availability_zones: 0,
+      nodes_by_role: [], nodes_by_vendor: [], nodes_by_os: [], nodes_by_admin_status: [], nodes_by_provision_status: [],
+      per_region: [], per_availability_zone: [], per_site: [],
+    }
+  }
+}

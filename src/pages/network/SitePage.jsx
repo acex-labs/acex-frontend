@@ -11,7 +11,7 @@ function useSiteInitialData(id) {
     }
   }
 }
-import { ChevronLeft, ChevronRight, MapPin, Mail, Phone, Plus, X, Pencil, Check, Trash2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, Mail, Phone, Plus, X, Pencil, Check, Trash2, ExternalLink } from 'lucide-react'
 import {
   fetchSite,
   updateSite,
@@ -26,21 +26,25 @@ import PlacementPicker from '../../components/sites/PlacementPicker'
 import { fetchSiteCompliance } from '../../api/compliance'
 import { usePageAiContext } from '../../context/AiContext'
 import SiteMap from '../../components/map/SiteMap'
-import AgentLink from '../../components/nodes/AgentLink'
 import { AuditFields } from '../../components/ui/AuditFields'
-import ComplianceRing from '../../components/compliance/ComplianceRing'
-import { COMPLIANCE_TARGET } from '../../components/compliance/compliance'
+import { STATUSES, SEVERITY, describe } from '../../components/map/siteHealth'
+import { toldNode } from '../../components/dashboard/networkHealth'
+import { SiteCards, SiteNodes, SiteReachability, RecentChanges } from '../../components/sites/SiteReadouts'
+import { useSiteHealth } from '../../hooks/useSiteHealth'
+import { useSiteNodes, useHealthTrends } from '../../hooks/useNetworkHealth'
+import { fetchGrafanaDashboards } from '../../api/observability'
+import { GRAFANA_URL } from '../../config'
 import SiteComplianceTab from './SiteComplianceTab'
 import SiteTopologyTab from './SiteTopologyTab'
 
 const TABS = [
   { key: 'overview',  label: 'Overview' },
-  { key: 'nodes',      label: 'Nodes' },
+  { key: 'details',   label: 'Details' },
   { key: 'compliance', label: 'Compliance' },
   { key: 'topology',   label: 'Topology' },
 ]
 
-function buildSiteContext(site, nodeCount) {
+function buildSiteContext(site, nodeCount, live) {
   if (!site) return ''
   const rows = [
     `Name: ${site.name}`,
@@ -52,6 +56,8 @@ function buildSiteContext(site, nodeCount) {
     site.region            ? `Region: ${site.region}` : null,
     site.availability_zone ? `Availability zone: ${site.availability_zone}` : null,
     nodeCount != null    ? `Node instances: ${nodeCount}` : null,
+    live?.state ? `State: ${STATUSES[live.state.status].label}${describe(live.state).length ? ` — ${describe(live.state).map(l => l.text).join(', ')}` : ''}` : null,
+    ...(live?.nodes.nodes ?? []).filter(n => SEVERITY[n.status] >= SEVERITY.silent).map(n => `Node ${n.name}: ${toldNode(n)}`),
   ].filter(Boolean)
   return `Site:\n${rows.map(r => `  ${r}`).join('\n')}`
 }
@@ -84,11 +90,11 @@ function DeleteControls({ confirming, onStart, onConfirm, onCancel, pending, dis
   if (confirming) {
     return (
       <div className="flex items-center gap-1">
-        <span className="text-[11px] text-red-400">Delete?</span>
+        <span className="text-[11px] text-bad-ink">Delete?</span>
         <button
           onClick={onConfirm}
           disabled={pending}
-          className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+          className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
         >
           Confirm
         </button>
@@ -106,7 +112,7 @@ function DeleteControls({ confirming, onStart, onConfirm, onCancel, pending, dis
       onClick={onStart}
       disabled={disabled}
       title={disabled ? disabledTitle : undefined}
-      className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 disabled:opacity-40 disabled:hover:text-subtle transition-colors"
+      className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink disabled:opacity-40 disabled:hover:text-subtle transition-colors"
     >
       <Trash2 size={11} />
       Delete
@@ -166,7 +172,7 @@ function ContactRow({ contact, assignment, onRemove, removing }) {
         onClick={() => onRemove(assignment.id)}
         disabled={removing}
         title="Remove contact"
-        className="opacity-0 group-hover:opacity-100 mt-0.5 p-0.5 text-subtle hover:text-red-400 transition-all shrink-0 disabled:opacity-30"
+        className="opacity-0 group-hover:opacity-100 mt-0.5 p-0.5 text-subtle hover:text-bad-ink transition-all shrink-0 disabled:opacity-30"
       >
         <X size={11} />
       </button>
@@ -307,6 +313,7 @@ function PlacementCard({ site }) {
     setPlacement({ region: site.availability_zone ? null : site.region, availability_zone: site.availability_zone })
     mutation.reset()
     setEditing(true)
+    setTab('details')
   }
 
   return (
@@ -331,7 +338,7 @@ function PlacementCard({ site }) {
             onChange={setPlacement}
             className="w-full bg-surface-hi border border-edge rounded px-2.5 py-1.5 text-xs text-content outline-none focus:border-brand/50 transition-colors"
           />
-          {mutation.isError && <p className="text-[11px] text-red-400">Failed to place the site.</p>}
+          {mutation.isError && <p className="text-[11px] text-bad-ink">Failed to place the site.</p>}
           <div className="flex justify-end gap-2">
             <button
               onClick={() => setEditing(false)}
@@ -369,136 +376,83 @@ function PlacementCard({ site }) {
   )
 }
 
-// One KPI of the card: a heading naming it, its ring, and the lines that explain the figure.
-function ComplianceKpi({ title, pct, loading, lines }) {
-  return (
-    <div className="flex-1 min-w-0 space-y-3">
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle">{title}</div>
-      <div className="flex items-center gap-4">
-        <ComplianceRing pct={pct} size={96} variant="lg" loading={loading} />
-        <div className="space-y-1 text-xs min-w-0">
-          {loading
-            ? <div className="text-subtle animate-pulse">Checking…</div>
-            : lines.map(line => <div key={line.text} className={line.muted ? 'text-subtle' : 'text-content'}>{line.text}</div>)}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// Configuration and software compliance of the site: separate KPIs, side by side.
-function ComplianceCard({ siteName, onShowDetails }) {
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ['site-compliance', siteName],
-    queryFn: () => fetchSiteCompliance(siteName),
-    enabled: !!siteName,
-  })
-
-  const configuration = data?.summary?.configuration
-  const configurationPct = configuration?.compliance_percentage ?? null
-  const measured = Object.values(data?.nodes ?? {})
-    .map(n => n.configuration)
-    .filter(n => n.compliance_percentage != null)
-  const below = measured.filter(n => n.compliance_percentage < COMPLIANCE_TARGET).length
-  const configurationLines = configurationPct === null
-    ? [{ text: 'No configuration collected', muted: true }]
-    : [
-        { text: `${configuration.compliant_count} / ${configuration.total_desired} components compliant` },
-        {
-          text: below === 0
-            ? `All ${measured.length} nodes at or above ${COMPLIANCE_TARGET}%`
-            : `${below} of ${measured.length} nodes below ${COMPLIANCE_TARGET}%`,
-          muted: true,
-        },
-      ]
-
-  const software = data?.summary?.software
-  const softwarePct = software?.compliance_percentage ?? null
-  const compliant = (software?.golden_count ?? 0) + (software?.accepted_count ?? 0)
-  const softwareLines = softwarePct === null
-    ? [{ text: 'No asset covered by the software policy', muted: true }]
-    : [
-        { text: `${compliant} / ${compliant + software.not_allowed_count} assets on an approved version` },
-        { text: `${software.golden_count} on golden`, muted: true },
-      ]
+// The site for its owner, on one screen: its state now in cards; its nodes, what is wrong with each and how it is now;
+// beside them its reachability over the day, the latest changes and who to call. The node table and the changes have
+// a height of their own and scroll within it, however many there are. With a card picked, the node table keeps to the
+// nodes it is about.
+function OverviewTab({ site, live }) {
+  const [picked, setPicked] = useState(null)
+  const { health, state, nodes, trends, compliance } = live
 
   return (
-    <div className="bg-surface border border-edge rounded-md overflow-hidden flex flex-col">
-      <div className="px-4 py-2.5 border-b border-edge flex items-center justify-between">
-        <h3 className="text-[10px] font-semibold uppercase tracking-widest text-subtle">Compliance</h3>
-        <button
-          onClick={onShowDetails}
-          className="flex items-center gap-0.5 text-[10px] text-subtle hover:text-content transition-colors"
-        >
-          Details
-          <ChevronRight size={10} />
-        </button>
-      </div>
-      {isError ? (
-        <div className="px-4 py-3 text-xs text-subtle">Compliance unavailable.</div>
-      ) : (
-        <div className="flex-1 p-4 flex flex-col sm:flex-row gap-6">
-          <ComplianceKpi title="Configuration" pct={configurationPct} loading={isLoading} lines={configurationLines} />
-          <ComplianceKpi title="Software" pct={softwarePct} loading={isLoading} lines={softwareLines} />
-        </div>
-      )}
-    </div>
-  )
-}
+    <div className="p-6 flex flex-col gap-5 xl:h-full xl:min-h-0">
+      <SiteCards
+        state={state}
+        measured={health.mode !== 'off' && !health.loading}
+        inventoryNodes={nodes.inventoryNodes}
+        flags={health.flags}
+        collected={health.collected}
+        trends={trends.data}
+        compliance={compliance}
+        picked={picked}
+        onPick={setPicked}
+      />
 
-function OverviewTab({ site, siteId, nodeCount, editing, draft, onDraftChange, onShowNodes, onShowCompliance }) {
-  const hasCoords = site.latitude != null && site.longitude != null
-
-  return (
-    // Rows of two that stretch to the same height, so their edges line up.
-    <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <div className="flex flex-col gap-4">
-        <button
-          onClick={onShowNodes}
-          className="bg-surface border border-edge rounded-md px-5 py-4 text-left w-full hover:border-brand/40 transition-colors"
-        >
-          <div className="text-2xl font-semibold text-content tabular-nums">
-            {nodeCount ?? <span className="text-subtle animate-pulse">—</span>}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 xl:flex-1 xl:min-h-0">
+        <SiteNodes
+          className="xl:col-span-2 h-[460px] xl:h-auto xl:min-h-0"
+          siteName={site.name}
+          nodes={nodes.nodes}
+          loading={nodes.loading}
+          picked={picked}
+          onClearPick={() => setPicked(null)}
+        />
+        <div className="flex flex-col gap-4 min-w-0 xl:min-h-0">
+          <SiteReachability latency={nodes.latency} loss={nodes.loss} />
+          <RecentChanges siteName={site.name} className="h-[320px] xl:h-auto xl:flex-1 xl:min-h-0" />
+          <div className="shrink-0 max-h-[220px] overflow-auto rounded-md">
+            <ContactsCard siteName={site.name} />
           </div>
-          <div className="text-[10px] uppercase tracking-widest text-subtle mt-0.5">Node Instances</div>
-        </button>
-
-        <PlacementCard site={site} />
-
-        <ContactsCard siteName={site.name} />
+        </div>
       </div>
+    </div>
+  )
+}
 
-      <ComplianceCard siteName={site.name} onShowDetails={onShowCompliance} />
-
-      <Card title="Site">
-        {editing ? (
-          <>
-            <EditField label="Name" value={draft.name} onChange={v => onDraftChange('name', v)} />
-            <EditField label="Display Name" value={draft.display_name} onChange={v => onDraftChange('display_name', v)} />
-            <EditField label="Address"      value={draft.address}      onChange={v => onDraftChange('address', v)} />
-            <EditField label="City"         value={draft.city}         onChange={v => onDraftChange('city', v)} />
-            <EditField label="Country"      value={draft.country}      onChange={v => onDraftChange('country', v)} />
-            <EditField label="Latitude"  type="number" value={draft.latitude}  onChange={v => onDraftChange('latitude', v)} />
-            <EditField label="Longitude" type="number" value={draft.longitude} onChange={v => onDraftChange('longitude', v)} />
-          </>
-        ) : (
-          <>
-            <Field label="Name"         value={site.name} />
-            <Field label="Display Name" value={site.display_name} />
-            <Field label="Address"      value={site.address} />
-            <Field label="City"         value={site.city} />
-            <Field label="Country"      value={site.country} />
-            {hasCoords && (
-              <Field label="Coords" value={`${site.latitude}, ${site.longitude}`} />
-            )}
-            <AuditFields item={site} labelClass="w-28" />
-          </>
-        )}
-      </Card>
-
-      <div className="bg-surface border border-edge rounded-md overflow-hidden" style={{ minHeight: 340 }}>
+// Where the site is and what it is: its region, its address and place on the map, and who made it. Edited here.
+function DetailsTab({ site, editing, draft, onDraftChange }) {
+  const hasCoords = site.latitude != null && site.longitude != null
+  return (
+    <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div className="flex flex-col gap-4">
+        <PlacementCard site={site} />
+        <Card title="About">
+          {editing ? (
+            <>
+              <EditField label="Name" value={draft.name} onChange={v => onDraftChange('name', v)} />
+              <EditField label="Display Name" value={draft.display_name} onChange={v => onDraftChange('display_name', v)} />
+              <EditField label="Address"      value={draft.address}      onChange={v => onDraftChange('address', v)} />
+              <EditField label="City"         value={draft.city}         onChange={v => onDraftChange('city', v)} />
+              <EditField label="Country"      value={draft.country}      onChange={v => onDraftChange('country', v)} />
+              <EditField label="Latitude"  type="number" value={draft.latitude}  onChange={v => onDraftChange('latitude', v)} />
+              <EditField label="Longitude" type="number" value={draft.longitude} onChange={v => onDraftChange('longitude', v)} />
+            </>
+          ) : (
+            <>
+              <Field label="Name"         value={site.name} />
+              <Field label="Display Name" value={site.display_name} />
+              <Field label="Address"      value={site.address} />
+              <Field label="City"         value={site.city} />
+              <Field label="Country"      value={site.country} />
+              {hasCoords && <Field label="Coords" value={`${site.latitude}, ${site.longitude}`} />}
+              <AuditFields item={site} labelClass="w-28" />
+            </>
+          )}
+        </Card>
+      </div>
+      <div className="bg-surface border border-edge rounded-md overflow-hidden h-[360px]">
         {hasCoords ? (
-          <SiteMap sites={[site]} />
+          <SiteMap sites={[site]} fit />
         ) : (
           <div className="flex items-center justify-center h-full gap-2 text-xs text-subtle">
             <MapPin size={14} />
@@ -510,58 +464,20 @@ function OverviewTab({ site, siteId, nodeCount, editing, draft, onDraftChange, o
   )
 }
 
-function NodesTab({ siteName }) {
-  const navigate = useNavigate()
-  const { data, isLoading } = useQuery({
-    queryKey: ['nodes', { site: siteName, limit: 100 }],
-    queryFn: () => fetchNodes({ site: siteName, limit: 100 }),
-  })
-
-  const nodes = data?.items ?? []
-
-  if (isLoading) return <div className="p-6 text-xs text-subtle animate-pulse">Loading…</div>
-  if (!nodes.length) return <div className="p-6 text-xs text-subtle">No nodes at this site.</div>
-
+// The site's state in a line beside its name: a dot and what is wrong, or that all measured is well.
+function SiteState({ state }) {
+  if (!state) return null
+  const lines = describe(state)
   return (
-    <div className="p-6">
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="border-b border-edge">
-            {['Hostname', 'Role', 'Admin', 'Provisioning', 'Driver', 'Collection agent'].map(h => (
-              <th key={h} className="text-left text-[10px] font-semibold uppercase tracking-wider text-subtle pb-2 pr-6">{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {nodes.map(n => (
-            <tr
-              key={n.id}
-              onClick={() => navigate(`/network/nodes/${n.id}`)}
-              className="border-b border-edge/50 hover:bg-surface-hi transition-colors cursor-pointer"
-            >
-              <td className="py-2 pr-6">
-                <Link
-                  to={`/network/nodes/${n.id}`}
-                  onClick={e => e.stopPropagation()}
-                  className="text-content font-medium hover:text-brand transition-colors"
-                >
-                  {n.hostname || '—'}
-                </Link>
-              </td>
-              <td className="py-2 pr-6 text-subtle">{n.role || '—'}</td>
-              <td className="py-2 pr-6 text-subtle">{n.admin_status || '—'}</td>
-              <td className="py-2 pr-6 text-subtle">{n.provision_status || '—'}</td>
-              <td className="py-2 pr-6 text-subtle">{n.ned_id || '—'}</td>
-              <td className="py-2 pr-6 text-subtle">
-                {n.collection?.agent_id != null
-                  ? <AgentLink collection={n.collection} onClick={e => e.stopPropagation()} />
-                  : '—'}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <span className="flex items-center gap-2 text-xs text-content min-w-0">
+      <span
+        className="inline-block w-2 h-2 rounded-full shrink-0"
+        style={state.status === 'unmeasured'
+          ? { border: '1.5px solid var(--status-unmeasured)' }
+          : { background: `var(--status-${state.status})` }}
+      />
+      <span className="truncate">{lines.length ? lines.map(l => l.text).join(' · ') : STATUSES[state.status].label}</span>
+    </span>
   )
 }
 
@@ -570,7 +486,8 @@ export default function SitePage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeTab = searchParams.get('tab') ?? 'overview'
+  // The overview for a tab that is not one, such as the node list this page once had.
+  const activeTab = TABS.some(t => t.key === searchParams.get('tab')) ? searchParams.get('tab') : 'overview'
   const getInitialData = useSiteInitialData(id)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(null)
@@ -639,6 +556,23 @@ export default function SitePage() {
   })
   const nodeCount = nodeData?.total ?? null
 
+  const health = useSiteHealth()
+  const live = {
+    health,
+    state: siteName ? health.sites.get(siteName) ?? (health.mode === 'off' ? null : { status: 'unmeasured', counts: {} }) : null,
+    nodes: useSiteNodes(siteName, health.flags, health.collected, '-24h'),
+    trends: useHealthTrends(health.flags, siteName),
+    compliance: useQuery({
+      queryKey: ['site-compliance', siteName],
+      queryFn: () => fetchSiteCompliance(siteName),
+      enabled: !!siteName,
+    }),
+  }
+  const { data: dashboards } = useQuery({ queryKey: ['grafana-dashboards'], queryFn: fetchGrafanaDashboards, retry: false, staleTime: 5 * 60_000 })
+  const grafana = dashboards?.some(d => d.uid === 'acex-site') && siteName
+    ? `${GRAFANA_URL}/d/acex-site?var-site=${encodeURIComponent(siteName)}`
+    : null
+
   const setTab = tab => setSearchParams(prev => {
     const next = new URLSearchParams(prev)
     next.set('tab', tab)
@@ -648,7 +582,7 @@ export default function SitePage() {
   usePageAiContext({
     pageName: `Site: ${site?.display_name || site?.name || id}`,
     tabName: TABS.find(t => t.key === activeTab)?.label,
-    context: activeTab === 'overview' ? buildSiteContext(site, nodeCount) : '',
+    context: activeTab === 'overview' ? buildSiteContext(site, nodeCount, live) : '',
   })
 
   return (
@@ -663,17 +597,33 @@ export default function SitePage() {
           Sites
         </Link>
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h1 className="text-sm font-semibold text-content">
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-sm font-semibold text-content shrink-0">
               {isLoading ? '—' : (site?.display_name || site?.name || name)}
             </h1>
             {site?.name && site.name !== site?.display_name && (
-              <span className="text-[10px] text-subtle font-mono">{site.name}</span>
+              <span className="text-[10px] text-subtle font-mono shrink-0">{site.name}</span>
             )}
+            {(site?.region || site?.availability_zone) && (
+              <span className="text-[11px] text-subtle shrink-0">{[site.availability_zone, site.region].filter(Boolean).join(' · ')}</span>
+            )}
+            <span className="w-px h-3.5 bg-edge shrink-0" />
+            <SiteState state={live.state} />
           </div>
 
           {!isLoading && site && !editing && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
+              {grafana && (
+                <a
+                  href={grafana}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-content transition-colors"
+                >
+                  <ExternalLink size={11} />
+                  Grafana
+                </a>
+              )}
               <button
                 onClick={startEdit}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-content transition-colors"
@@ -682,7 +632,7 @@ export default function SitePage() {
                 Edit
               </button>
               {deleteMutation.isError && (
-                <span className="text-[11px] text-red-400">Delete failed.</span>
+                <span className="text-[11px] text-bad-ink">Delete failed.</span>
               )}
               <DeleteControls
                 confirming={deleteConfirm}
@@ -699,10 +649,10 @@ export default function SitePage() {
           {editing && (
             <div className="flex items-center gap-2">
               {updateMutation.isError && (
-                <span className="text-[11px] text-red-400">Save failed.</span>
+                <span className="text-[11px] text-bad-ink">Save failed.</span>
               )}
               {deleteMutation.isError && (
-                <span className="text-[11px] text-red-400">Delete failed.</span>
+                <span className="text-[11px] text-bad-ink">Delete failed.</span>
               )}
               <DeleteControls
                 confirming={deleteConfirm}
@@ -760,22 +710,13 @@ export default function SitePage() {
         ) : (
           <>
             {activeTab === 'overview' && (
-              <div className="overflow-auto flex-1">
-                <OverviewTab
-                  site={site}
-                  siteId={id}
-                  nodeCount={nodeCount}
-                  editing={editing}
-                  draft={draft}
-                  onShowNodes={() => setTab('nodes')}
-                  onShowCompliance={() => setTab('compliance')}
-                  onDraftChange={setDraftField}
-                />
+              <div className="overflow-auto flex-1 min-h-0">
+                <OverviewTab site={site} live={live} />
               </div>
             )}
-            {activeTab === 'nodes' && (
+            {activeTab === 'details' && (
               <div className="overflow-auto flex-1">
-                <NodesTab siteName={siteName} />
+                <DetailsTab site={site} editing={editing} draft={draft} onDraftChange={setDraftField} />
               </div>
             )}
             {activeTab === 'compliance' && (

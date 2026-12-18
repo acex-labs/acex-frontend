@@ -34,3 +34,16 @@ export const COLLECTION_REASONS = {
   empty_configuration:   'Empty config',
   other:                 'Not collected',
 }
+
+// Why a job failed when the credentials on the node were the reason (JobFailure in acex_devkit): a label short enough for
+// a row, and what it means and what to check. Any other failure has no entry and shows its error text as it is.
+export const JOB_FAILURES = {
+  authentication_failed: {
+    label: 'Login rejected',
+    text: "The device rejected the login. The credentials on this node are not enough to get in, so no configuration can be pushed. Check the username and password of the node's login credential.",
+  },
+  privilege_failed: {
+    label: 'Not enough privilege',
+    text: "The login works, but the account is not allowed to change configuration: it cannot reach the privilege level needed, or the device's command authorization (such as TACACS+) refuses the commands. The credentials on this node are not enough to push config. Check the account's privilege level, the enable password and the command authorization rules.",
+  },
+}

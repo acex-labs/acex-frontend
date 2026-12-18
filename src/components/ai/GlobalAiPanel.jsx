@@ -418,12 +418,12 @@ export default function GlobalAiPanel() {
                                 : tc.status === 'running'
                                   ? <Loader2 size={10} className="animate-spin text-brand/70" />
                                   : tc.status === 'error'
-                                    ? <TriangleAlert size={10} className="text-amber-500" />
+                                    ? <TriangleAlert size={10} className="text-warn-ink" />
                                     : <Check size={10} className="text-brand" />}
                             </span>
                             <span className="min-w-0">
                               <span className={
-                                tc.status === 'error' ? 'text-amber-500'
+                                tc.status === 'error' ? 'text-warn-ink'
                                   : (tc.status === 'pending' || tc.status === 'skipped') ? 'text-subtle/50'
                                     : 'text-subtle'
                               }>
@@ -440,7 +440,7 @@ export default function GlobalAiPanel() {
                       </ul>
                     )}
                     {msg.error ? (
-                      <div className="flex items-start gap-2 text-amber-500 bg-amber-500/10 border border-amber-500/25 rounded px-2.5 py-2">
+                      <div className="flex items-start gap-2 text-warn-ink bg-warn/10 border border-warn/25 rounded px-2.5 py-2">
                         <TriangleAlert size={13} className="shrink-0 mt-0.5" />
                         <span className="whitespace-pre-wrap">{msg.content}</span>
                       </div>

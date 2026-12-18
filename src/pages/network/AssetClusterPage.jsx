@@ -27,7 +27,7 @@ function DeleteConfirm({ onConfirm, onCancel, pending }) {
       <button
         onClick={onConfirm}
         disabled={pending}
-        className="px-1.5 py-0.5 rounded text-[10px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+        className="px-1.5 py-0.5 rounded text-[10px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
       >
         Confirm
       </button>
@@ -119,7 +119,7 @@ function MembersCard({ cluster, clusterId }) {
                   ) : (
                     <button
                       onClick={() => setConfirmRemoveId(m.id)}
-                      className="text-subtle hover:text-red-400 transition-colors"
+                      className="text-subtle hover:text-bad-ink transition-colors"
                     >
                       <X size={12} />
                     </button>
@@ -144,7 +144,7 @@ function MembersCard({ cluster, clusterId }) {
                 ))}
               </select>
               {addMutation.isError && (
-                <div className="text-[11px] text-red-400">Failed to add asset.</div>
+                <div className="text-[11px] text-bad-ink">Failed to add asset.</div>
               )}
               <div className="flex items-center gap-2">
                 <button
@@ -241,11 +241,11 @@ export default function AssetClusterPage() {
               </button>
               {deleteConfirm ? (
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] text-red-400">Delete?</span>
+                  <span className="text-[11px] text-bad-ink">Delete?</span>
                   <button
                     onClick={() => deleteMutation.mutate()}
                     disabled={deleteMutation.isPending}
-                    className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                    className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
                   >
                     Confirm
                   </button>
@@ -259,7 +259,7 @@ export default function AssetClusterPage() {
               ) : (
                 <button
                   onClick={() => setDeleteConfirm(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink transition-colors"
                 >
                   <Trash2 size={11} />
                   Delete
@@ -271,7 +271,7 @@ export default function AssetClusterPage() {
           {editing && (
             <div className="flex items-center gap-2">
               {mutation.isError && (
-                <span className="text-[11px] text-red-400">Save failed.</span>
+                <span className="text-[11px] text-bad-ink">Save failed.</span>
               )}
               <button
                 onClick={cancelEdit}

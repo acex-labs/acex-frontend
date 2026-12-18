@@ -43,14 +43,14 @@ export default function AgentCollectionPanel({ agentId }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-6">
-        <Count value={summary.collected} label="collected" className="text-emerald-400" />
-        <Count value={summary.not_collected} label="not collected" className={failing ? 'text-red-400' : 'text-subtle'} />
+        <Count value={summary.collected} label="collected" className="text-ok-ink" />
+        <Count value={summary.not_collected} label="not collected" className={failing ? 'text-bad-ink' : 'text-subtle'} />
       </div>
 
       {failing && (
         <div className="flex flex-wrap gap-1.5">
           {reasons.map(([category, count]) => (
-            <span key={category} className="text-[11px] px-2 py-0.5 rounded border border-red-500/20 bg-red-500/10 text-red-400 tabular-nums">
+            <span key={category} className="text-[11px] px-2 py-0.5 rounded border border-bad/20 bg-bad/10 text-bad-ink tabular-nums">
               {count} {(COLLECTION_REASONS[category] ?? category).toLowerCase()}
             </span>
           ))}

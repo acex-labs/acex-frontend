@@ -119,7 +119,7 @@ export default function FilterEditor({ value, onChange, multiple = false, match 
                   type="button"
                   aria-label={`Remove filter ${index + 1}`}
                   onClick={() => removeFilter(index)}
-                  className="shrink-0 text-subtle hover:text-red-400 transition-colors"
+                  className="shrink-0 text-subtle hover:text-bad-ink transition-colors"
                 >
                   <X size={14} />
                 </button>

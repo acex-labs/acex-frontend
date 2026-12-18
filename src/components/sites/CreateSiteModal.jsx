@@ -20,7 +20,7 @@ function FormField({ label, required, children }) {
   return (
     <div className="mb-3">
       <label className="block text-[11px] text-subtle mb-1">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
+        {label}{required && <span className="text-bad-ink ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -77,7 +77,7 @@ export default function CreateSiteModal({ onClose, onSuccess }) {
           </FormField>
 
           {mutation.isError && (
-            <p className="mt-2 text-[11px] text-red-400">Failed to create site.</p>
+            <p className="mt-2 text-[11px] text-bad-ink">Failed to create site.</p>
           )}
         </div>
 

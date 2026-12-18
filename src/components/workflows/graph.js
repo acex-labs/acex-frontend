@@ -16,7 +16,7 @@ export function flowEdge({ source, target, branch = null }) {
     markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16 },
     ...(branch && {
       label: branch,
-      labelStyle: { fontSize: 10, fill: branch === 'true' ? '#4ade80' : '#f87171' },
+      labelStyle: { fontSize: 10, fill: branch === 'true' ? 'var(--status-ok-ink)' : 'var(--status-bad-ink)' },
       labelBgStyle: { fill: 'var(--surface)' },
     }),
   }

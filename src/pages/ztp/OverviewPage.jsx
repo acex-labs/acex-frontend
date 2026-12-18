@@ -27,26 +27,26 @@ const PIPELINE = [
   { key: 'discovering',       label: 'Discovering',       dot: 'bg-brand' },
   // Not a node stage either: devices with a report waiting for review, claimed or not. Its table lists their
   // call-ins, as Discovery's To review tab does.
-  { key: 'awaiting_approval', label: 'Awaiting approval', dot: 'bg-amber-400', attention: 'text-amber-400' },
+  { key: 'awaiting_approval', label: 'Awaiting approval', dot: 'bg-warn', attention: 'text-warn-ink' },
   // Not a node stage: approved assets no node has claimed yet. Its table lists them.
   { key: 'awaiting_claim',    label: 'Awaiting claim',    dot: 'bg-sky-400', attention: 'text-sky-400' },
   { key: 'ready',             label: 'Ready',             dot: 'bg-sky-400', attention: 'text-sky-400' },
   { key: 'provisioning',      label: 'Provisioning',      dot: 'bg-brand' },
-  { key: 'provisioned',       label: 'Provisioned',       dot: 'bg-green-400' },
+  { key: 'provisioned',       label: 'Provisioned',       dot: 'bg-ok' },
 ]
 
 const ATTENTION = [
-  { key: 'failed',  label: 'Failed',  tone: 'text-red-400' },
-  { key: 'stalled', label: 'Stalled', tone: 'text-red-400', hint: 'Provisioning that is not getting anywhere' },
+  { key: 'failed',  label: 'Failed',  tone: 'text-bad-ink' },
+  { key: 'stalled', label: 'Stalled', tone: 'text-bad-ink', hint: 'Provisioning that is not getting anywhere' },
 ]
 
 const STAGE_LABELS = Object.fromEntries([...PIPELINE, ...ATTENTION].map(s => [s.key, s.label]))
 
 const COVERAGE = [
-  { label: 'Provisioned',   keys: ['provisioned'],                                                   bar: 'bg-green-500' },
+  { label: 'Provisioned',   keys: ['provisioned'],                                                   bar: 'bg-ok' },
   { label: 'Adopted',       keys: ['adopted'],                                                       bar: 'bg-subtle' },
   { label: 'In progress',   keys: ['awaiting_device', 'awaiting_approval', 'ready', 'provisioning'], bar: 'bg-brand' },
-  { label: 'Failed',        keys: ['failed'],                                                        bar: 'bg-red-500' },
+  { label: 'Failed',        keys: ['failed'],                                                        bar: 'bg-bad' },
   { label: 'Unprovisioned', keys: ['unprovisioned'],                                                 bar: 'bg-edge' },
 ]
 
@@ -60,7 +60,7 @@ const COLUMNS = [
   { key: 'stage',     label: 'Stage',     render: (v, row) => (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
       <ProvisionStatusBadge status={v} />
-      {row.stalled && <span title={row.stalled} className="text-red-400"><AlertTriangle size={12} /></span>}
+      {row.stalled && <span title={row.stalled} className="text-bad-ink"><AlertTriangle size={12} /></span>}
     </span>
   ) },
   { key: 'last_seen', label: 'Last seen', render: v => muted(v && formatTime(v)) },
@@ -184,7 +184,7 @@ function PipelineStrip({ counts, active, onSelect }) {
 function AttentionCard({ counts, active, onSelect }) {
   const total = (counts?.failed ?? 0) + (counts?.stalled ?? 0)
   return (
-    <Card title="Needs attention" className={total ? 'border-red-500/40' : ''}>
+    <Card title="Needs attention" className={total ? 'border-bad/40' : ''}>
       <div className="grid grid-cols-2">
         {ATTENTION.map((item, i) => (
           <button

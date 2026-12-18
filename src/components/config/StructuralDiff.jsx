@@ -5,17 +5,17 @@ import UnparsedLines from './UnparsedLines'
 // Labels say what the device is, compared with intent — not what a patch would do (the op names).
 const OP = {
   add:    { label: 'Missing on device', hint: 'Declared, but not on the device.',
-            color: 'text-green-400',  bg: 'bg-green-500/10', border: 'border-green-500/20', dot: 'bg-green-400' },
+            color: 'text-ok-ink',  bg: 'bg-ok/10', border: 'border-ok/20', dot: 'bg-ok' },
   change: { label: 'Different',         hint: 'On the device with other values than declared.',
-            color: 'text-yellow-400', bg: 'bg-yellow-500/10',border: 'border-yellow-500/20',dot: 'bg-yellow-400' },
+            color: 'text-warn-ink', bg: 'bg-warn/10',border: 'border-warn/20',dot: 'bg-warn' },
   remove: { label: 'Not declared',      hint: 'On the device, but not in the desired configuration. Not counted in compliance.',
-            color: 'text-red-400',    bg: 'bg-red-500/10',   border: 'border-red-500/20',   dot: 'bg-red-400' },
+            color: 'text-bad-ink',    bg: 'bg-bad/10',   border: 'border-bad/20',   dot: 'bg-bad' },
 }
 
 function ComplianceBadge({ pct }) {
   if (pct === null) return <span className="text-xs text-subtle">No desired configuration declared — compliance does not apply.</span>
-  const color = pct >= 90 ? 'text-green-400' : pct >= 70 ? 'text-yellow-400' : 'text-red-400'
-  const barColor = pct >= 90 ? 'bg-green-400' : pct >= 70 ? 'bg-yellow-400' : 'bg-red-400'
+  const color = pct >= 90 ? 'text-ok-ink' : pct >= 70 ? 'text-warn-ink' : 'text-bad-ink'
+  const barColor = pct >= 90 ? 'bg-ok' : pct >= 70 ? 'bg-warn' : 'bg-bad'
   return (
     <div className="flex items-center gap-3">
       <div className="flex-1 h-1.5 bg-surface-hi rounded-full overflow-hidden">
@@ -89,11 +89,11 @@ function DiffItem({ item }) {
           {attrs.map((attr, i) => (
             <div key={i} className="flex items-center gap-2 text-[11px]">
               <span className="text-subtle w-28 shrink-0 truncate" title={attr.attribute_name}>{attr.attribute_name}</span>
-              <span className="text-red-400/80 font-mono truncate max-w-[160px]" title={formatValue(attr.before)}>
+              <span className="text-bad-ink/80 font-mono truncate max-w-[160px]" title={formatValue(attr.before)}>
                 {formatValue(attr.before)}
               </span>
               <span className="text-subtle">→</span>
-              <span className="text-green-400/80 font-mono truncate max-w-[160px]" title={formatValue(attr.after)}>
+              <span className="text-ok-ink/80 font-mono truncate max-w-[160px]" title={formatValue(attr.after)}>
                 {formatValue(attr.after)}
               </span>
               {/* An attribute set by a component of its own, e.g. a hostname on the system config. */}
@@ -111,7 +111,7 @@ function DiffItem({ item }) {
           {declared.map(([name, value]) => (
             <div key={name} className="flex items-center gap-2 text-[11px]">
               <span className="text-subtle w-28 shrink-0 truncate" title={name}>{name}</span>
-              <span className="text-green-400/80 font-mono truncate max-w-[320px]" title={formatValue(value)}>
+              <span className="text-ok-ink/80 font-mono truncate max-w-[320px]" title={formatValue(value)}>
                 {formatValue(value)}
               </span>
             </div>
@@ -152,7 +152,7 @@ export default function StructuralDiff({ diff, isLoading }) {
       <div className="px-4 py-3 border-b border-edge shrink-0">
         <ComplianceBadge pct={pct} />
         {!diff.added?.length && !diff.changed?.length && pct !== null && (
-          <p className="mt-2 text-xs text-green-400">Fully compliant — no differences found.</p>
+          <p className="mt-2 text-xs text-ok-ink">Fully compliant — no differences found.</p>
         )}
       </div>
       {(totalChanges > 0 || unparsed.length > 0) && (

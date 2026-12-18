@@ -52,9 +52,9 @@ export default function ExecCommands({ selected }) {
             >
               Run on {nodes.length} node{nodes.length === 1 ? '' : 's'}
             </button>
-            {skipped > 0 && <span className="text-[11px] text-amber-400">{skipped} can't run execute and will be skipped</span>}
+            {skipped > 0 && <span className="text-[11px] text-warn-ink">{skipped} can't run execute and will be skipped</span>}
             <span className="text-[11px] text-subtle">One command per line, run in order. Secrets in the output are masked.</span>
-            {error && <span className="text-xs text-red-400">{error}</span>}
+            {error && <span className="text-xs text-bad-ink">{error}</span>}
           </div>
         </section>
         <section className="border border-edge rounded-md overflow-hidden flex flex-col">

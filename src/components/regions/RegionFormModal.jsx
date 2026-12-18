@@ -9,7 +9,7 @@ function FormField({ label, required, children }) {
   return (
     <div className="mb-3">
       <label className="block text-[11px] text-subtle mb-1">
-        {label}{required && <span className="text-red-400 ml-0.5">*</span>}
+        {label}{required && <span className="text-bad-ink ml-0.5">*</span>}
       </label>
       {children}
     </div>
@@ -106,10 +106,10 @@ export default function RegionFormModal({ region, onClose, onSuccess }) {
             </FormField>
 
             {mutation.isError && (
-              <p className="mt-2 text-[11px] text-red-400">Failed to {isEdit ? 'save' : 'create'} region.</p>
+              <p className="mt-2 text-[11px] text-bad-ink">Failed to {isEdit ? 'save' : 'create'} region.</p>
             )}
             {deleteMutation.isError && (
-              <p className="mt-2 text-[11px] text-red-400">Failed to delete region.</p>
+              <p className="mt-2 text-[11px] text-bad-ink">Failed to delete region.</p>
             )}
           </div>
 
@@ -117,12 +117,12 @@ export default function RegionFormModal({ region, onClose, onSuccess }) {
             <div>
               {isEdit && (confirmDelete ? (
                 <div className="flex items-center gap-1">
-                  <span className="text-[11px] text-red-400">Delete?</span>
+                  <span className="text-[11px] text-bad-ink">Delete?</span>
                   <button
                     type="button"
                     onClick={() => deleteMutation.mutate()}
                     disabled={deleteMutation.isPending}
-                    className="px-2 py-1 rounded text-[11px] bg-red-500/20 text-red-400 hover:bg-red-500/30 transition-colors"
+                    className="px-2 py-1 rounded text-[11px] bg-bad/20 text-bad-ink hover:bg-bad/30 transition-colors"
                   >
                     Confirm
                   </button>
@@ -140,7 +140,7 @@ export default function RegionFormModal({ region, onClose, onSuccess }) {
                   onClick={() => setConfirmDelete(true)}
                   disabled={siteCount > 0}
                   title={siteCount > 0 ? 'Cannot delete: sites are still assigned to this region.' : undefined}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-red-400 disabled:opacity-40 disabled:hover:text-subtle transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs border border-edge text-subtle hover:text-bad-ink disabled:opacity-40 disabled:hover:text-subtle transition-colors"
                 >
                   <Trash2 size={11} />
                   Delete

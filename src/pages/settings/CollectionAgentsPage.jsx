@@ -130,7 +130,7 @@ export default function CollectionAgentsPage() {
     {
       key: 'enabled', label: 'Enabled',
       render: (v) => (
-        <span className={`text-xs font-medium ${v ? 'text-emerald-400' : 'text-subtle'}`}>
+        <span className={`text-xs font-medium ${v ? 'text-ok-ink' : 'text-subtle'}`}>
           {v ? 'Yes' : 'No'}
         </span>
       ),
@@ -145,7 +145,7 @@ export default function CollectionAgentsPage() {
         const sync = getConfigSyncStatus(row)
         return (
           <span className="flex items-center gap-1.5" title={sync.tip}>
-            <span className={`inline-block w-1.5 h-1.5 rounded-full ${sync.variant === 'green' ? 'bg-emerald-400' : sync.variant === 'yellow' ? 'bg-amber-400' : 'bg-subtle'}`} />
+            <span className={`inline-block w-1.5 h-1.5 rounded-full ${sync.variant === 'green' ? 'bg-ok' : sync.variant === 'yellow' ? 'bg-warn' : 'bg-subtle'}`} />
             <span className="text-xs">{row.config_revision || 0}</span>
           </span>
         )
@@ -288,7 +288,7 @@ function DetailPanel({ agent, onClose, onEdit, onDelete, deleting, onAddNodes, o
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-content">{agent.name}</h2>
-            <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${agent.enabled ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20' : 'text-subtle bg-surface border-edge'}`}>
+            <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${agent.enabled ? 'text-ok-ink bg-ok/10 border-ok/20' : 'text-subtle bg-surface border-edge'}`}>
               {agent.enabled ? 'Enabled' : 'Disabled'}
             </span>
             <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${statusClasses(status.variant)}`}>
@@ -308,7 +308,7 @@ function DetailPanel({ agent, onClose, onEdit, onDelete, deleting, onAddNodes, o
           <button
             onClick={onDelete}
             disabled={deleting}
-            className="px-3 py-1 rounded text-xs border border-red-500/20 text-red-400/70 hover:text-red-400 hover:border-red-500/40 transition-colors disabled:opacity-40"
+            className="px-3 py-1 rounded text-xs border border-bad/20 text-bad-ink/70 hover:text-bad-ink hover:border-bad/40 transition-colors disabled:opacity-40"
           >
             {deleting ? 'Deleting…' : 'Delete'}
           </button>
@@ -336,11 +336,11 @@ function DetailPanel({ agent, onClose, onEdit, onDelete, deleting, onAddNodes, o
           </div>
         ))}
         <div className="flex items-baseline gap-1.5" title={sync.tip}>
-          <span className={`text-base font-bold tabular-nums ${sync.variant === 'green' ? 'text-emerald-400' : sync.variant === 'yellow' ? 'text-amber-400' : 'text-subtle'}`}>
+          <span className={`text-base font-bold tabular-nums ${sync.variant === 'green' ? 'text-ok-ink' : sync.variant === 'yellow' ? 'text-warn-ink' : 'text-subtle'}`}>
             {agent.config_revision || 0}
           </span>
           <span className="text-[10px] text-subtle uppercase tracking-wide">Config rev</span>
-          <span className={`text-[10px] ${sync.variant === 'green' ? 'text-emerald-400' : sync.variant === 'yellow' ? 'text-amber-400' : 'text-subtle'}`}>
+          <span className={`text-[10px] ${sync.variant === 'green' ? 'text-ok-ink' : sync.variant === 'yellow' ? 'text-warn-ink' : 'text-subtle'}`}>
             · {sync.label}
           </span>
         </div>
@@ -434,7 +434,7 @@ function AgentFormModal({ title, subtitle, form, onChange, onSave, saving, onClo
               onClick={() => set('enabled', !form.enabled)}
               className={[
                 'relative w-9 h-5 rounded-full transition-colors border',
-                form.enabled ? 'bg-emerald-500/80 border-emerald-500/60' : 'bg-surface-hi border-edge',
+                form.enabled ? 'bg-ok/80 border-ok/60' : 'bg-surface-hi border-edge',
               ].join(' ')}
             >
               <span className={[

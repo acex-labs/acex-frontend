@@ -4,6 +4,93 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.13.0",
+      "date": "2026-12-18",
+      "entries": [
+        {
+          "id": "20261217-change-diff",
+          "kind": "added",
+          "title": "A configuration change opens as a diff, and links to it in the node's history",
+          "description": "Pressing a change in a site's or node's latest changes shows what changed over the page, compared with the revision before it, and says whether it was applied through ACEX or made out of band. From there it opens in the node's configuration history.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261214-a-failed-job-says-when-the-node-s",
+          "kind": "added",
+          "title": "A failed job says when the node's credentials are not enough",
+          "description": "A job or an operation that fails because the device rejected the login, because the account logs in but cannot reach configuration mode, or because the device's command authorization refuses its commands, now says so in words: on the job's page, on the node's row in a run's details and in the plan's list of failed nodes. The error text from the device stays below it.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-node-overview",
+          "kind": "added",
+          "title": "A node's page opens with its live state, its interfaces and its hardware",
+          "description": "The overview shows reachability, CPU, memory, interfaces, hardware and configuration compliance in cards, each interface with its state, load, errors and discards, the node's configuration changes and its hardware. The inventory cards moved to Details.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-site-overview",
+          "kind": "added",
+          "title": "A site's page opens with its live state, its nodes and the latest changes",
+          "description": "The overview shows the site's state in cards, its nodes worst first with what is wrong, latency, CPU and uptime, its reachability over the day, the latest configuration changes and its contacts. Address, region and map moved to Details. Long lists scroll in place.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-hardware-components",
+          "kind": "added",
+          "title": "Hardware shows each power supply, fan, CPU and memory pool over the day",
+          "description": "Beside the front panel, the Hardware tab shows each power supply's and fan's state over the last day, and each CPU's load and memory pool's fill. A hardware fault is named by its component, such as Fan 2 warning, wherever it is told.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261215-send-a-feature-request-from-the-bug",
+          "kind": "added",
+          "title": "Send a feature request from the bug report form, and see why it failed",
+          "description": "The bug report button now also takes feature requests: choose Bug or Feature request at the top of the form. A\nfeature request has a priority instead of a severity and no steps to reproduce.\n\nWhen a report cannot be sent, the form now says why: the server could not be reached, you are signed in no more, the\nreport is too large (remove a screenshot), the server did not accept a field, or no place to send reports to is set up\non this installation. What you wrote stays in the form.\n\nWhen a report is sent but the screenshots could not be kept, because the only place it went to is Slack, the\nconfirmation says so.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-live-dashboard",
+          "kind": "added",
+          "title": "The dashboard shows the network's live health and opens a site on the map",
+          "description": "Cards above the map tell the inventory, the nodes reporting, and how many nodes are down, hardware faults and interface issues there are against what is monitored, each with its last day. Pressing a site on the map opens it in a card beside the map with its nodes and what is wrong; regions come first where the network has them. A card picked lists the sites it is about.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-status-palette",
+          "kind": "changed",
+          "title": "States have one colour palette everywhere, readable in the light theme",
+          "description": "Ok, degraded and down are the same green, amber and red on every page, compliance included, and their text stays readable on light backgrounds.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261217-site-map",
+          "kind": "changed",
+          "title": "The site map is a vector map in the theme's colours, with sites by state",
+          "description": "The dashboard's map follows the light and dark theme. Each site is a dot in the colour of its state, sites close together form a group coloured by its worst site, and a site with a node down pulses.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        }
+      ]
+    },
+    {
       "version": "0.12.0",
       "date": "2026-12-11",
       "entries": [

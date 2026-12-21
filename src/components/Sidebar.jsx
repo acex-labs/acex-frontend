@@ -167,7 +167,7 @@ export default function Sidebar({ collapsed, onToggle }) {
                 </div>
                 <DropdownMenu.Item asChild>
                   <Link
-                    to="/settings/access"
+                    to="/profile"
                     className="flex items-center gap-2 px-2 py-1.5 rounded text-[12px] text-content outline-none data-[highlighted]:bg-surface-hi"
                   >
                     <UserCircle size={14} className="text-subtle" /> Profile

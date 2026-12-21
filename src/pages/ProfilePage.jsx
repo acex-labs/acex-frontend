@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ShieldAlert } from 'lucide-react'
-import { fetchMe, fetchAuthorization } from '../../api/auth'
-import PageHeader from '../../components/ui/PageHeader'
+import { fetchMe, fetchAuthorization } from '../api/auth'
+import PageHeader from '../components/ui/PageHeader'
 
 // The modes of a group's checks: whether a permission is needed at all.
 const MODES = {
@@ -38,14 +38,14 @@ function Held({ permission, granted }) {
   )
 }
 
-// What the caller's token lets them do, and which roles give each permission: the token's roles beside every
+// The caller: who they are, what their token lets them do, and which roles give each permission: the token's roles beside every
 // permission there is, grouped as the checks are, each group with the mode its checks run in.
-export default function AccessPage() {
+export default function ProfilePage() {
   const me = useQuery({ queryKey: ['auth', 'me'], queryFn: fetchMe, retry: false, staleTime: 60_000 })
   const authz = useQuery({ queryKey: ['auth', 'permissions'], queryFn: fetchAuthorization, staleTime: 300_000 })
   const [onlyMine, setOnlyMine] = useState(false)
 
-  const header = <PageHeader title="Access" description="What your token lets you do, and which roles give each permission" />
+  const header = <PageHeader title="Profile" description="Who you are, what your token lets you do, and which roles give each permission" />
   if (me.error?.status === 404) {
     return (
       <div className="flex flex-col h-full overflow-hidden">

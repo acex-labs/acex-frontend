@@ -146,27 +146,29 @@ export default function CveDetail({ id }) {
         <StateForm key={cve.state.updated_at ?? 'new'} cve={cve} />
       </Section>
 
-      <Section title={`Assets (${cve.assets.length})`}>
+      <Section title={`Assets (${cve.assets.filter(a => a.applicability === 'affected').length} affected of ${cve.assets.length})`}>
         {cve.assets.length === 0 ? (
           <p className="text-xs text-subtle">No asset runs a platform the CVE names.</p>
         ) : (
-          <table className="w-full text-xs">
-            <tbody>
-              {cve.assets.map(a => (
-                <tr key={`${a.node_id}:${a.asset_id}`} className="border-b border-edge/60">
-                  <td className="py-1.5 pr-2">
-                    <Link to={`/network/nodes/${a.node_id}`} className="font-medium text-content hover:text-brand">
-                      {a.hostname ?? `Node ${a.node_id}`}
-                    </Link>
-                  </td>
-                  <td className="py-1.5 pr-2 text-subtle">{a.site ?? '—'}</td>
-                  <td className="py-1.5 pr-2 text-subtle">{a.hardware_model}</td>
-                  <td className="py-1.5 pr-2 font-mono">{a.os_version ?? <span className="font-sans text-subtle">unknown</span>}</td>
-                  <td className="py-1.5 text-right"><ApplicabilityBadge applicability={a.applicability} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="max-h-72 overflow-y-auto">
+            <table className="w-full text-xs">
+              <tbody>
+                {cve.assets.map(a => (
+                  <tr key={`${a.node_id}:${a.asset_id}`} className="border-b border-edge/60">
+                    <td className="py-1.5 pr-2">
+                      <Link to={`/network/nodes/${a.node_id}`} className="font-medium text-content hover:text-brand">
+                        {a.hostname ?? `Node ${a.node_id}`}
+                      </Link>
+                    </td>
+                    <td className="py-1.5 pr-2 text-subtle">{a.site ?? '—'}</td>
+                    <td className="py-1.5 pr-2 text-subtle">{a.hardware_model}</td>
+                    <td className="py-1.5 pr-2 font-mono">{a.os_version ?? <span className="font-sans text-subtle">unknown</span>}</td>
+                    <td className="py-1.5 text-right"><ApplicabilityBadge applicability={a.applicability} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Section>
 

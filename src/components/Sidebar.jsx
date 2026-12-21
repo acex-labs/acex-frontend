@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, ChevronDown, Menu, PanelLeftClose,
-  LogOut, UserCircle, Sun, Moon, Monitor, ShieldCheck,
+  LogOut, UserCircle, Sun, Moon, Monitor,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
 import { useTheme } from '../context/ThemeContext'
@@ -170,7 +170,7 @@ export default function Sidebar({ collapsed, onToggle }) {
                     to="/settings/access"
                     className="flex items-center gap-2 px-2 py-1.5 rounded text-[12px] text-content outline-none data-[highlighted]:bg-surface-hi"
                   >
-                    <ShieldCheck size={14} className="text-subtle" /> My access
+                    <UserCircle size={14} className="text-subtle" /> Profile
                   </Link>
                 </DropdownMenu.Item>
               </DropdownMenu.Content>

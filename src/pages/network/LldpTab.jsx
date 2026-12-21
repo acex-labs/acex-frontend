@@ -20,9 +20,10 @@ import EdgeTooltip from '../../components/topology/EdgeTooltip'
 import { fetchLldpNeighbors } from '../../api/lldp'
 import { fetchSites } from '../../api/inventory'
 import { useTheme } from '../../context/ThemeContext'
+import { parseTime } from '../../time/time'
 
 function timeAgo(datetime) {
-  const diffMs = Date.now() - new Date(datetime).getTime()
+  const diffMs = Date.now() - parseTime(datetime).getTime()
   const mins = Math.floor(diffMs / 60_000)
   if (mins < 60) return `${mins}m ago`
   const hrs = Math.floor(mins / 60)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import { formatClock } from '../../time/time'
 
-const time = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 // A small line of `points` ({ t, v }; v null where nothing arrived, drawn as a gap) over a wash of its colour,
 // stretched to its box. Hovering it tells the point under the pointer, as `format(v)` at its time.
@@ -47,7 +47,7 @@ export default function Sparkline({ points, colour = 'var(--subtle)', height = 2
             className="absolute bottom-full mb-1 px-1.5 py-0.5 rounded bg-surface-hi border border-edge text-[10px] text-content whitespace-nowrap pointer-events-none z-10 tabular-nums"
             style={{ left: `${x(at)}%`, transform: `translateX(${x(at) > 70 ? '-100%' : x(at) < 30 ? '0' : '-50%'})` }}
           >
-            <span className="text-subtle">{time(hovered.t)}</span> · {hovered.v == null ? 'no data' : format(hovered.v)}
+            <span className="text-subtle">{formatClock(hovered.t)}</span> · {hovered.v == null ? 'no data' : format(hovered.v)}
           </div>
         </>
       )}

@@ -7,7 +7,7 @@ import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
 import Pagination from '../../components/table/Pagination'
-import { formatTime } from '../../components/jobs/jobs'
+import { formatDateTime } from '../../time/time'
 
 // Who did what: what people decided and started, written with the action itself. What is audited is chosen in the
 // backend, action by action.
@@ -46,7 +46,7 @@ function Row({ entry }) {
             </button>
           )}
         </td>
-        <td className="px-2 py-2 text-xs text-subtle whitespace-nowrap">{formatTime(entry.at)}</td>
+        <td className="px-2 py-2 text-xs text-subtle whitespace-nowrap">{formatDateTime(entry.at)}</td>
         <td className="px-2 py-2 text-xs text-content whitespace-nowrap">{entry.actor}</td>
         <td className="px-2 py-2 text-xs font-mono text-subtle whitespace-nowrap">{entry.action}</td>
         <td className="px-2 py-2 text-xs whitespace-nowrap"><Subject entry={entry} /></td>

@@ -1,8 +1,10 @@
 import { useQueries } from '@tanstack/react-query'
 import { fetchCves, CVES_KEY } from '../../api/cves'
+import { TO_TRIAGE } from '../cve/cve'
 import { configurationParts, softwareParts } from '../compliance/compliance'
 import { STATUS_CARDS, cardCount, cardTrend, cleanFor, many } from './networkHealth'
 import { Title, Figure, LinkCard, StatusCard, ComplianceCard, Coverage } from './cards'
+import { formatClock } from '../../time/time'
 
 const INVENTORY = [
   { key: 'nodes', label: 'Nodes' },
@@ -46,8 +48,8 @@ function InventoryCard({ summary, picked, onPick }) {
 // Vulnerabilities page's triage view), how many of those CISA lists as exploited, and the backlog of what is to be
 // fixed. Exploited ones waiting to be triaged raise it. Not shown when CVEs cannot be read.
 const CVE_COUNTS = [
-  { key: 'triage', query: { applicability: ['affected', 'unknown'], status: ['new', 'seen'] } },
-  { key: 'exploited', query: { applicability: ['affected', 'unknown'], status: ['new', 'seen'], kev: true } },
+  { key: 'triage', query: { applicability: ['affected', 'unknown'], handling: TO_TRIAGE } },
+  { key: 'exploited', query: { applicability: ['affected', 'unknown'], handling: TO_TRIAGE, kev: true } },
   { key: 'backlog', query: { backlog: true, resolved: false } },
 ]
 
@@ -166,7 +168,7 @@ export default function KpiRow({ inventory, health, trends, compliance, regionOf
       {health.mode === 'off' && OFF[health.reason] && <div className="text-[11px] text-subtle">{OFF[health.reason]}</div>}
       {health.mode === 'stale' && (
         <div className="text-[11px]" style={{ color: 'var(--status-warn-ink)' }}>
-          InfluxDB did not answer{health.asOf ? `; as of ${health.asOf.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+          InfluxDB did not answer{health.asOf ? `; as of ${formatClock(health.asOf)}` : ''}
         </div>
       )}
     </div>

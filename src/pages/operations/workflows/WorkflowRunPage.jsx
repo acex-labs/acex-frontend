@@ -5,7 +5,7 @@ import { ReactFlowProvider, useNodesState } from '@xyflow/react'
 import { ArrowLeft, ChevronRight, FastForward, Square, StepForward, Trash2 } from 'lucide-react'
 import { continueRun, deleteRun, fetchRun, stopRun } from '../../../api/workflows'
 import JobStateBadge from '../../../components/jobs/JobStateBadge'
-import { formatTime, childSummary } from '../../../components/jobs/jobs'
+import { childSummary } from '../../../components/jobs/jobs'
 import { ConfirmModal } from '../../../components/operations/ConfirmModals'
 import { FINISHED, orderError } from '../../../components/operations/runs'
 import { ArtifactTable, NodeResponses, StepResult } from '../../../components/workflows/StepResults'
@@ -13,6 +13,7 @@ import { nodeRows, onceRows, useResponses } from '../../../components/workflows/
 import WorkflowCanvas from '../../../components/workflows/WorkflowCanvas'
 import { flowEdge, toFlow } from '../../../components/workflows/graph'
 import { MODES, STEP_TYPES, onNodes } from '../../../components/workflows/steps'
+import { formatDateTime } from '../../../time/time'
 
 const QUIET = 'flex items-center gap-1.5 px-2.5 py-1.5 text-xs rounded border border-edge text-subtle hover:text-content disabled:opacity-40'
 const LABEL = 'text-[10px] font-semibold uppercase tracking-widest text-subtle'
@@ -116,8 +117,8 @@ function StepDetail({ run, stepKey, round, onRound, onBack }) {
           )}
           <div className="text-[11px] text-subtle space-y-1">
             <div className="flex items-center gap-2"><JobStateBadge state={current.state} />{current.jobs && <span>{childSummary(current.jobs)}</span>}</div>
-            <div>Started {formatTime(current.created_at)}{current.finished_at && ` · finished ${formatTime(current.finished_at)}`}</div>
-            {current.state === 'scheduled' && current.run_at && <div className="text-warn-ink">Waits until {formatTime(current.run_at)}</div>}
+            <div>Started {formatDateTime(current.created_at)}{current.finished_at && ` · finished ${formatDateTime(current.finished_at)}`}</div>
+            {current.state === 'scheduled' && current.run_at && <div className="text-warn-ink">Waits until {formatDateTime(current.run_at)}</div>}
             {run.branches[stepKey] && <div>Took its {run.branches[stepKey]} side</div>}
           </div>
           {current.error && <pre className="px-3 py-2 text-[11px] font-mono whitespace-pre-wrap break-all text-bad-ink border border-bad/30 rounded-md">{current.error}</pre>}
@@ -157,7 +158,7 @@ function RunView({ run }) {
       round: latest[n.id]?.round,
       pending: run.pending.includes(n.id),
       branch: run.branches[n.id],
-      waitsUntil: latest[n.id]?.state === 'scheduled' && latest[n.id].run_at ? formatTime(latest[n.id].run_at) : null,
+      waitsUntil: latest[n.id]?.state === 'scheduled' && latest[n.id].run_at ? formatDateTime(latest[n.id].run_at) : null,
       artifactCount: latest[n.id]?.state === 'succeeded' ? n.data.step.artifacts.length : 0,
     },
   }))
@@ -198,7 +199,7 @@ function RunView({ run }) {
         <h1 className="text-sm font-semibold text-heading">Run {run.id} · {run.name}</h1>
         <span className="text-[11px] text-subtle">{MODES[run.mode]}</span>
         <JobStateBadge state={run.state} />
-        <span className="text-[11px] text-subtle">by {run.created_by} · {formatTime(run.created_at)}{run.finished_at && ` – ${formatTime(run.finished_at)}`}</span>
+        <span className="text-[11px] text-subtle">by {run.created_by} · {formatDateTime(run.created_at)}{run.finished_at && ` – ${formatDateTime(run.finished_at)}`}</span>
         <div className="ml-auto flex items-center gap-2">
           <Link to={`/operations/workflows/edit/${run.workflow_id}`} className={QUIET}>Open workflow</Link>
           {run.state === 'paused' && (

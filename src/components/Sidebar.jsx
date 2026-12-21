@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, ChevronDown, Menu, PanelLeftClose,
   LogOut, UserCircle, Sun, Moon, Monitor,
@@ -165,6 +165,14 @@ export default function Sidebar({ collapsed, onToggle }) {
                   {fullName && <p className="text-[13px] font-medium text-content">{fullName}</p>}
                   {email && <p className="text-[11px] text-subtle truncate">{email}</p>}
                 </div>
+                <DropdownMenu.Item asChild>
+                  <Link
+                    to="/profile"
+                    className="flex items-center gap-2 px-2 py-1.5 rounded text-[12px] text-content outline-none data-[highlighted]:bg-surface-hi"
+                  >
+                    <UserCircle size={14} className="text-subtle" /> Profile
+                  </Link>
+                </DropdownMenu.Item>
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>

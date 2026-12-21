@@ -6,9 +6,9 @@ import { fetchMetricCatalog } from '../../api/metrics'
 import { useMetricsQuery } from '../../hooks/useMetricsQuery'
 import { COMPONENT_STATUS } from '../dashboard/networkHealth'
 import Sparkline from '../dashboard/Sparkline'
+import { formatClock } from '../../time/time'
 
 const DAY = { start: '-24h', max_points: 96 }
-const time = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
 const points = s => s.timestamps.map((t, i) => ({ t, v: s.values[i] }))
 const lastOf = list => list.findLast(p => p.v != null)?.v
@@ -34,7 +34,7 @@ function StateBand({ points: band, label }) {
           className="absolute bottom-full mb-1 px-1.5 py-0.5 rounded bg-surface-hi border border-edge text-[10px] text-content whitespace-nowrap pointer-events-none z-10"
           style={{ left: `${(at / band.length) * 100}%`, transform: 'translateX(-50%)' }}
         >
-          <span className="text-subtle">{time(band[at].t)}</span> · {band[at].v == null ? 'no data' : label(band[at].v)}
+          <span className="text-subtle">{formatClock(band[at].t)}</span> · {band[at].v == null ? 'no data' : label(band[at].v)}
         </div>
       )}
     </div>

@@ -1,5 +1,5 @@
-import { formatTimestamp } from '../config/time'
 import { COLLECTION_REASONS } from './nodeStatus'
+import { formatDateTime } from '../../time/time'
 
 const ADMIN_STYLES = {
   planned:       'bg-surface-hi text-subtle',
@@ -24,7 +24,7 @@ const BADGE_CLS = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font
 
 function collectionTitle({ failing_since, consecutive_failures, message }) {
   return [
-    failing_since ? `Not collected since ${formatTimestamp(failing_since)}` : 'Not collected',
+    failing_since ? `Not collected since ${formatDateTime(failing_since)}` : 'Not collected',
     consecutive_failures > 0 ? `${consecutive_failures} ${consecutive_failures === 1 ? 'attempt' : 'attempts'} in a row` : null,
     message,
   ].filter(Boolean).join(' · ')

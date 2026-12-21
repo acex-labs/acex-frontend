@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom'
 import DataTable from '../table/DataTable'
 import JobStateBadge from './JobStateBadge'
 import JobActions from './JobActions'
-import { childSummary, formatTime } from './jobs'
+import { childSummary } from './jobs'
+import { formatDateTime } from '../../time/time'
 
 const COLUMNS = [
   { key: 'id',         label: 'ID' },
@@ -17,8 +18,8 @@ const COLUMNS = [
   { key: 'created_by', label: 'Started by', render: v => v ?? '—' },
   { key: 'attempts',   label: 'Attempts' },
   { key: 'claimed_by', label: 'Worker', render: v => v ?? '—' },
-  { key: 'created_at', label: 'Created', render: formatTime },
-  { key: 'finished_at', label: 'Finished', render: formatTime },
+  { key: 'created_at', label: 'Created', render: formatDateTime },
+  { key: 'finished_at', label: 'Finished', render: formatDateTime },
   { key: 'actions',    label: '', render: (_, row) => <JobActions job={row} /> },
 ]
 

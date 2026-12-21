@@ -5,11 +5,12 @@ import { downloadReport, fetchRun } from '../../api/operations'
 import JobStateBadge from '../jobs/JobStateBadge'
 import FailureNote from '../jobs/FailureNote'
 import { JOB_FAILURES } from '../nodes/nodeStatus'
-import { formatDuration, formatTime } from '../jobs/jobs'
+import { formatDuration } from '../jobs/jobs'
 import { PatchChanges, PatchText, Unrendered } from './PatchParts'
 import { FINISHED, runDuration, runProgress, runSummary } from './runs'
 import ActionResult from './ActionResult'
 import { actionOfRun, actionSummary, useActions } from './actions'
+import { formatDateTime } from '../../time/time'
 
 // What one node answered to raw commands: each command and its masked output.
 function CommandOutputs({ outputs }) {
@@ -147,7 +148,7 @@ export default function RunDrawer({ runId, onClose }) {
           <div className="p-4 space-y-4">
             <div className="text-[11px] text-subtle space-y-1">
               <div className="font-mono text-content break-all">{runSummary(run)}</div>
-              <div>Ordered by {run.created_by} · {formatTime(run.created_at)}{took && ` · ${took}`}</div>
+              <div>Ordered by {run.created_by} · {formatDateTime(run.created_at)}{took && ` · ${took}`}</div>
             </div>
             <div>
               <div className="flex justify-between text-[11px] text-subtle mb-1">

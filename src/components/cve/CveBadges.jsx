@@ -1,5 +1,5 @@
 import { ShieldAlert } from 'lucide-react'
-import { APPLICABILITY, ASSESSMENT, SEVERITY, STATUS } from './cve'
+import { APPLICABILITY, ASSESSMENT, HANDLING, SEVERITY } from './cve'
 
 const BADGE = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold whitespace-nowrap'
 
@@ -23,24 +23,24 @@ export function SeverityBadge({ severity, score }) {
   )
 }
 
-// The status, with the assessment once acknowledged; resolved when a remediation needs nothing more, and overdue
-// when the decision's review date has passed.
-export function StateBadge({ state, resolved, overdue }) {
+// The handling; resolved when a remediation needs nothing more, expired when the decision's date has passed, and
+// updated, with the assessment, when NVD changed the CVE after it was assessed.
+export function StateBadge({ handling, state, resolved, expired }) {
   if (resolved) return <span className={`${BADGE} bg-ok/10 text-ok-ink`}>Resolved</span>
-  const meta = STATUS[state?.status] ?? STATUS.new
   const assessment = state?.assessment && ASSESSMENT[state.assessment]
-  if (overdue) {
+  if (expired) {
     return (
-      <span className={`${BADGE} bg-bad/10 text-bad-ink`} title={`Review date ${state.review_by} has passed`}>
-        Overdue
+      <span className={`${BADGE} bg-bad/10 text-bad-ink`} title={`Valid until ${state.valid_until}, which has passed`}>
+        Expired
         {assessment && <span className="font-medium">· {assessment.label}</span>}
       </span>
     )
   }
+  const meta = HANDLING[handling] ?? HANDLING.untriaged
   return (
-    <span className={`${BADGE} ${meta.badge}`} title={assessment?.hint}>
+    <span className={`${BADGE} ${meta.badge}`} title={meta.hint}>
       {meta.label}
-      {assessment && <span className="font-medium">· {assessment.label}</span>}
+      {handling === 'updated' && assessment && <span className="font-medium">· {assessment.label}</span>}
     </span>
   )
 }

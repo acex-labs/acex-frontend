@@ -7,11 +7,11 @@ import {
   reviewOf,
 } from '../../api/ztp'
 import { ProvisionStatusBadge } from '../../components/nodes/NodeStatusBadge'
-import { formatTime } from '../../components/jobs/jobs'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import DataTable from '../../components/table/DataTable'
 import ZtpNodePanel from '../../components/ztp/ZtpNodePanel'
 import ClaimPanel from '../../components/ztp/ClaimPanel'
+import { formatDateTime } from '../../time/time'
 
 // Provisioning moves fast compared to the rest of the inventory.
 const REFRESH_MS = 3_000
@@ -63,7 +63,7 @@ const COLUMNS = [
       {row.stalled && <span title={row.stalled} className="text-bad-ink"><AlertTriangle size={12} /></span>}
     </span>
   ) },
-  { key: 'last_seen', label: 'Last seen', render: v => muted(v && formatTime(v)) },
+  { key: 'last_seen', label: 'Last seen', render: v => muted(v && formatDateTime(v)) },
 ]
 
 const CALL_STAGE_STYLES = {
@@ -80,21 +80,21 @@ const CALL_COLUMNS = [
     </span>
   ) },
   { key: 'attempts',  label: 'Attempts',  render: v => <span className="tabular-nums">{v.length}</span> },
-  { key: 'last_seen', label: 'Last seen', render: v => muted(formatTime(v)) },
+  { key: 'last_seen', label: 'Last seen', render: v => muted(formatDateTime(v)) },
 ]
 
 const REVIEW_COLUMNS = [
   { key: 'source_ip', label: 'Source IP', render: v => <span className="font-mono whitespace-nowrap">{v}</span> },
   { key: 'serial',    label: 'Serial',    render: (_, row) => <span className="font-mono whitespace-nowrap">{reviewOf(row).target.serial_number}</span> },
   { key: 'attempts',  label: 'Calls',     render: v => <span className="tabular-nums">{v.length}</span> },
-  { key: 'last_seen', label: 'Last seen', render: v => muted(formatTime(v)) },
+  { key: 'last_seen', label: 'Last seen', render: v => muted(formatDateTime(v)) },
 ]
 
 const CLAIM_COLUMNS = [
   { key: 'serial_number', label: 'Serial',    render: v => <span className="font-mono whitespace-nowrap">{v}</span> },
   { key: 'hardware',      label: 'Hardware',  render: (_, row) => muted([row.vendor, row.hardware_model].filter(Boolean).join(' ')) },
   { key: 'source_ip',     label: 'Source IP', render: v => <span className="font-mono whitespace-nowrap">{v}</span> },
-  { key: 'reviewed_at',   label: 'Approved',  render: v => muted(formatTime(v)) },
+  { key: 'reviewed_at',   label: 'Approved',  render: v => muted(formatDateTime(v)) },
 ]
 
 // Pipeline segments whose table lists devices rather than nodes.

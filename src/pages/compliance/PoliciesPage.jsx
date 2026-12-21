@@ -7,8 +7,8 @@ import {
 } from '../../api/policies'
 import { fetchPlatforms } from '../../api/inventory'
 import { SOFTWARE_ASSETS_KEY } from '../../api/compliance'
-import { formatTime } from '../../components/jobs/jobs'
 import PageHeader from '../../components/ui/PageHeader'
+import { formatDateTime } from '../../time/time'
 
 // One tab per policy type.
 const TABS = [
@@ -29,7 +29,7 @@ function ErrorText({ error }) {
 
 function LastChanged({ item }) {
   if (!item.updated_at) return '—'
-  return <>{formatTime(item.updated_at)}{item.updated_by && ` by ${item.updated_by}`}</>
+  return <>{formatDateTime(item.updated_at)}{item.updated_by && ` by ${item.updated_by}`}</>
 }
 
 // The models a policy may name: enabled ones an installed NED supports, by vendor.

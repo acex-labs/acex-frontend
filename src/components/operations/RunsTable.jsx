@@ -2,8 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { fetchRuns } from '../../api/operations'
 import DataTable from '../table/DataTable'
 import JobStateBadge from '../jobs/JobStateBadge'
-import { formatDuration, formatTime } from '../jobs/jobs'
+import { formatDuration } from '../jobs/jobs'
 import { runDuration, runProgress, runSummary, FINISHED } from './runs'
+import { formatDateTime } from '../../time/time'
 
 // Runs of one kind, newest first, kept fresh while any is still running. A row opens its run: onOpen(id, run).
 export default function RunsTable({ kind, onOpen }) {
@@ -25,7 +26,7 @@ export default function RunsTable({ kind, onOpen }) {
     },
     { key: 'state', label: 'State', render: state => <JobStateBadge state={state} /> },
     { key: 'created_by', label: 'Ordered by' },
-    { key: 'created_at', label: 'Ordered', render: formatTime },
+    { key: 'created_at', label: 'Ordered', render: formatDateTime },
     // Refreshed with the table while the run is going, so a running one's time counts up.
     {
       key: 'took', label: 'Took',

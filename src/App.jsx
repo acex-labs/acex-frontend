@@ -9,6 +9,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { MODULES, isModuleAvailable } from './modules'
 
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 
 function Placeholder({ title }) {
   return (
@@ -41,6 +42,7 @@ export default function App() {
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         {moduleRoutes.filter(r => isModuleAvailable(r.module)).map(({ path, element: Component }) => (
           <Route key={path} path={path} element={<Component />} />
         ))}

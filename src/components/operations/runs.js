@@ -1,4 +1,4 @@
-import { parseTime } from '../jobs/jobs'
+import { parseTime } from '../../time/time'
 
 // What a run was ordered to do, in one line: its commands, its action and target, or the patch's paths.
 export function runSummary(run) {

@@ -1,7 +1,8 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { ExternalLink, GitPullRequest } from 'lucide-react'
-import { formatAge, formatTimestamp } from '../config/time'
+import { formatAge } from '../config/time'
 import { bySite, useOpenMergeRequests } from './useOpenMergeRequests'
+import { formatDateTime } from '../../time/time'
 
 function Row({ item }) {
   const from = item.sent_by ? `sent by ${item.sent_by}` : item.author ? `opened by ${item.author}` : null
@@ -29,7 +30,7 @@ function Row({ item }) {
             {item.repository} !{item.number}
             {from && ` · ${from}`}
             {' · '}
-            <span title={formatTimestamp(item.created_at)}>{formatAge(item.created_at)}</span>
+            <span title={formatDateTime(item.created_at)}>{formatAge(item.created_at)}</span>
           </span>
         </span>
         <ExternalLink size={11} className="mt-1 shrink-0 text-subtle group-data-[highlighted]:text-brand" />

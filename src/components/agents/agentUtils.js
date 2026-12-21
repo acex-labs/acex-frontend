@@ -1,4 +1,4 @@
-import { parseTime } from '../jobs/jobs.js'
+import { parseTime } from '../../time/time.js'
 
 export function getAgentStatus(agent) {
   if (!agent.acked_at) return { label: 'Not deployed', variant: 'gray' }

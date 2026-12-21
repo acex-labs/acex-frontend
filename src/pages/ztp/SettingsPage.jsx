@@ -9,8 +9,8 @@ import {
   fetchKeaConfig,
 } from '../../api/ztp'
 import { fetchDrivers } from '../../api/configComponents'
-import { formatTime } from '../../components/jobs/jobs'
 import PageHeader from '../../components/ui/PageHeader'
+import { formatDateTime } from '../../time/time'
 
 const TABS = [
   { key: 'methods', label: 'Methods' },
@@ -40,7 +40,7 @@ function Warning({ children }) {
 
 function LastChanged({ item }) {
   if (!item.updated_at) return '—'
-  return <>{formatTime(item.updated_at)}{item.updated_by && ` by ${item.updated_by}`}</>
+  return <>{formatDateTime(item.updated_at)}{item.updated_by && ` by ${item.updated_by}`}</>
 }
 
 // Remounted (by key) whenever the method changes on the server, so the form always starts from what is saved.

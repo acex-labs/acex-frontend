@@ -4,6 +4,7 @@ import { TO_TRIAGE } from '../cve/cve'
 import { configurationParts, softwareParts } from '../compliance/compliance'
 import { STATUS_CARDS, cardCount, cardTrend, cleanFor, many } from './networkHealth'
 import { Title, Figure, LinkCard, StatusCard, ComplianceCard, Coverage } from './cards'
+import { formatClock } from '../../time/time'
 
 const INVENTORY = [
   { key: 'nodes', label: 'Nodes' },
@@ -167,7 +168,7 @@ export default function KpiRow({ inventory, health, trends, compliance, regionOf
       {health.mode === 'off' && OFF[health.reason] && <div className="text-[11px] text-subtle">{OFF[health.reason]}</div>}
       {health.mode === 'stale' && (
         <div className="text-[11px]" style={{ color: 'var(--status-warn-ink)' }}>
-          InfluxDB did not answer{health.asOf ? `; as of ${health.asOf.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+          InfluxDB did not answer{health.asOf ? `; as of ${formatClock(health.asOf)}` : ''}
         </div>
       )}
     </div>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, Check, X, Plus, ArrowRight, Ban } from 'lucide-react'
 import { fetchDiscovery, approveDiscovery, approveDiscoveries, rejectDiscoveries } from '../../api/ztp'
-import { formatTime } from '../jobs/jobs'
+import { formatDateTime } from '../../time/time'
 
 const REFRESH_MS = 5000
 
@@ -145,7 +145,7 @@ function Actions({ discovery, olderIds }) {
     return (
       <p className="text-xs text-subtle">
         {discovery.review_status === 'approved' ? 'Approved' : 'Rejected'} by{' '}
-        <span className="text-content">{discovery.reviewed_by ?? '—'}</span> · {formatTime(discovery.reviewed_at)}
+        <span className="text-content">{discovery.reviewed_by ?? '—'}</span> · {formatDateTime(discovery.reviewed_at)}
       </p>
     )
   }
@@ -254,7 +254,7 @@ export function DiscoveryReview({ id, olderIds = [], onSelect }) {
       <Section title="Discovery">
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
           <dt className="text-subtle">Reported</dt>
-          <dd className="text-content">{formatTime(discovery.created_at)}</dd>
+          <dd className="text-content">{formatDateTime(discovery.created_at)}</dd>
           <dt className="text-subtle">Job</dt>
           <dd>
             {discovery.job_id != null

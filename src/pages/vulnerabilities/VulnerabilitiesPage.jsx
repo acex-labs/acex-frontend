@@ -9,7 +9,8 @@ import Pagination from '../../components/table/Pagination'
 import SyncCves from '../../components/cve/SyncCves'
 import CveDrawer from '../../components/cve/CveDrawer'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from '../../components/cve/CveBadges'
-import { APPLICABILITY, HANDLING, formatDay } from '../../components/cve/cve'
+import { APPLICABILITY, HANDLING } from '../../components/cve/cve'
+import { formatDate } from '../../time/time'
 
 // The vulnerabilities of the platforms the inventory runs, each worked out against it, to find the ones to act on and
 // record what was decided. Filters, order and the open CVE are kept in the address, so a view can be shared.
@@ -40,7 +41,7 @@ const COLUMNS = [
     key: 'state', label: 'Handling',
     render: (state, row) => <StateBadge handling={row.handling} state={state} resolved={row.resolved} expired={row.expired} />,
   },
-  { key: 'published', label: 'Published', sortable: true, render: published => formatDay(published) },
+  { key: 'published', label: 'Published', sortable: true, render: published => formatDate(published) },
   {
     key: 'description', label: 'Description',
     render: text => <span className="line-clamp-2 text-subtle" title={text}>{text ?? '—'}</span>,

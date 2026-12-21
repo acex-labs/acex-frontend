@@ -37,6 +37,7 @@ import { fetchIntentDiff } from '../../api/config'
 import { fetchMetricCatalog } from '../../api/metrics'
 import { fetchGrafanaDashboards } from '../../api/observability'
 import { GRAFANA_URL } from '../../config'
+import { formatClock, formatDate } from '../../time/time'
 
 const NODE_OVERVIEW_STARTER_LABELS = [
   { key: 'summarize', label: 'Summarize this node' },
@@ -78,8 +79,8 @@ function buildOverviewContext(data) {
       ['Provision status', data.provision_status],
       ['Region', data.region],
       ['Availability zone', data.availability_zone],
-      ['Created', data.created_at ? new Date(data.created_at).toLocaleDateString('sv-SE') : null],
-      ['Updated', data.updated_at ? new Date(data.updated_at).toLocaleDateString('sv-SE') : null],
+      ['Created', data.created_at ? formatDate(data.created_at) : null],
+      ['Updated', data.updated_at ? formatDate(data.updated_at) : null],
     ]),
     section('Logical Node', [
       ['Hostname', ln.hostname],
@@ -655,7 +656,7 @@ function LiveTab({ nodeId, hostname, live, intent, operStates, onOpenHardware })
     <div className="flex-1 min-h-0 p-6 flex flex-col gap-5 overflow-auto xl:overflow-hidden">
       {live.stale && (
         <div className="text-[11px] text-warn-ink -mb-2">
-          Telemetry did not answer{live.asOf ? `; as of ${live.asOf.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+          Telemetry did not answer{live.asOf ? `; as of ${formatClock(live.asOf)}` : ''}
         </div>
       )}
       <NodeCards live={live} intent={intent} picked={picked} onPick={setPicked} onOpenHardware={onOpenHardware} />

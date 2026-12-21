@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { X, Check, Circle, AlertTriangle, ExternalLink, Undo2, Loader2, Play, Ban, RotateCcw, Pause, Rocket } from 'lucide-react'
 import { fetchZtpNode, canUnclaim, unclaimNode, enrollNode, provisionNode, cancelZtp, resetZtp } from '../../api/ztp'
-import { formatTime } from '../jobs/jobs'
 import JobStateBadge from '../jobs/JobStateBadge'
 import { ProvisionStatusBadge } from '../nodes/NodeStatusBadge'
+import { formatDateTime } from '../../time/time'
 
 const REFRESH_MS = 10_000
 
@@ -84,14 +84,14 @@ function buildSteps(node) {
       title: 'Device discovered',
       state: state(1),
       detail: latest
-        ? <>Last seen at {mono(latest.source_ip)} · {formatTime(latest.created_at)}</>
+        ? <>Last seen at {mono(latest.source_ip)} · {formatDateTime(latest.created_at)}</>
         : at > 1 ? null : 'Waiting for the device to fetch its bootstrap.',
     },
     {
       title: 'Identity approved',
       state: state(2),
       detail: approved && at > 2
-        ? <>At {mono(approved.source_ip)} by {approved.reviewed_by ?? '—'} · {formatTime(approved.reviewed_at)}</>
+        ? <>At {mono(approved.source_ip)} by {approved.reviewed_by ?? '—'} · {formatDateTime(approved.reviewed_at)}</>
         : pending
           ? <Link to={approvalLink(pending.id)} className="text-brand hover:underline">Review the discovery from {pending.source_ip}</Link>
           : null,
@@ -168,7 +168,7 @@ function Discoveries({ discoveries }) {
         <li key={d.id}>
           <Link to={approvalLink(d.id)} className="flex items-center gap-2 px-2 py-1 -mx-2 rounded text-xs hover:bg-surface-hi">
             <span className="font-mono text-content">{d.source_ip}</span>
-            <span className="text-subtle">{formatTime(d.created_at)}</span>
+            <span className="text-subtle">{formatDateTime(d.created_at)}</span>
             {d.conflicts.length > 0 && (
               <span className="inline-flex items-center gap-0.5 text-warn-ink" title={d.conflicts.map(c => c.message).join('\n')}>
                 <AlertTriangle size={10} />{d.conflicts.length}
@@ -193,7 +193,7 @@ function Jobs({ jobs }) {
           <Link to={`/activity/jobs/${job.id}`} className="flex items-center gap-2 px-2 py-1 -mx-2 rounded hover:bg-surface-hi">
             <span className="text-brand">#{job.id}</span>
             <JobStateBadge state={job.state} />
-            <span className="ml-auto text-subtle">{formatTime(job.created_at)}</span>
+            <span className="ml-auto text-subtle">{formatDateTime(job.created_at)}</span>
           </Link>
           {job.error && <p className="px-2 text-[11px] text-bad-ink font-mono break-all">{job.error}</p>}
         </li>

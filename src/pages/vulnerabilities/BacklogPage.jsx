@@ -7,7 +7,7 @@ import DataTable from '../../components/table/DataTable'
 import Pagination from '../../components/table/Pagination'
 import CveDrawer from '../../components/cve/CveDrawer'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from '../../components/cve/CveBadges'
-import { formatDay } from '../../components/cve/cve'
+import { formatDate } from '../../time/time'
 
 // What is to be fixed: vulnerabilities assessed for remediation, and exceptions that have expired while they still
 // apply. The expired come first, then what CISA wants fixed soonest, then the most severe. A vulnerability leaves by itself once no asset runs what it describes; `show` brings those back.
@@ -33,16 +33,16 @@ const COLUMNS = [
     render: (state, row) => (
       <span className="inline-flex flex-col gap-0.5">
         <StateBadge handling={row.handling} state={state} resolved={row.resolved} expired={row.expired} />
-        {state.valid_until && <span className="text-[10px] text-subtle">valid until {formatDay(state.valid_until)}</span>}
+        {state.valid_until && <span className="text-[10px] text-subtle">valid until {formatDate(state.valid_until)}</span>}
       </span>
     ),
   },
-  { key: 'kev_due', label: 'CISA due', render: due => (due ? formatDay(due) : '—') },
+  { key: 'kev_due', label: 'CISA due', render: due => (due ? formatDate(due) : '—') },
   {
     key: 'decided', label: 'Decided',
     render: (_, row) => (
       <span className="text-subtle whitespace-nowrap">
-        {row.state.updated_by ?? '—'}{row.state.updated_at ? ` · ${formatDay(row.state.updated_at)}` : ''}
+        {row.state.updated_by ?? '—'}{row.state.updated_at ? ` · ${formatDate(row.state.updated_at)}` : ''}
       </span>
     ),
   },

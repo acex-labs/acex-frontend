@@ -6,8 +6,9 @@ import JobStateBadge from '../../components/jobs/JobStateBadge'
 import JobsTable from '../../components/jobs/JobsTable'
 import JobActions from '../../components/jobs/JobActions'
 import FailureNote from '../../components/jobs/FailureNote'
-import { childSummary, formatTime } from '../../components/jobs/jobs'
+import { childSummary } from '../../components/jobs/jobs'
 import { REFRESH_MS } from './JobsPage'
+import { formatDateTime } from '../../time/time'
 
 const FINISHED = ['succeeded', 'failed', 'cancelled']
 
@@ -105,9 +106,9 @@ export default function JobPage() {
                 <Field label="Created by" value={job.created_by} />
                 <Field label="Worker" value={job.claimed_by} />
                 <Field label="Cancelled by" value={job.cancelled_by} />
-                <Field label="Created" value={formatTime(job.created_at)} />
-                {job.started_at && <Field label="Started" value={formatTime(job.started_at)} />}
-                {job.finished_at && <Field label="Finished" value={formatTime(job.finished_at)} />}
+                <Field label="Created" value={formatDateTime(job.created_at)} />
+                {job.started_at && <Field label="Started" value={formatDateTime(job.started_at)} />}
+                {job.finished_at && <Field label="Finished" value={formatDateTime(job.finished_at)} />}
               </dl>
             </div>
 

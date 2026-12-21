@@ -7,6 +7,7 @@ import { useAiStore } from '../../context/AiContext'
 import ConfigViewer from './ConfigViewer'
 import DiffViewer from './ConfigDiff'
 import StructuredConfig from './StructuredConfig'
+import { formatDateTime } from '../../time/time'
 
 // Unified-diff-style text for the analysis endpoint, built from the
 // structured {type, text} lines the diff API returns.
@@ -33,13 +34,6 @@ function Toggle({ options, value, onChange }) {
       ))}
     </div>
   )
-}
-
-function formatDate(iso) {
-  return new Date(iso).toLocaleString('sv-SE', {
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit',
-  })
 }
 
 export default function ConfigHistory({ nodeId, nodeHostname, onAnalysisContext, onContextChange }) {
@@ -143,8 +137,8 @@ export default function ConfigHistory({ nodeId, nodeHostname, onAnalysisContext,
     }
     onContextChange(
       `Comparing two configuration snapshots for this node (node_instance_id=${nodeId}):\n` +
-      `  Snapshot A: id=${snapFrom.id}, ${formatDate(snapFrom.created_at)}\n` +
-      `  Snapshot B: id=${snapTo.id}, ${formatDate(snapTo.created_at)}\n` +
+      `  Snapshot A: id=${snapFrom.id}, ${formatDateTime(snapFrom.created_at, { seconds: false })}\n` +
+      `  Snapshot B: id=${snapTo.id}, ${formatDateTime(snapTo.created_at, { seconds: false })}\n` +
       `Use get_observed_config_diff(node_instance_id, snapshot_a_id, snapshot_b_id) to see the actual diff.`
     )
   }, [onContextChange, compareMode, snapFrom, snapTo, nodeId])
@@ -193,7 +187,7 @@ export default function ConfigHistory({ nodeId, nodeHostname, onAnalysisContext,
                 )}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="text-[11px] font-medium text-content flex-1">{formatDate(snap.created_at)}</span>
+                    <span className="text-[11px] font-medium text-content flex-1">{formatDateTime(snap.created_at, { seconds: false })}</span>
                     {i === 0 && (
                       <span className="text-[9px] font-semibold uppercase tracking-wider px-1 py-px rounded bg-brand/15 text-brand">Latest</span>
                     )}
@@ -219,10 +213,10 @@ export default function ConfigHistory({ nodeId, nodeHostname, onAnalysisContext,
             {snapFrom && snapTo ? (
               <>
                 <span className="text-subtle">From</span>
-                <span className="text-content font-medium">{formatDate(snapFrom.created_at)}</span>
+                <span className="text-content font-medium">{formatDateTime(snapFrom.created_at, { seconds: false })}</span>
                 <span className="text-subtle mx-1">→</span>
                 <span className="text-subtle">To</span>
-                <span className="text-content font-medium">{formatDate(snapTo.created_at)}</span>
+                <span className="text-content font-medium">{formatDateTime(snapTo.created_at, { seconds: false })}</span>
                 <button
                   onClick={() => setOpen(true)}
                   className="ml-auto flex items-center gap-1.5 text-brand hover:text-brand-soft transition-colors font-medium"

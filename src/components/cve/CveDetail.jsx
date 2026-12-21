@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink } from 'lucide-react'
 import { CVES_KEY, fetchCve, fetchCveEvents, setCveState } from '../../api/cves'
-import { formatTime } from '../jobs/jobs'
 import { FormError } from '../ui/ApiError'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from './CveBadges'
-import { ASSESSMENT, formatDay } from './cve'
+import { ASSESSMENT } from './cve'
+import { formatDate, formatDateTime } from '../../time/time'
 
 const LABEL = 'block text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1'
 const INPUT = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content outline-none focus:border-brand/50'
@@ -85,7 +85,7 @@ function StateForm({ cve }) {
         <FormError error={save.error} className="text-[11px] text-bad-ink" />
         {cve.state.updated_by && (
           <span className="ml-auto text-[11px] text-subtle">
-            {cve.state.updated_by} · {formatTime(cve.state.updated_at)}
+            {cve.state.updated_by} · {formatDateTime(cve.state.updated_at)}
           </span>
         )}
       </div>
@@ -120,7 +120,7 @@ export default function CveDetail({ id }) {
       {cve.expired && !cve.resolved && (
         <div className="rounded border border-bad/30 bg-bad/5 p-3 text-xs text-content">
           The {ASSESSMENT[cve.state.assessment]?.label.toLowerCase() ?? 'decision'} was valid until{' '}
-          {formatDay(cve.state.valid_until)}
+          {formatDate(cve.state.valid_until)}
           {cve.backlog
             ? ', so this is in the backlog. Set a new date to extend it, or assess it for remediation.'
             : '. Review the decision and set a new date.'}
@@ -136,8 +136,8 @@ export default function CveDetail({ id }) {
 
       {cve.kev_added && (
         <div className="rounded border border-bad/30 bg-bad/5 p-3 text-xs text-content">
-          Exploited in the wild according to CISA since {formatDay(cve.kev_added)}
-          {cve.kev_due && <>, action due {formatDay(cve.kev_due)}</>}.
+          Exploited in the wild according to CISA since {formatDate(cve.kev_added)}
+          {cve.kev_due && <>, action due {formatDate(cve.kev_due)}</>}.
           {cve.kev_action && <p className="mt-1 text-subtle">{cve.kev_action}</p>}
         </div>
       )}
@@ -174,8 +174,8 @@ export default function CveDetail({ id }) {
 
       <Section title="Details">
         <dl className="grid grid-cols-2 gap-3">
-          <Fact label="Published">{formatDay(cve.published)}</Fact>
-          <Fact label="Modified">{formatDay(cve.last_modified)}</Fact>
+          <Fact label="Published">{formatDate(cve.published)}</Fact>
+          <Fact label="Modified">{formatDate(cve.last_modified)}</Fact>
           <Fact label="NVD status">{cve.vuln_status}</Fact>
           <Fact label={`CVSS ${cve.cvss_version ?? ''}`}>
             {cve.cvss_vector && <span className="font-mono text-[11px]">{cve.cvss_vector}</span>}
@@ -209,7 +209,7 @@ export default function CveDetail({ id }) {
               <li key={`${e.source}:${e.id}`} className="text-xs">
                 <div className={e.source === 'audit' ? 'text-content' : 'text-subtle'}>{e.message}</div>
                 <div className="text-[10px] text-subtle">
-                  {e.source === 'audit' ? 'Decision' : 'Observed'} · {e.actor} · {formatTime(e.at)}
+                  {e.source === 'audit' ? 'Decision' : 'Observed'} · {e.actor} · {formatDateTime(e.at)}
                 </div>
               </li>
             ))}

@@ -1,6 +1,7 @@
 import { Age } from '../config/ConfigSync'
-import { formatAge, formatTimestamp } from '../config/time'
+import { formatAge } from '../config/time'
 import { hasAudit, lastChange } from './audit'
+import { formatDateTime } from '../../time/time'
 
 function Row({ label, labelClass, children }) {
   if (!children) return null
@@ -60,6 +61,6 @@ export function AuditSummary({ item, className = '' }) {
 export function LastChanged({ item, byLabel = 'by' }) {
   const changed = lastChange(item)
   if (!changed) return '—'
-  const title = `${formatTimestamp(changed.at)}${changed.by ? ` ${byLabel} ${changed.by}` : ''}`
+  const title = `${formatDateTime(changed.at)}${changed.by ? ` ${byLabel} ${changed.by}` : ''}`
   return <span title={title}>{formatAge(changed.at)}</span>
 }

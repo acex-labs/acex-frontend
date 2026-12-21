@@ -5,6 +5,7 @@ import { X, ArrowRight } from 'lucide-react'
 import { fetchObservedHistory, fetchObservedDiff } from '../../api/config'
 import { timeAgo } from '../cve/cve'
 import DiffViewer from '../config/ConfigDiff'
+import { formatDateTime } from '../../time/time'
 
 // Where a change came from, in a few words: through ACEX, and by whom; or out of band, which asks to be looked at.
 export function ChangeSource({ change }) {
@@ -53,7 +54,7 @@ export default function ChangePreview({ change, onClose }) {
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold text-heading truncate">{change.hostname ?? `Node ${node}`}</div>
             <div className="text-[11px] text-subtle">
-              {new Date(change.created_at).toLocaleString()} · {timeAgo(change.created_at)} · <ChangeSource change={change} />
+              {formatDateTime(change.created_at)} · {timeAgo(change.created_at)} · <ChangeSource change={change} />
             </div>
           </div>
           <button onClick={onClose} className="text-subtle hover:text-content" title="Close (Esc)"><X size={15} /></button>

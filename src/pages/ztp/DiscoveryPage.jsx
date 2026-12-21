@@ -4,10 +4,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Radar, ChevronRight, ChevronDown, RotateCw, AlertTriangle, Network } from 'lucide-react'
 import { fetchCalls, fetchDiscoveries, retryDiscovery, reviewOf, IDENTITY_CONFLICTS } from '../../api/ztp'
 import { useQueryParams } from '../../hooks/useQueryParams'
-import { formatTime } from '../../components/jobs/jobs'
 import JobStateBadge from '../../components/jobs/JobStateBadge'
 import PageHeader from '../../components/ui/PageHeader'
 import { DiscoveryReview, BulkReview } from '../../components/ztp/DiscoveryReview'
+import { formatDateTime } from '../../time/time'
 
 // Devices come and go quickly while they boot.
 const REFRESH_MS = 5000
@@ -144,8 +144,8 @@ function Attempts({ call, onSelect }) {
               <Link to={`/activity/jobs/${a.job_id}`} className="text-brand hover:underline">#{a.job_id}</Link>
             </td>
             <td className="py-0.5 pr-4"><JobStateBadge state={a.state} /></td>
-            <td className="py-0.5 pr-4 text-content whitespace-nowrap">{formatTime(a.created_at)}</td>
-            <td className="py-0.5 pr-4 text-subtle whitespace-nowrap">{formatTime(a.finished_at)}</td>
+            <td className="py-0.5 pr-4 text-content whitespace-nowrap">{formatDateTime(a.created_at)}</td>
+            <td className="py-0.5 pr-4 text-subtle whitespace-nowrap">{formatDateTime(a.finished_at)}</td>
             <td className="py-0.5 pr-4">
               {a.serial_number
                 ? <span className="font-mono text-content">{a.serial_number}</span>
@@ -204,7 +204,7 @@ function Group({ label, calls, columns, expanded, onToggle, selectedId, onSelect
               </td>
               <td className="pr-4 py-2.5 text-xs font-mono text-content whitespace-nowrap">{call.source_ip}</td>
               <td className="px-4 py-2.5 text-xs"><StageBadge call={call} review={review} /></td>
-              <td className="px-4 py-2.5 text-xs text-subtle whitespace-nowrap" title={formatTime(call.last_seen)}>{ago(call.last_seen)}</td>
+              <td className="px-4 py-2.5 text-xs text-subtle whitespace-nowrap" title={formatDateTime(call.last_seen)}>{ago(call.last_seen)}</td>
               <td className="px-4 py-2.5 text-xs text-subtle whitespace-nowrap">
                 {call.attempts.length} call{call.attempts.length === 1 ? '' : 's'}
               </td>

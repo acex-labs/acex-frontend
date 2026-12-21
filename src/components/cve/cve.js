@@ -1,4 +1,4 @@
-import { parseTime } from '../jobs/jobs'
+import { parseTime } from '../../time/time'
 
 // Whether a CVE affects the inventory, as the backend works it out, in the order the list shows them.
 export const APPLICABILITY = {
@@ -76,8 +76,3 @@ export function timeAgo(value) {
   return `${Math.round(minutes / 1440)} days ago`
 }
 
-// A date from the backend (a day, or a moment) as the day, in local form.
-export function formatDay(value) {
-  if (!value) return '—'
-  return (value.length === 10 ? new Date(`${value}T00:00:00`) : parseTime(value)).toLocaleDateString()
-}

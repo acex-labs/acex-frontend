@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { formatAge, formatTimestamp } from './time'
+import { formatAge } from './time'
+import { formatDateTime } from '../../time/time'
 
 export function Age({ iso }) {
   const [, tick] = useState(0)
@@ -7,7 +8,7 @@ export function Age({ iso }) {
     const timer = setInterval(() => tick(n => n + 1), 30_000)
     return () => clearInterval(timer)
   }, [])
-  return <span title={formatTimestamp(iso)}>{formatAge(iso)}</span>
+  return <span title={formatDateTime(iso)}>{formatAge(iso)}</span>
 }
 
 const NOT_RECORDED = 'Recorded the next time the collection agent polls this node'

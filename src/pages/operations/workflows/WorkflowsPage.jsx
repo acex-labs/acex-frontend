@@ -4,9 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, X } from 'lucide-react'
 import { createWorkflow, fetchWorkflows } from '../../../api/workflows'
 import DataTable from '../../../components/table/DataTable'
-import { formatTime } from '../../../components/jobs/jobs'
 import { orderError } from '../../../components/operations/runs'
 import WorkflowRunsTable from '../../../components/workflows/WorkflowRunsTable'
+import { formatDateTime } from '../../../time/time'
 
 const BUTTON = 'flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded bg-brand text-white hover:bg-brand/90 disabled:opacity-40 disabled:cursor-not-allowed'
 
@@ -44,7 +44,7 @@ function WorkflowList() {
       },
     },
     { key: 'updated_by', label: 'Changed by' },
-    { key: 'updated_at', label: 'Changed', render: formatTime },
+    { key: 'updated_at', label: 'Changed', render: formatDateTime },
   ]
 
   return (

@@ -232,6 +232,11 @@ function PermissionsTab({ me, authz }) {
                     <tr key={p.name} className={`border-b border-edge/60 align-top ${grants ? '' : 'opacity-60'}`}>
                       <td className="px-3 py-1.5 font-mono text-content whitespace-nowrap">
                         {p.name}
+                        {p.machine && (
+                          <span title="Only machines do this: send in what they observed, or get a login to the infrastructure" className="ml-1.5 px-1 rounded bg-surface-hi text-subtle font-sans text-[10px]">
+                            machine
+                          </span>
+                        )}
                         {p.sensitive && (
                           <span title="Hands out a login, or puts commands or configuration on devices" className="ml-1.5 px-1 rounded bg-warn/10 text-warn-ink font-sans text-[10px]">
                             sensitive

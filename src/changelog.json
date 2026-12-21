@@ -4,6 +4,48 @@
   "name": "ACEX web interface",
   "releases": [
     {
+      "version": "0.14.0",
+      "date": "2026-12-21",
+      "entries": [
+        {
+          "id": "20261221-profile",
+          "kind": "added",
+          "title": "A profile page with your details, preferences and permissions",
+          "description": "**Profile** in the user menu has three tabs:\n\n- **Profile** shows your name, user name, email and subject, with a link to\n  manage your account in the identity provider.\n- **Preferences** sets the time zone times are shown in, the browser's by\n  default, and the theme. Both are kept in this browser.\n- **Permissions** shows your roles and every permission there is, held or\n  not, with what it allows, which roles of the settings hold it, and which of\n  your roles give it and where. Each area shows the mode its checks run in.\n  A role limited to some devices (`permission@scope`) is shown as giving\n  nothing until limited roles are applied.\n\nTimes are now written the same way everywhere, as 2026-12-21 14:05:09, in the\ntime zone you chose.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261221-vulnerability-assessments",
+          "kind": "changed",
+          "title": "Assess a vulnerability with a rationale; updated ones come back to triage",
+          "description": "Open a vulnerability and choose an assessment: remediate, not applicable or\nexception. Each needs a rationale: the action planned, or why it does not\nconcern you or needs no action. An exception is valid until a date, and a\ndecision that it is not applicable may be. \"Seen\" and \"Risk accepted\" are gone.\n\nThe **Handling** chips show untriaged, updated and each assessment. A\nvulnerability NVD has changed since it was assessed is **Updated** and counts\nas to triage on the dashboard until you save its assessment again. In the\nbacklog, an exception past its date is **Expired**.\n\nA vulnerability's assets say how many of them are affected, and the list\nscrolls.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261221-lldp-time-ago",
+          "kind": "fixed",
+          "title": "LLDP and topology link ages read a time without a zone as UTC",
+          "description": "How long ago an LLDP neighbour or a topology link was seen read a time the\nbackend sent without a zone as local time, so it could be an hour or two off.\nIt is now read as UTC, as every other time is.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        },
+        {
+          "id": "20261221-inventory-card-without-metrics",
+          "kind": "fixed",
+          "title": "The inventory card on the dashboard opens without telemetry",
+          "description": "Pressing the inventory card shows how the inventory divides over the map also where no InfluxDB is configured or no health metrics are collected.",
+          "breaking": false,
+          "audience": "user",
+          "refs": []
+        }
+      ]
+    },
+    {
       "version": "0.13.0",
       "date": "2026-12-18",
       "entries": [

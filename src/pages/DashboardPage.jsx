@@ -120,7 +120,7 @@ export default function DashboardPage() {
 
   const [mapBox, mapSize] = useSize()
   const sheet = mapSize.width > 0 && mapSize.width < SHEET_BELOW
-  const showCard = selected || region || health.mode !== 'off'
+  const showCard = selected || region || card === 'inventory' || health.mode !== 'off'
   const inset = !showCard ? undefined : sheet ? { bottom: mapSize.height * 0.55 } : { left: CARD }
 
   return (

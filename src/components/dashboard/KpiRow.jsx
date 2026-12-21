@@ -1,5 +1,6 @@
 import { useQueries } from '@tanstack/react-query'
 import { fetchCves, CVES_KEY } from '../../api/cves'
+import { TO_TRIAGE } from '../cve/cve'
 import { configurationParts, softwareParts } from '../compliance/compliance'
 import { STATUS_CARDS, cardCount, cardTrend, cleanFor, many } from './networkHealth'
 import { Title, Figure, LinkCard, StatusCard, ComplianceCard, Coverage } from './cards'
@@ -46,8 +47,8 @@ function InventoryCard({ summary, picked, onPick }) {
 // Vulnerabilities page's triage view), how many of those CISA lists as exploited, and the backlog of what is to be
 // fixed. Exploited ones waiting to be triaged raise it. Not shown when CVEs cannot be read.
 const CVE_COUNTS = [
-  { key: 'triage', query: { applicability: ['affected', 'unknown'], status: ['new', 'seen'] } },
-  { key: 'exploited', query: { applicability: ['affected', 'unknown'], status: ['new', 'seen'], kev: true } },
+  { key: 'triage', query: { applicability: ['affected', 'unknown'], handling: TO_TRIAGE } },
+  { key: 'exploited', query: { applicability: ['affected', 'unknown'], handling: TO_TRIAGE, kev: true } },
   { key: 'backlog', query: { backlog: true, resolved: false } },
 ]
 

@@ -9,9 +9,8 @@ import CveDrawer from '../../components/cve/CveDrawer'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from '../../components/cve/CveBadges'
 import { formatDay } from '../../components/cve/cve'
 
-// What is to be fixed: vulnerabilities acknowledged for remediation, and risks accepted or exceptions whose review
-// date has passed while they still apply. The overdue come first, then what CISA wants fixed soonest, then the most
-// severe. A vulnerability leaves by itself once no asset runs what it describes; `show` brings those back.
+// What is to be fixed: vulnerabilities assessed for remediation, and exceptions that have expired while they still
+// apply. The expired come first, then what CISA wants fixed soonest, then the most severe. A vulnerability leaves by itself once no asset runs what it describes; `show` brings those back.
 const DEFAULTS = { q: '', kev: '', show: '', limit: 50, offset: 0, cve: '' }
 
 const COLUMNS = [
@@ -33,8 +32,8 @@ const COLUMNS = [
     key: 'state', label: 'Decision',
     render: (state, row) => (
       <span className="inline-flex flex-col gap-0.5">
-        <StateBadge state={state} resolved={row.resolved} overdue={row.overdue} />
-        {state.review_by && <span className="text-[10px] text-subtle">review by {formatDay(state.review_by)}</span>}
+        <StateBadge handling={row.handling} state={state} resolved={row.resolved} expired={row.expired} />
+        {state.valid_until && <span className="text-[10px] text-subtle">valid until {formatDay(state.valid_until)}</span>}
       </span>
     ),
   },
@@ -75,7 +74,7 @@ export default function BacklogPage() {
     <div className="relative flex flex-col h-full overflow-hidden">
       <PageHeader
         title="Backlog"
-        description={`Vulnerabilities to fix, the overdue and exploited first${data ? ` · ${total}` : ''}`}
+        description={`Vulnerabilities to fix, the expired and exploited first${data ? ` · ${total}` : ''}`}
         actions={
           <label className="flex items-center gap-1.5 text-xs text-subtle cursor-pointer">
             <input

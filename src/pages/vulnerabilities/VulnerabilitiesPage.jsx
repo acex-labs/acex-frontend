@@ -9,12 +9,12 @@ import Pagination from '../../components/table/Pagination'
 import SyncCves from '../../components/cve/SyncCves'
 import CveDrawer from '../../components/cve/CveDrawer'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from '../../components/cve/CveBadges'
-import { APPLICABILITY, ASSESSMENT, STATUS, formatDay } from '../../components/cve/cve'
+import { APPLICABILITY, HANDLING, formatDay } from '../../components/cve/cve'
 
 // The vulnerabilities of the platforms the inventory runs, each worked out against it, to find the ones to act on and
 // record what was decided. Filters, order and the open CVE are kept in the address, so a view can be shared.
 const DEFAULTS = {
-  applicability: '', status: '', assessment: '', kev: '', resolved: '', q: '',
+  applicability: '', handling: '', kev: '', resolved: '', q: '',
   sort: 'applicability', order: 'asc', limit: 50, offset: 0, cve: '',
 }
 
@@ -36,7 +36,10 @@ const COLUMNS = [
     key: 'cvss_score', label: 'Severity', sortable: true,
     render: (score, row) => <SeverityBadge severity={row.base_severity} score={score} />,
   },
-  { key: 'state', label: 'Handling', render: (state, row) => <StateBadge state={state} resolved={row.resolved} overdue={row.overdue} /> },
+  {
+    key: 'state', label: 'Handling',
+    render: (state, row) => <StateBadge handling={row.handling} state={state} resolved={row.resolved} expired={row.expired} />,
+  },
   { key: 'published', label: 'Published', sortable: true, render: published => formatDay(published) },
   {
     key: 'description', label: 'Description',
@@ -105,9 +108,9 @@ function listParam(value, known) {
 export default function VulnerabilitiesPage() {
   const [params, setParams] = useQueryParams(DEFAULTS, { forget: ['cve'] })
   const applicability = useMemo(() => listParam(params.applicability, APPLICABILITY), [params.applicability])
-  const status = useMemo(() => listParam(params.status, STATUS), [params.status])
+  const handling = useMemo(() => listParam(params.handling, HANDLING), [params.handling])
   const { cve: openId, ...listParams } = params
-  const query = { ...listParams, applicability, status, assessment: listParam(params.assessment, ASSESSMENT) }
+  const query = { ...listParams, applicability, handling }
 
   const { data, isLoading, isError } = useQuery({
     queryKey: [...CVES_KEY, 'list', query],
@@ -118,10 +121,6 @@ export default function VulnerabilitiesPage() {
 
   const filters = [
     { key: 'q', label: 'Search CVEs…', search: true, hint: 'Matches the CVE ID and description.' },
-    {
-      key: 'assessment', label: 'Any assessment', width: '150px',
-      options: Object.entries(ASSESSMENT).map(([value, { label }]) => ({ value, label })),
-    },
     { key: 'kev', label: 'Exploited or not', width: '150px', options: [{ value: 'true', label: 'Exploited (CISA KEV)' }, { value: 'false', label: 'Not listed as exploited' }] },
     { key: 'resolved', label: 'Resolved or not', width: '140px', options: [{ value: 'true', label: 'Resolved' }, { value: 'false', label: 'Not resolved' }] },
   ]
@@ -144,16 +143,16 @@ export default function VulnerabilitiesPage() {
         />
         <ChipRow
           name="Handling"
-          values={STATUS}
-          selected={status}
-          counts={data?.status_counts}
-          onChange={next => setParams({ status: next.join(','), offset: 0 })}
+          values={HANDLING}
+          selected={handling}
+          counts={data?.handling_counts}
+          onChange={next => setParams({ handling: next.join(','), offset: 0 })}
         />
       </div>
 
       <TableToolbar
         filters={filters}
-        values={{ q: params.q, assessment: params.assessment, kev: params.kev, resolved: params.resolved }}
+        values={{ q: params.q, kev: params.kev, resolved: params.resolved }}
         onChange={vals => setParams({ ...vals, offset: 0 })}
       />
 

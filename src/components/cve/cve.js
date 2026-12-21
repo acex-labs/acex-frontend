@@ -22,20 +22,41 @@ export const APPLICABILITY = {
   },
 }
 
-// Where people are with a CVE.
-export const STATUS = {
-  new: { label: 'New', badge: 'bg-brand/10 text-brand' },
-  seen: { label: 'Seen', badge: 'bg-surface-hi text-content' },
-  acknowledged: { label: 'Acknowledged', badge: 'bg-ok/10 text-ok-ink' },
+// What can be decided about a CVE; each says what its rationale explains.
+export const ASSESSMENT = {
+  remediate: {
+    label: 'Remediate',
+    hint: 'To be fixed. Shown as resolved once nothing is affected any more.',
+    rationale: 'Planned action',
+  },
+  not_applicable: {
+    label: 'Not applicable',
+    hint: 'Affected on paper but not of concern, e.g. the feature is off or the device is shielded.',
+    rationale: 'Why it does not concern us',
+  },
+  exception: {
+    label: 'Exception',
+    hint: 'No action needed until a date. Needs the permission to grant exceptions.',
+    rationale: 'Why no action is needed',
+  },
 }
 
-// What was decided when a CVE was acknowledged.
-export const ASSESSMENT = {
-  remediate: { label: 'Remediate', hint: 'To be fixed. Shown as resolved once nothing is affected any more.' },
-  not_applicable: { label: 'Not applicable', hint: 'Matches on paper but does not concern us, e.g. the feature is not used.' },
-  risk_accepted: { label: 'Risk accepted', hint: 'A lasting decision to live with it.' },
-  exception: { label: 'Exception', hint: 'Knowingly left as it is for a limited time. Needs a review date.' },
+// Where a CVE is in its handling. Every CVE has exactly one: untriaged, updated since it was assessed, or its
+// assessment. Untriaged and updated are what is to be triaged.
+export const HANDLING = {
+  untriaged: { label: 'Untriaged', badge: 'bg-brand/10 text-brand', hint: 'Nothing decided yet.' },
+  updated: {
+    label: 'Updated',
+    badge: 'bg-warn/10 text-warn-ink',
+    hint: 'NVD changed the CVE after it was assessed. Look at the assessment again and save it.',
+  },
+  remediate: { label: 'Remediate', badge: 'bg-ok/10 text-ok-ink', hint: ASSESSMENT.remediate.hint },
+  not_applicable: { label: 'Not applicable', badge: 'bg-surface-hi text-content', hint: ASSESSMENT.not_applicable.hint },
+  exception: { label: 'Exception', badge: 'bg-surface-hi text-content', hint: ASSESSMENT.exception.hint },
 }
+
+// The handling values that are to be triaged.
+export const TO_TRIAGE = ['untriaged', 'updated']
 
 export const SEVERITY = {
   CRITICAL: 'bg-red-500/15 text-red-400',

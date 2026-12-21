@@ -6,7 +6,7 @@ import { CVES_KEY, fetchCve, fetchCveEvents, setCveState } from '../../api/cves'
 import { formatTime } from '../jobs/jobs'
 import { FormError } from '../ui/ApiError'
 import { ApplicabilityBadge, KevBadge, SeverityBadge, StateBadge } from './CveBadges'
-import { ASSESSMENT, STATUS, formatDay } from './cve'
+import { ASSESSMENT, formatDay } from './cve'
 
 const LABEL = 'block text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1'
 const INPUT = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content outline-none focus:border-brand/50'
@@ -29,55 +29,50 @@ function Fact({ label, children }) {
   )
 }
 
-// What was decided about the CVE, set as a whole. An assessment comes with acknowledging, and an exception needs a
-// date by which it is looked at again. Keyed by when the state last changed, so a change made elsewhere resets it.
+// The assessments that may be valid until a date: an exception must be, a decision that the CVE does not apply may.
+const DATED = { exception: true, not_applicable: false }
+
+// What was decided about the CVE, set as a whole. Every assessment has a rationale, and an exception a date it is
+// valid until. Keyed by when the state last changed, so a change made elsewhere resets it.
 function StateForm({ cve }) {
   const queryClient = useQueryClient()
   const [form, setForm] = useState(() => toForm(cve.state))
 
+  const dated = form.assessment in DATED
   const save = useMutation({
     mutationFn: () => setCveState(cve.id, {
-      status: form.status,
-      assessment: form.status === 'acknowledged' ? form.assessment || null : null,
-      review_by: form.status === 'acknowledged' ? form.review_by || null : null,
-      comment: form.comment || null,
+      assessment: form.assessment || null,
+      rationale: form.rationale.trim() || null,
+      valid_until: dated ? form.valid_until || null : null,
     }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: CVES_KEY }),
   })
 
-  const acknowledging = form.status === 'acknowledged'
-  const incomplete = acknowledging && (!form.assessment || (form.assessment === 'exception' && !form.review_by))
+  const assessment = ASSESSMENT[form.assessment]
+  const incomplete = assessment && (!form.rationale.trim() || (DATED[form.assessment] && !form.valid_until))
   const set = patch => setForm(f => ({ ...f, ...patch }))
 
   return (
     <form onSubmit={e => { e.preventDefault(); save.mutate() }} className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <label>
-          <span className={LABEL}>Status</span>
-          <select className={INPUT} value={form.status} onChange={e => set({ status: e.target.value })}>
-            {Object.entries(STATUS).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
+          <span className={LABEL}>Assessment</span>
+          <select className={INPUT} value={form.assessment} onChange={e => set({ assessment: e.target.value })}>
+            <option value="">Untriaged</option>
+            {Object.entries(ASSESSMENT).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </label>
-        {acknowledging && (
+        {dated && (
           <label>
-            <span className={LABEL}>Assessment</span>
-            <select className={INPUT} value={form.assessment} onChange={e => set({ assessment: e.target.value })}>
-              <option value="">Choose…</option>
-              {Object.entries(ASSESSMENT).map(([key, { label }]) => <option key={key} value={key}>{label}</option>)}
-            </select>
+            <span className={LABEL}>Valid until{DATED[form.assessment] ? '' : ' (optional)'}</span>
+            <input type="date" className={INPUT} value={form.valid_until} onChange={e => set({ valid_until: e.target.value })} />
           </label>
         )}
       </div>
-      {acknowledging && form.assessment && <p className="text-[11px] text-subtle">{ASSESSMENT[form.assessment].hint}</p>}
-      {acknowledging && (
-        <label className="block">
-          <span className={LABEL}>Review by{form.assessment === 'exception' ? '' : ' (optional)'}</span>
-          <input type="date" className={INPUT} value={form.review_by} onChange={e => set({ review_by: e.target.value })} />
-        </label>
-      )}
+      {assessment && <p className="text-[11px] text-subtle">{assessment.hint}</p>}
       <label className="block">
-        <span className={LABEL}>Comment</span>
-        <textarea rows={2} className={INPUT} value={form.comment} onChange={e => set({ comment: e.target.value })} />
+        <span className={LABEL}>{assessment ? assessment.rationale : 'Rationale (optional)'}</span>
+        <textarea rows={3} className={INPUT} value={form.rationale} onChange={e => set({ rationale: e.target.value })} />
       </label>
       <div className="flex items-center gap-3">
         <button
@@ -100,10 +95,9 @@ function StateForm({ cve }) {
 
 function toForm(state) {
   return {
-    status: state?.status ?? 'new',
     assessment: state?.assessment ?? '',
-    review_by: state?.review_by ?? '',
-    comment: state?.comment ?? '',
+    valid_until: state?.valid_until ?? '',
+    rationale: state?.rationale ?? '',
   }
 }
 
@@ -121,14 +115,21 @@ export default function CveDetail({ id }) {
         <ApplicabilityBadge applicability={cve.applicability} affected={cve.affected_assets} />
         <SeverityBadge severity={cve.base_severity} score={cve.cvss_score} />
         <KevBadge added={cve.kev_added} />
-        <StateBadge state={cve.state} resolved={cve.resolved} overdue={cve.overdue} />
+        <StateBadge handling={cve.handling} state={cve.state} resolved={cve.resolved} expired={cve.expired} />
       </div>
-      {cve.overdue && !cve.resolved && (
+      {cve.expired && !cve.resolved && (
         <div className="rounded border border-bad/30 bg-bad/5 p-3 text-xs text-content">
-          The review date {formatDay(cve.state.review_by)} has passed
-          {cve.backlog && cve.state.assessment !== 'remediate'
-            ? ', so this is in the backlog. Set a new date to extend the decision, or acknowledge it for remediation.'
+          The {ASSESSMENT[cve.state.assessment]?.label.toLowerCase() ?? 'decision'} was valid until{' '}
+          {formatDay(cve.state.valid_until)}
+          {cve.backlog
+            ? ', so this is in the backlog. Set a new date to extend it, or assess it for remediation.'
             : '. Review the decision and set a new date.'}
+        </div>
+      )}
+      {cve.handling === 'updated' && (
+        <div className="rounded border border-warn/30 bg-warn/5 p-3 text-xs text-content">
+          NVD changed this CVE after it was assessed; the history says what changed. Look at the assessment again and
+          save it, changed or not.
         </div>
       )}
       <p className="text-xs text-content leading-relaxed">{cve.description ?? 'No description.'}</p>

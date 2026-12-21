@@ -3,12 +3,12 @@ import { apiFetch } from './client.js'
 // The cache key of everything read about CVEs. A sync, or a person changing a CVE's state, invalidates it.
 export const CVES_KEY = ['cves']
 
-// A page of CVEs, each with whether it affects the inventory and what was decided about it. `applicability`, `status`
-// and `assessment` may be several. `applicability_counts` and `status_counts` say how many CVEs each value has among
+// A page of CVEs, each with whether it affects the inventory and what was decided about it. `applicability`, `handling`
+// and `assessment` may be several. `applicability_counts` and `handling_counts` say how many CVEs each value has among
 // those every other filter matches.
-export const fetchCves = ({ applicability = [], status = [], assessment = [], ...rest } = {}) => {
+export const fetchCves = ({ applicability = [], handling = [], assessment = [], ...rest } = {}) => {
   const qs = new URLSearchParams()
-  for (const [key, values] of Object.entries({ applicability, status, assessment })) {
+  for (const [key, values] of Object.entries({ applicability, handling, assessment })) {
     for (const value of values) qs.append(key, value)
   }
   for (const [k, v] of Object.entries(rest)) {
@@ -23,7 +23,7 @@ export const fetchCve = id => apiFetch(`/api/v1/cves/${id}`)
 // What happened to a CVE, the latest first.
 export const fetchCveEvents = id => apiFetch(`/api/v1/cves/${id}/events`)
 
-// The whole state, as a person sets it: { status, assessment, comment, review_by }.
+// The whole state, as a person sets it: { assessment, rationale, valid_until }; no assessment is untriaged.
 export const setCveState = (id, state) => apiFetch(`/api/v1/cves/${id}/state`, {
   method: 'PUT',
   body: JSON.stringify(state),

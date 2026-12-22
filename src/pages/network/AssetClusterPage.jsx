@@ -6,8 +6,9 @@ import {
   fetchAssetCluster,
   updateAssetCluster,
   deleteAssetCluster,
-  fetchAssets,
 } from '../../api/inventory'
+import AssetPicker from '../../components/assets/AssetPicker'
+import { FormError } from '../../components/ui/ApiError'
 import VendorIcon from '../../components/ui/VendorIcon'
 import { AuditFields } from '../../components/ui/AuditFields'
 
@@ -44,30 +45,33 @@ function DeleteConfirm({ onConfirm, onCancel, pending }) {
 function MembersCard({ cluster, clusterId }) {
   const queryClient = useQueryClient()
   const [adding, setAdding] = useState(false)
-  const [selectedAssetId, setSelectedAssetId] = useState('')
+  const [picked, setPicked] = useState([])
   const [confirmRemoveId, setConfirmRemoveId] = useState(null)
 
   const members = cluster.assets ?? []
   const memberIds = members.map(m => m.id)
 
-  const { data: unassignedData } = useQuery({
-    queryKey: ['assets-picker', 'unassigned'],
-    queryFn: () => fetchAssets({ assigned: false, limit: 200 }),
-    enabled: adding,
-  })
-  const available = unassignedData?.items ?? []
-
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['asset-cluster', String(clusterId)] })
     queryClient.invalidateQueries({ queryKey: ['asset-clusters'] })
+    queryClient.invalidateQueries({ queryKey: ['assets-picker'] })
+  }
+
+  const stopAdding = () => {
+    setAdding(false)
+    setPicked([])
   }
 
   const addMutation = useMutation({
     mutationFn: (assetId) => updateAssetCluster(clusterId, { asset_ids: [...memberIds, assetId] }),
     onSuccess: () => {
       invalidate()
-      setAdding(false)
-      setSelectedAssetId('')
+      stopAdding()
+    },
+    // The pick may have been taken meanwhile: refresh the list, and drop a pick the server refused.
+    onError: (error) => {
+      queryClient.invalidateQueries({ queryKey: ['assets-picker'] })
+      if (error.status === 409) setPicked([])
     },
   })
 
@@ -130,32 +134,18 @@ function MembersCard({ cluster, clusterId }) {
 
           {adding && (
             <div className="px-4 py-3 border-b border-edge/50 last:border-0 space-y-2">
-              <select
-                value={selectedAssetId}
-                onChange={e => setSelectedAssetId(e.target.value)}
-                autoFocus
-                className="w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content outline-none focus:border-brand/50 transition-colors"
-              >
-                <option value="">Select an asset…</option>
-                {available.map(a => (
-                  <option key={a.id} value={a.id}>
-                    {[a.vendor, a.hardware_model].filter(Boolean).join(' ')} {a.serial_number ? `(SN: ${a.serial_number})` : ''}
-                  </option>
-                ))}
-              </select>
-              {addMutation.isError && (
-                <div className="text-[11px] text-bad-ink">Failed to add asset.</div>
-              )}
+              <AssetPicker selected={picked} onChange={setPicked} multiple={false} autoFocus />
+              <FormError error={addMutation.error} fallback="Failed to add asset." className="text-[11px] text-bad-ink" />
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => addMutation.mutate(Number(selectedAssetId))}
-                  disabled={!selectedAssetId || addMutation.isPending}
+                  onClick={() => addMutation.mutate(picked[0].id)}
+                  disabled={picked.length === 0 || addMutation.isPending}
                   className="px-2.5 py-1 text-[11px] font-semibold bg-brand text-white rounded disabled:opacity-40 transition-opacity"
                 >
                   {addMutation.isPending ? 'Saving…' : 'Save'}
                 </button>
                 <button
-                  onClick={() => setAdding(false)}
+                  onClick={stopAdding}
                   className="px-2.5 py-1 text-[11px] text-subtle hover:text-content border border-edge rounded transition-colors"
                 >
                   Cancel
@@ -195,6 +185,7 @@ export default function AssetClusterPage() {
     mutationFn: () => deleteAssetCluster(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['asset-clusters'] })
+      queryClient.invalidateQueries({ queryKey: ['assets-picker'] })
       navigate('/network/assets')
     },
   })

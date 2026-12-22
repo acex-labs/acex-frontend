@@ -143,9 +143,10 @@ export const updateLogicalNode = (id, patch) =>
 export const deleteLogicalNode = (id) =>
   apiFetch(`/api/v1/inventory/logical_nodes/${id}`, { method: 'DELETE' })
 
-// `q` is one search text matched against serial, vendor, model and driver (NED id).
-export const fetchAssets = ({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, sort, order, limit = 50, offset = 0 } = {}) =>
-  apiFetch(`/api/v1/inventory/assets?${buildQs({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, sort, order, limit, offset })}`)
+// `q` is one search text matched against serial, vendor, model and driver (NED id). `assigned` is whether a node has
+// the asset, `clustered` whether it is a member of a cluster.
+export const fetchAssets = ({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, clustered, sort, order, limit = 50, offset = 0 } = {}) =>
+  apiFetch(`/api/v1/inventory/assets?${buildQs({ vendor, os, hardware_model, ned_id, serial_number, q, assigned, clustered, sort, order, limit, offset })}`)
 
 // The vendors, operating systems, models and drivers that assets have: what the asset list's filters can offer.
 export const fetchAssetFilterOptions = () =>

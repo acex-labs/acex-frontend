@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { useQuery, useMutation } from '@tanstack/react-query'
-import { X, Check } from 'lucide-react'
-import { fetchAssets, createAssetCluster } from '../../api/inventory'
-import VendorIcon from '../ui/VendorIcon'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { X } from 'lucide-react'
+import { createAssetCluster } from '../../api/inventory'
+import { FormError } from '../ui/ApiError'
+import AssetPicker from './AssetPicker'
 
 const INPUT_CLS = 'w-full bg-surface-hi border border-edge rounded px-2 py-1.5 text-xs text-content placeholder:text-subtle outline-none focus:border-brand/50 transition-colors'
 
@@ -20,30 +21,23 @@ function FormField({ label, required, children }) {
 export default function CreateAssetClusterModal({ onClose, onSuccess }) {
   const [name, setName] = useState('')
   const [nedId, setNedId] = useState('')
-  const [selectedIds, setSelectedIds] = useState(new Set())
+  const [selected, setSelected] = useState([])
+  const queryClient = useQueryClient()
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['assets-picker', 'unassigned'],
-    queryFn: () => fetchAssets({ assigned: false, limit: 200 }),
-  })
-  const assets = data?.items ?? []
-
-  const toggleId = (id) => setSelectedIds(prev => {
-    const next = new Set(prev)
-    next.has(id) ? next.delete(id) : next.add(id)
-    return next
-  })
+  // The picks leave the list of free assets, and a failed create may be because one was taken meanwhile.
+  const refreshPicker = () => queryClient.invalidateQueries({ queryKey: ['assets-picker'] })
 
   const mutation = useMutation({
     mutationFn: createAssetCluster,
-    onSuccess: (created) => { onSuccess(created); onClose() },
+    onSuccess: (created) => { refreshPicker(); onSuccess(created); onClose() },
+    onError: refreshPicker,
   })
 
   const submit = () => {
     mutation.mutate({
       name: name.trim(),
       ned_id: nedId.trim() || undefined,
-      asset_ids: Array.from(selectedIds),
+      asset_ids: selected.map(asset => asset.id),
     })
   }
 
@@ -79,38 +73,11 @@ export default function CreateAssetClusterModal({ onClose, onSuccess }) {
             />
           </FormField>
 
-          <FormField label={`Member assets (${selectedIds.size} selected)`}>
-            <div className="border border-edge rounded max-h-52 overflow-y-auto">
-              {isLoading ? (
-                <div className="px-3 py-3 text-xs text-subtle animate-pulse">Loading…</div>
-              ) : assets.length === 0 ? (
-                <div className="px-3 py-3 text-xs text-subtle">No unassigned assets available.</div>
-              ) : (
-                assets.map(asset => (
-                  <button
-                    key={asset.id}
-                    type="button"
-                    onClick={() => toggleId(asset.id)}
-                    className={[
-                      'w-full text-left px-3 py-2 border-b border-edge/50 last:border-0 flex items-center gap-2 transition-colors',
-                      selectedIds.has(asset.id) ? 'bg-brand/10' : 'hover:bg-surface-hi',
-                    ].join(' ')}
-                  >
-                    <VendorIcon vendor={asset.vendor} size={13} />
-                    <span className="text-xs text-content truncate flex-1">
-                      {[asset.vendor, asset.hardware_model].filter(Boolean).join(' ') || '—'}
-                      {asset.serial_number && <span className="text-subtle"> · SN: {asset.serial_number}</span>}
-                    </span>
-                    {selectedIds.has(asset.id) && <Check size={12} className="text-brand shrink-0" />}
-                  </button>
-                ))
-              )}
-            </div>
+          <FormField label={`Member assets (${selected.length} selected)`}>
+            <AssetPicker selected={selected} onChange={setSelected} />
           </FormField>
 
-          {mutation.isError && (
-            <p className="mt-2 text-[11px] text-bad-ink">Failed to create cluster.</p>
-          )}
+          <FormError error={mutation.error} fallback="Failed to create cluster." />
         </div>
 
         <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-edge shrink-0">

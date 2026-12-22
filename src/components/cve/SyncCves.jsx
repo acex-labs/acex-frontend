@@ -3,8 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { ChevronDown, RefreshCw } from 'lucide-react'
 import { CVES_KEY, fetchCveTargets, syncCves } from '../../api/cves'
-import { fetchJobs } from '../../api/workers'
+import { fetchJob, fetchJobs } from '../../api/workers'
 import JobStateBadge from '../jobs/JobStateBadge'
+import { formatTime } from '../jobs/jobs'
 import { timeAgo } from './cve'
 
 const SYNC_JOB_KEY = [...CVES_KEY, 'sync-job']
@@ -25,6 +26,14 @@ export default function SyncCves() {
   })
   const job = jobs?.items?.[0]
   const running = UNFINISHED.includes(job?.state)
+  const failed = job?.state === 'failed'
+
+  // The list leaves a job's error out, so it is read from the failed job itself.
+  const { data: failure } = useQuery({
+    queryKey: [...CVES_KEY, 'sync-failure', job?.id],
+    queryFn: () => fetchJob(job.id),
+    enabled: failed,
+  })
 
   const sync = useMutation({
     mutationFn: syncCves,
@@ -55,7 +64,16 @@ export default function SyncCves() {
         <ChevronDown size={12} />
       </button>
       {job && running && <JobStateBadge state={job.state} />}
-      {job?.state === 'failed' && !running && <span className="text-[11px] text-bad-ink">Last load failed</span>}
+      {failed && (
+        <button
+          type="button"
+          onClick={() => setOpen(o => !o)}
+          className="text-[11px] text-bad-ink hover:underline"
+          title={job.finished_at ? `Failed ${formatTime(job.finished_at)}` : undefined}
+        >
+          Last load failed{job.finished_at && ` ${timeAgo(job.finished_at)}`}
+        </button>
+      )}
       <button
         type="button"
         onClick={() => sync.mutate()}
@@ -69,6 +87,22 @@ export default function SyncCves() {
 
       {open && (
         <div className="absolute right-0 top-full mt-2 z-30 w-[28rem] rounded-lg border border-edge bg-surface shadow-xl p-3">
+          {failed && (
+            <div className="mb-3 rounded border border-bad/30 bg-bad/10 p-2 text-[11px]">
+              <p className="font-semibold text-bad-ink">
+                Last load failed{job.finished_at && ` ${formatTime(job.finished_at)}`}
+              </p>
+              {failure?.error && (
+                <pre className="mt-1 max-h-28 overflow-auto font-mono whitespace-pre-wrap break-all text-content">
+                  {failure.error}
+                </pre>
+              )}
+              <p className="mt-1 text-subtle">
+                {synced.some(Boolean) && 'Products it had finished keep their update time, in the table below. '}
+                <Link to={`/activity/jobs/${job.id}`} onClick={() => setOpen(false)} className="text-brand hover:underline">Open the job</Link>
+              </p>
+            </div>
+          )}
           <p className="text-[11px] text-subtle mb-2">
             CVEs are loaded from NVD for the operating systems the nodes run, and the products added under{' '}
             <Link to="/vulnerabilities/settings" onClick={() => setOpen(false)} className="text-brand hover:underline">Settings</Link>:

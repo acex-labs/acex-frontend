@@ -5,6 +5,7 @@ import {
   LogOut, UserCircle, Sun, Moon, Monitor,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
+import { usePermissions } from '../auth/usePermissions'
 import { useTheme } from '../context/ThemeContext'
 import { activeModules } from '../modules'
 import { useQuery } from '@tanstack/react-query'
@@ -50,6 +51,7 @@ export default function Sidebar({ collapsed, onToggle }) {
   // The pages that are only there for some: an older backend answers 404 and they stay hidden.
   const usage = useQuery({ queryKey: ['audit-usage-access'], queryFn: fetchUsageAccess, retry: false, staleTime: 300_000 })
   const offered = { usage: usage.data?.available === true }
+  const { can } = usePermissions()
 
   const findActiveSection = () =>
     modules.find(m =>
@@ -125,7 +127,7 @@ export default function Sidebar({ collapsed, onToggle }) {
 
               <div className="overflow-hidden transition-all duration-200 ease-in-out" style={{ maxHeight: isOpen ? '600px' : '0' }}>
                 <div className="space-y-0.5 pt-0.5">
-                  {m.nav?.filter(item => !item.needs || offered[item.needs]).map(({ needs: _needs, ...item }) => (
+                  {m.nav?.filter(item => (!item.needs || offered[item.needs]) && (!item.permission || can(item.permission))).map(({ needs: _needs, permission: _permission, ...item }) => (
                     <NavItem key={item.to} {...item} collapsed={collapsed} />
                   ))}
                 </div>

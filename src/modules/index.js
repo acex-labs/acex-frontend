@@ -26,8 +26,9 @@ import { hasService }       from '../services'
  *   icon:      LucideIcon      — section icon
  *   requires?: string          — a service from GET /api/v1/services; the module
  *                                is only shown when ACEX lists it (see services.js)
- *   nav:    [{ to, text, icon, needs? }]
+ *   nav:    [{ to, text, icon, needs?, permission? }]
  *            needs = string       (shown only when the sidebar finds it offered, such as 'usage')
+ *            permission = string  (shown only to those who may do what it allows, such as 'ai.agents.read')
  *   routes: [{ path, load?, placeholder? }]
  *            load = () => import('...')   (code-split page)
  *            placeholder = string         (renders a "Coming soon" stub)

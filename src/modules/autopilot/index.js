@@ -5,11 +5,11 @@ export const AutopilotModule = {
   label: 'Autopilot',
   icon: Bot,
   nav: [
-    { to: '/autopilot/ai-ops',  text: 'AI Ops',  icon: Sparkles },
-    { to: '/autopilot/agents',  text: 'Agents',  icon: Bot },
+    { to: '/autopilot/ai-ops',  text: 'AI Ops',     icon: Sparkles },
+    { to: '/autopilot/agents',  text: 'AI agents',  icon: Bot, permission: 'ai.agents.read' },
   ],
   routes: [
-    { path: '/autopilot/ai-ops', placeholder: 'AI Ops' },
-    { path: '/autopilot/agents', placeholder: 'Agents' },
+    { path: '/autopilot/ai-ops',      placeholder: 'AI Ops' },
+    { path: '/autopilot/agents/:id?', load: () => import('../../pages/autopilot/AiAgentsPage') },
   ],
 }

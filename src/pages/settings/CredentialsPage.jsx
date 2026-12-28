@@ -58,6 +58,14 @@ const CRED_TYPES = {
       { name: 'passphrase', sensitive: true },
     ],
   },
+  oauth_client: {
+    label: 'OAuth Client',
+    color: 'cyan',
+    fields: [
+      { name: 'client_id', sensitive: false },
+      { name: 'client_secret', sensitive: true },
+    ],
+  },
 }
 
 const BADGE = {
@@ -67,6 +75,7 @@ const BADGE = {
   green:   'bg-green-500/10 text-green-400',
   emerald: 'bg-emerald-500/10 text-emerald-400',
   amber:   'bg-amber-500/10 text-amber-400',
+  cyan:    'bg-cyan-500/10 text-cyan-400',
 }
 
 function TypeBadge({ type }) {

@@ -4,6 +4,7 @@ import { Pencil, Trash2, X } from 'lucide-react'
 import { deleteAiAgent } from '../../api/aiAgents'
 import { AuditSummary } from '../ui/AuditFields'
 import { FormError } from '../ui/ApiError'
+import AgentAvatar from './AgentAvatar'
 import { IdentityTab, ModelsTab, PersonaTab, RunsTab } from './AgentTabs'
 import { AGENT_TABS, BTN_CLS, READ_ONLY_HINT, identityStatus } from './agent'
 
@@ -31,14 +32,17 @@ export default function AgentDetail({ agent, tab, onTab, canWrite, onClose, onEd
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <div className="flex items-start justify-between gap-3 px-6 py-3 border-b border-edge shrink-0">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-content truncate">{agent.name}</h2>
-            <EnabledBadge enabled={agent.enabled} />
-            <IdentityBadge agent={agent} />
+        <div className="min-w-0 flex items-start gap-3">
+          <AgentAvatar seed={agent.id} name={agent.name} size="md" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-content truncate">{agent.name}</h2>
+              <EnabledBadge enabled={agent.enabled} />
+              <IdentityBadge agent={agent} />
+            </div>
+            {agent.description && <p className="text-xs text-subtle mt-0.5">{agent.description}</p>}
+            <AuditSummary item={agent} className="mt-1" />
           </div>
-          {agent.description && <p className="text-xs text-subtle mt-0.5">{agent.description}</p>}
-          <AuditSummary item={agent} className="mt-1" />
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {canWrite && (

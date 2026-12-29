@@ -76,6 +76,16 @@
   --cmp-accepted:   #3987E5;
   --cmp-unmeasured: #4B5160;
 
+  /* Faces of AI agents: hues apart from the states (no green, amber or red), so that an avatar never reads as one. */
+  --avatar-1: #5B9DF5;
+  --avatar-2: #9A86F7;
+  --avatar-3: #C17CF0;
+  --avatar-4: #E479BE;
+  --avatar-5: #EE8A6C;
+  --avatar-6: #3DB8D3;
+  --avatar-7: #8FA3BF;
+  --avatar-8: #B4899C;
+
   /* The site map's basemap: land a step above the water, borders and names recessive. */
   --map-land:    #23272F;
   --map-water:   #15181E;
@@ -104,6 +114,15 @@
 
   --cmp-accepted:   #2A78D6;
   --cmp-unmeasured: #C3C2B7;
+
+  --avatar-1: #2563D9;
+  --avatar-2: #6D52E0;
+  --avatar-3: #9333C9;
+  --avatar-4: #C02A8E;
+  --avatar-5: #C8532F;
+  --avatar-6: #0E8AA6;
+  --avatar-7: #55697F;
+  --avatar-8: #8C5A70;
 
   --status-ok:        #13997F;
   --status-warn:      #C98112;

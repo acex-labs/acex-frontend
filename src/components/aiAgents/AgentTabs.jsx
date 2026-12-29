@@ -5,6 +5,7 @@ import { updateAiAgent, verifyAiAgent } from '../../api/aiAgents'
 import { FormError } from '../ui/ApiError'
 import { Age } from '../config/ConfigSync'
 import { formatDateTime } from '../../time/time'
+import GeneralPromptPreview from '../ai/GeneralPromptPreview'
 import { ChainEditor, LimitsFields } from './ModelChainEditor'
 import {
   BTN_CLS, INPUT_CLS, LIMITS, PRIMARY_CLS, READ_ONLY_HINT,
@@ -54,6 +55,7 @@ export function PersonaTab({ agent, canWrite, onSaved }) {
         </p>
         <SaveButtons dirty={dirty} mutation={save} onReset={() => setPrompt(agent.system_prompt ?? '')} />
       </div>
+      <GeneralPromptPreview title="What the agent is told before its persona" withOrganization />
       <textarea
         value={prompt}
         onChange={e => setPrompt(e.target.value)}

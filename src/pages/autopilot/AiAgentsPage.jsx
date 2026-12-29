@@ -7,6 +7,7 @@ import { apiErrorMessage } from '../../api/apiError'
 import { usePermissions } from '../../auth/usePermissions'
 import PageHeader from '../../components/ui/PageHeader'
 import AgentDetail, { EnabledBadge, IdentityBadge } from '../../components/aiAgents/AgentDetail'
+import AgentAvatar from '../../components/aiAgents/AgentAvatar'
 import AgentFormModal from '../../components/aiAgents/AgentFormModal'
 import { AGENT_TABS, PRIMARY_CLS, WRITE_PERMISSION, chainText, chainTitle, identityStatus } from '../../components/aiAgents/agent'
 
@@ -79,7 +80,9 @@ export default function AiAgentsPage() {
                         selectedId === agent.id ? 'bg-brand/5' : 'hover:bg-surface-hi',
                       ].join(' ')}
                     >
-                      <td className="px-4 py-2 pl-6 text-content font-medium whitespace-nowrap">{agent.name}</td>
+                      <td className="px-4 py-2 pl-6 text-content font-medium whitespace-nowrap">
+                        <span className="inline-flex items-center gap-2"><AgentAvatar seed={agent.id} name={agent.name} size="sm" />{agent.name}</span>
+                      </td>
                       <td className="px-4 py-2 text-subtle max-w-0 w-[30%]"><div className="truncate" title={agent.description}>{agent.description || '—'}</div></td>
                       <td className="px-4 py-2"><EnabledBadge enabled={agent.enabled} /></td>
                       <td className="px-4 py-2 max-w-0 w-[25%]">

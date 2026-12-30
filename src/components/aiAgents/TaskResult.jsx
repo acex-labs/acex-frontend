@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { FileDown, Loader2 } from 'lucide-react'
-import { fetchAiRunEvents } from '../../api/aiRuns'
+import { fetchAiRunEvents, fetchAllAiRunEvents } from '../../api/aiRuns'
+import { fetchNode } from '../../api/inventory'
 import { BTN_CLS } from './agent'
 import { NodeLink } from './NodeName'
 import PrintReport from './PrintReport'
@@ -103,9 +104,36 @@ function Entities({ entities }) {
 }
 
 // What came of the task: its report, worst finding first; why it failed or stopped; or that it is still going.
+// The ids of the nodes a print of the task names: in its findings, in what it looked at and in its tool calls.
+function nodeIdsOf(task, entries) {
+  const ids = [
+    ...(task.report?.findings ?? []).flatMap(f => f.nodes),
+    ...(task.entities ?? []).filter(e => e.kind === 'node' && /^\d+$/.test(e.ref)).map(e => e.ref),
+    ...entries.filter(e => e.kind === 'assistant').flatMap(e => e.data.tool_calls ?? [])
+      .flatMap(call => [call.arguments?.node_id, call.arguments?.node_ids].flat()),
+  ]
+  return [...new Set(ids.filter(id => id != null && /^\d+$/.test(String(id))).map(String))]
+}
+
 export default function TaskResult({ task, onTranscript }) {
-  const [printing, setPrinting] = useState(false)
-  const printed = useCallback(() => setPrinting(false), [])
+  const queryClient = useQueryClient()
+  const [print, setPrint] = useState(null) // 'preparing' | { entries } | null
+  const [printError, setPrintError] = useState(null)
+  const printed = useCallback(() => setPrint(null), [])
+  // The whole transcript and the hostnames it names, read before the page is printed.
+  const preparePrint = async () => {
+    setPrint('preparing')
+    setPrintError(null)
+    try {
+      const entries = await fetchAllAiRunEvents(task.id)
+      await Promise.all(nodeIdsOf(task, entries).map(id =>
+        queryClient.fetchQuery({ queryKey: ['node', id], queryFn: () => fetchNode(id), staleTime: 300_000 }).catch(() => null)))
+      setPrint({ entries })
+    } catch (e) {
+      setPrint(null)
+      setPrintError(e)
+    }
+  }
   const state = TASK_STATES[task.state]?.label ?? task.state
   let outcome
   if (task.report) outcome = <Report report={task.report} />
@@ -135,14 +163,15 @@ export default function TaskResult({ task, onTranscript }) {
     <div className="max-w-4xl space-y-4">
       {!isLive(task) && (
         <div className="flex justify-end -mb-2">
-          <button onClick={() => setPrinting(true)} disabled={printing} title="Print the report or save it as PDF" className={BTN_CLS}>
-            <FileDown size={11} /> Download PDF
+          {printError && <span className="mr-2 self-center text-[11px] text-bad-ink">The transcript could not be read (HTTP {printError.status ?? '?'}).</span>}
+          <button onClick={preparePrint} disabled={print != null} title="Print the report and how the agent worked, or save it as PDF" className={BTN_CLS}>
+            {print === 'preparing' ? <Loader2 size={11} className="animate-spin" /> : <FileDown size={11} />} Download PDF
           </button>
         </div>
       )}
       {outcome}
       <Entities entities={task.entities ?? []} />
-      {printing && <PrintReport task={task} onDone={printed} />}
+      {print?.entries && <PrintReport task={task} entries={print.entries} onDone={printed} />}
     </div>
   )
 }

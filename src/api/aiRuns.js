@@ -25,6 +25,16 @@ export const fetchAiRun = (id) => apiFetch(`${BASE}/${id}`)
 export const fetchAiRunEvents = (id, { after = 0, limit = 1000 } = {}) =>
   apiFetch(`${BASE}/${id}/events?after=${after}&limit=${limit}`)
 
+/** The run's whole transcript, read a page at a time. */
+export async function fetchAllAiRunEvents(id, pageSize = 1000) {
+  const entries = []
+  for (;;) {
+    const page = await fetchAiRunEvents(id, { after: entries.at(-1)?.seq ?? 0, limit: pageSize })
+    entries.push(...page)
+    if (page.length < pageSize) return entries
+  }
+}
+
 /** Stop a run between its steps. */
 export const cancelAiRun = (id) => apiFetch(`${BASE}/${id}/cancel`, { method: 'POST' })
 

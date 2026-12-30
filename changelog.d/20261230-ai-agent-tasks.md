@@ -16,7 +16,9 @@ says why. **Transcript** shows what the agent was told, its plan and each tool
 call with what the call returned, live while the agent works. The task opens on
 Transcript while it runs and on Result once it is done. Nodes show by their
 hostnames. **Download PDF** on Result prints the report, or saves it as PDF,
-without the transcript. A task still going can be cancelled.
+with what the agent did: its plan, each tool call in order with the nodes it
+named and how it went, and the agent's notes between them. An appendix shows
+what each tool returned, cut to 40 lines. A task still going can be cancelled.
 
 Seeing tasks needs `ai.agents.runs.read`, and everyone with it sees every
 agent's tasks. Assigning and cancelling them needs `ai.agents.run`.

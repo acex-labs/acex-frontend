@@ -12,7 +12,7 @@ import {
 
 const FIELDS = ['name', 'description', 'client_id', 'client_secret', 'system_prompt', 'models', ...LIMITS.map(l => l.key)]
 
-function Modal({ title, wide, onClose, footer, children }) {
+export function Modal({ title, wide, onClose, footer, children }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className={`bg-canvas border border-edge rounded-lg shadow-xl w-full ${wide ? 'max-w-2xl' : 'max-w-md'} mx-4 flex flex-col max-h-[90vh]`}>

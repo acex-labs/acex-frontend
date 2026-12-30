@@ -9,13 +9,15 @@ import PageHeader from '../../components/ui/PageHeader'
 import AgentDetail, { EnabledBadge, IdentityBadge } from '../../components/aiAgents/AgentDetail'
 import AgentAvatar from '../../components/aiAgents/AgentAvatar'
 import AgentFormModal from '../../components/aiAgents/AgentFormModal'
+import AssignTaskModal from '../../components/aiAgents/AssignTaskModal'
+import { READ_PERMISSION, RUN_PERMISSION } from '../../components/aiAgents/tasks'
 import { AGENT_TABS, PRIMARY_CLS, WRITE_PERMISSION, chainText, chainTitle, identityStatus } from '../../components/aiAgents/agent'
 
 const BASE = '/autopilot/agents'
 const COLUMNS = ['Name', 'Description', 'Enabled', 'Models', 'Identity']
 
 // The AI agents: all of them in a list that keeps its height, and the one that is open below it. The open agent and
-// its tab are in the address: /autopilot/agents/<id>?tab=identity
+// its tab are in the address: /autopilot/agents/<id>?tab=identity, and the open task: ?tab=tasks&task=<id>
 export default function AiAgentsPage() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -23,10 +25,13 @@ export default function AiAgentsPage() {
   const [params, setParams] = useSearchParams()
   const tab = AGENT_TABS.some(t => t.key === params.get('tab')) ? params.get('tab') : 'persona'
   const selectedId = id ? Number(id) : null
-  const [modal, setModal] = useState(null) // 'create' | 'edit' | null
+  const selectedTask = params.get('task') ? Number(params.get('task')) : null
+  const [modal, setModal] = useState(null) // 'create' | 'edit' | 'assign' | null
 
   const { can } = usePermissions()
   const canWrite = can(WRITE_PERMISSION)
+  const canRun = can(RUN_PERMISSION)
+  const canReadTasks = can(READ_PERMISSION)
 
   const { data: agents = [], isLoading, error } = useQuery({ queryKey: ['ai-agents'], queryFn: fetchAiAgents })
   const selected = agents.find(a => a.id === selectedId) ?? null
@@ -115,6 +120,11 @@ export default function AiAgentsPage() {
           tab={tab}
           onTab={key => setParams(key === 'persona' ? {} : { tab: key })}
           canWrite={canWrite}
+          canRun={canRun}
+          canReadTasks={canReadTasks}
+          selectedTask={selectedTask}
+          onSelectTask={task => setParams(task == null ? { tab: 'tasks' } : { tab: 'tasks', task: String(task) })}
+          onAssign={() => setModal('assign')}
           onClose={() => open(null)}
           onEdit={() => setModal('edit')}
           onSaved={saved}
@@ -130,7 +140,18 @@ export default function AiAgentsPage() {
         <p className="px-6 py-6 text-xs text-subtle">There is no AI agent {id}: it may have been deleted.</p>
       )}
 
-      {modal && (
+      {modal === 'assign' && selected && (
+        <AssignTaskModal
+          agent={selected}
+          onClose={() => setModal(null)}
+          onAssigned={task => {
+            setModal(null)
+            queryClient.invalidateQueries({ queryKey: ['ai-runs'] })
+            navigate(`${BASE}/${selected.id}?tab=tasks&task=${task.id}`)
+          }}
+        />
+      )}
+      {(modal === 'create' || modal === 'edit') && (
         <AgentFormModal
           agent={modal === 'edit' ? selected : null}
           onClose={() => setModal(null)}

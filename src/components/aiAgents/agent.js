@@ -21,7 +21,7 @@ export const AGENT_TABS = [
   { key: 'persona', label: 'Persona' },
   { key: 'models', label: 'Model & limits' },
   { key: 'identity', label: 'Identity' },
-  { key: 'runs', label: 'Runs' },
+  { key: 'tasks', label: 'Tasks' },
 ]
 
 export const EMPTY_LEVEL = { provider: '', model: '', reasoning_effort: null }

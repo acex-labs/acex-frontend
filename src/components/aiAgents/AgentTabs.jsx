@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { CalendarClock, CheckCircle2, ShieldCheck, XCircle } from 'lucide-react'
+import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react'
 import { updateAiAgent, verifyAiAgent } from '../../api/aiAgents'
 import { FormError } from '../ui/ApiError'
 import { Age } from '../config/ConfigSync'
 import { formatDateTime } from '../../time/time'
 import GeneralPromptPreview from '../ai/GeneralPromptPreview'
 import { ChainEditor, LimitsFields } from './ModelChainEditor'
+import TaskBrowser from './TaskBrowser'
 import {
   BTN_CLS, INPUT_CLS, LIMITS, PRIMARY_CLS, READ_ONLY_HINT,
   chainComplete, cleanChain, identityStatus, limitValid, limitValue, limitsForm,
@@ -271,14 +272,15 @@ export function IdentityTab({ agent, canWrite, onSaved, onVerified }) {
   )
 }
 
-export function RunsTab() {
+// The tasks the agent has been given, and the open one with its report and transcript.
+export function TasksTab({ agent, canRun, selectedTask, onSelectTask }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center gap-2 text-center">
-      <CalendarClock size={20} className="text-subtle" />
-      <p className="text-xs text-content">No runs yet.</p>
-      <p className="text-[11px] text-subtle max-w-sm">
-        Runs come with routines: schedules that start the agent on a task. Each run will be listed here with what it did.
-      </p>
-    </div>
+    <TaskBrowser
+      agentId={agent.id}
+      selectedId={selectedTask}
+      onSelect={onSelectTask}
+      canRun={canRun}
+      empty={canRun ? 'No tasks yet. Assign one to see how the agent works on it.' : 'No tasks yet.'}
+    />
   )
 }

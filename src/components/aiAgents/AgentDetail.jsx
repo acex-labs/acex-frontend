@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Pencil, Trash2, X } from 'lucide-react'
+import { Pencil, Send, Trash2, X } from 'lucide-react'
 import { deleteAiAgent } from '../../api/aiAgents'
 import { AuditSummary } from '../ui/AuditFields'
 import { FormError } from '../ui/ApiError'
 import AgentAvatar from './AgentAvatar'
-import { IdentityTab, ModelsTab, PersonaTab, RunsTab } from './AgentTabs'
+import { IdentityTab, ModelsTab, PersonaTab, TasksTab } from './AgentTabs'
 import { AGENT_TABS, BTN_CLS, READ_ONLY_HINT, identityStatus } from './agent'
 
 function Badge({ cls, title, children }) {
@@ -23,11 +23,15 @@ export function IdentityBadge({ agent }) {
   return <Badge cls={status.cls} title={status.reason ?? undefined}>{status.label}</Badge>
 }
 
-// One agent: its name and state on top, and what it is made of on tabs.
-export default function AgentDetail({ agent, tab, onTab, canWrite, onClose, onEdit, onSaved, onDeleted, onVerified }) {
+// One agent: its name and state on top, and what it is made of and the tasks it was given on tabs.
+export default function AgentDetail({
+  agent, tab, onTab, canWrite, canRun, canReadTasks, selectedTask, onSelectTask, onAssign,
+  onClose, onEdit, onSaved, onDeleted, onVerified,
+}) {
   const [confirming, setConfirming] = useState(false)
   const remove = useMutation({ mutationFn: () => deleteAiAgent(agent.id), onSuccess: onDeleted })
   const props = { agent, canWrite, onSaved }
+  const tabs = AGENT_TABS.filter(t => t.key !== 'tasks' || canReadTasks)
 
   return (
     <div className="flex-1 min-h-0 flex flex-col">
@@ -45,6 +49,16 @@ export default function AgentDetail({ agent, tab, onTab, canWrite, onClose, onEd
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          {canRun && (
+            <button
+              onClick={onAssign}
+              disabled={!agent.enabled}
+              title={agent.enabled ? 'Give the agent a task to work on now' : 'The agent is disabled.'}
+              className={BTN_CLS}
+            >
+              <Send size={11} /> Assign task
+            </button>
+          )}
           {canWrite && (
             confirming ? (
               <>
@@ -74,7 +88,7 @@ export default function AgentDetail({ agent, tab, onTab, canWrite, onClose, onEd
       <FormError error={remove.error} fallback="The agent could not be deleted." className="px-6 pt-2 text-[11px] text-bad-ink" />
 
       <div className="flex border-b border-edge px-4 shrink-0">
-        {AGENT_TABS.map(({ key, label }) => (
+        {tabs.map(({ key, label }) => (
           <button
             key={key}
             onClick={() => onTab(key)}
@@ -92,7 +106,9 @@ export default function AgentDetail({ agent, tab, onTab, canWrite, onClose, onEd
         {tab === 'persona' && <PersonaTab key={agent.id} {...props} />}
         {tab === 'models' && <ModelsTab key={agent.id} {...props} />}
         {tab === 'identity' && <IdentityTab key={agent.id} {...props} onVerified={onVerified} />}
-        {tab === 'runs' && <RunsTab />}
+        {tab === 'tasks' && canReadTasks && (
+          <TasksTab key={agent.id} agent={agent} canRun={canRun} selectedTask={selectedTask} onSelectTask={onSelectTask} />
+        )}
       </div>
     </div>
   )

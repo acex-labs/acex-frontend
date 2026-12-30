@@ -5,7 +5,7 @@ import { ChevronDown, RefreshCw } from 'lucide-react'
 import { CVES_KEY, fetchCveTargets, syncCves } from '../../api/cves'
 import { fetchJob, fetchJobs } from '../../api/workers'
 import JobStateBadge from '../jobs/JobStateBadge'
-import { formatTime } from '../jobs/jobs'
+import { formatDateTime } from '../../time/time'
 import { timeAgo } from './cve'
 
 const SYNC_JOB_KEY = [...CVES_KEY, 'sync-job']
@@ -69,7 +69,7 @@ export default function SyncCves() {
           type="button"
           onClick={() => setOpen(o => !o)}
           className="text-[11px] text-bad-ink hover:underline"
-          title={job.finished_at ? `Failed ${formatTime(job.finished_at)}` : undefined}
+          title={job.finished_at ? `Failed ${formatDateTime(job.finished_at)}` : undefined}
         >
           Last load failed{job.finished_at && ` ${timeAgo(job.finished_at)}`}
         </button>
@@ -90,7 +90,7 @@ export default function SyncCves() {
           {failed && (
             <div className="mb-3 rounded border border-bad/30 bg-bad/10 p-2 text-[11px]">
               <p className="font-semibold text-bad-ink">
-                Last load failed{job.finished_at && ` ${formatTime(job.finished_at)}`}
+                Last load failed{job.finished_at && ` ${formatDateTime(job.finished_at)}`}
               </p>
               {failure?.error && (
                 <pre className="mt-1 max-h-28 overflow-auto font-mono whitespace-pre-wrap break-all text-content">

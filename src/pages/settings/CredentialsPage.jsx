@@ -8,6 +8,7 @@ import {
   updateCredential,
   deleteCredential,
 } from '../../api/inventory'
+import { apiErrorMessage } from '../../api/apiError'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import PageHeader from '../../components/ui/PageHeader'
 import TableToolbar from '../../components/table/TableToolbar'
@@ -183,6 +184,7 @@ function CreateModal({ onClose, onSuccess }) {
     const payload = { name: name.trim(), credential_type: credType, source }
     if (source === 'vault') {
       payload.vault_path = vaultPath.trim()
+      payload.fields = {}
     } else {
       payload.fields = Object.fromEntries(
         Object.entries(fieldValues).filter(([, v]) => v !== '')
@@ -202,7 +204,7 @@ function CreateModal({ onClose, onSuccess }) {
           </button>
           <button
             onClick={submit}
-            disabled={!name.trim() || mutation.isPending}
+            disabled={!name.trim() || (source === 'vault' && !vaultPath.trim()) || mutation.isPending}
             className="px-3 py-1 rounded text-xs bg-brand text-white font-semibold disabled:opacity-40 transition-opacity"
           >
             {mutation.isPending ? 'Creating…' : 'Create'}
@@ -255,7 +257,7 @@ function CreateModal({ onClose, onSuccess }) {
       )}
 
       {mutation.isError && (
-        <p className="mt-2 text-[11px] text-bad-ink">Failed to create credential.</p>
+        <p className="mt-2 text-[11px] text-bad-ink">{apiErrorMessage(mutation.error, 'Failed to create credential.')}</p>
       )}
     </Modal>
   )

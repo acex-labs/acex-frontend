@@ -1,13 +1,11 @@
-import { ShieldCheck, ScrollText, Gauge, PackageCheck } from 'lucide-react'
+import { ScrollText, Gauge, PackageCheck } from 'lucide-react'
 
 export const ComplianceModule = {
   id: 'compliance',
-  label: 'Compliance',
-  icon: ShieldCheck,
   nav: [
-    { to: '/compliance/overview', text: 'Overview', icon: Gauge },
-    { to: '/compliance/software', text: 'Software', icon: PackageCheck },
-    { to: '/compliance/policies', text: 'Policies', icon: ScrollText },
+    { to: '/compliance/overview', text: 'Overview', icon: Gauge,        section: 'policy' },
+    { to: '/compliance/policies', text: 'Policies', icon: ScrollText,   section: 'policy' },
+    { to: '/compliance/software', text: 'Software', icon: PackageCheck, section: 'policy' },
   ],
   routes: [
     { path: '/compliance/overview', load: () => import('../../pages/compliance/OverviewPage') },

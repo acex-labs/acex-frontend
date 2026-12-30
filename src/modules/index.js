@@ -12,7 +12,7 @@ import { SamruaiModule }    from './samruai'
 import { hasService }       from '../services'
 
 /**
- * All registered modules in display order.
+ * All registered modules. Their order is the order of their links within a section.
  *
  * To add a new vertical (e.g. HydroModule):
  *   1. Create src/modules/hydro/index.js following the same shape
@@ -22,13 +22,9 @@ import { hasService }       from '../services'
  * Module shape:
  * {
  *   id:        string          — unique identifier
- *   label:     string          — sidebar section heading
- *   icon:      LucideIcon      — section icon
  *   requires?: string          — a service from GET /api/v1/services; the module
  *                                is only shown when ACEX lists it (see services.js)
- *   nav:    [{ to, text, icon, needs?, permission? }]
- *            needs = string       (shown only when the sidebar finds it offered, such as 'usage')
- *            permission = string  (shown only to those who may do what it allows, such as 'ai.agents.read')
+ *   nav:    [nav item]         — links, each in a section (see navigation.js)
  *   routes: [{ path, load?, placeholder? }]
  *            load = () => import('...')   (code-split page)
  *            placeholder = string         (renders a "Coming soon" stub)

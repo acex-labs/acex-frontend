@@ -1,38 +1,39 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, ChevronDown, Menu, PanelLeftClose,
-  LogOut, UserCircle, Sun, Moon, Monitor,
+  LogOut, UserCircle, Sun, Moon, Monitor, Settings, Sparkles, Info,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthContext'
-import { usePermissions } from '../auth/usePermissions'
 import { useTheme } from '../context/ThemeContext'
 import { activeModules } from '../modules'
-import { useQuery } from '@tanstack/react-query'
-import { fetchUsageAccess } from '../api/audit'
+import { Navigation, useNavAccess } from '../modules/navigation'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
-import MergeRequestsMenu from './mergeRequests/MergeRequestsMenu'
-// For the navigation items in the sidebar, ex. nodes, sites etc under network
-function NavItem({ to, text, icon: Icon, end, collapsed, textSize = '12px' }) {
+import MergeRequestsBadge from './mergeRequests/MergeRequestsBadge'
+
+// The counts a nav item can show next to it, by its `badge`.
+const BADGES = { mergeRequests: MergeRequestsBadge }
+
+const MENU_ITEM_CLS = 'flex items-center gap-2 px-2 py-1.5 rounded text-[12px] text-content outline-none data-[highlighted]:bg-surface-hi'
+
+// A link in the sidebar, such as Nodes under Inventory; active on any page it leads to, its tabs' included.
+function NavItem({ to, text, icon: Icon, active, badge, collapsed, indent = true, textSize = '12px' }) {
+  const Badge = BADGES[badge]
   return (
-    <NavLink
+    <Link
       to={to}
-      end={end}
       title={collapsed ? text : undefined}
       style={{ fontSize: textSize }}
-      className={({ isActive }) =>
-        [
-          'flex items-center gap-2 w-full py-1 rounded transition-colors duration-150',
-          collapsed ? 'justify-center px-0' : 'pl-5 pr-2',
-          isActive
-            ? 'text-brand bg-brand/10'
-            : 'text-subtle hover:text-content hover:bg-surface-hi',
-        ].join(' ')
-      }
+      className={[
+        'relative flex items-center gap-2 w-full py-1 rounded transition-colors duration-150',
+        collapsed ? 'justify-center px-0' : indent ? 'pl-5 pr-2' : 'pl-3 pr-2',
+        active ? 'text-brand bg-brand/10' : 'text-subtle hover:text-content hover:bg-surface-hi',
+      ].join(' ')}
     >
       <Icon size={13} className="shrink-0" />
       {!collapsed && <span>{text}</span>}
-    </NavLink>
+      {Badge && <Badge collapsed={collapsed} />}
+    </Link>
   )
 }
 
@@ -46,28 +47,19 @@ export default function Sidebar({ collapsed, onToggle }) {
     [profile?.given_name, profile?.family_name].filter(Boolean).join(' ') || profile?.name || null
   const email = profile?.email || null
 
-  const modules = activeModules()
+  const access = useNavAccess()
+  const items = Navigation.items(activeModules()).filter(item => access.visible(item))
+  const isActive = item => Navigation.isActive(item, location.pathname)
+  const sections = Navigation.SECTIONS
+    .map(section => ({ ...section, items: items.filter(item => item.section === section.id) }))
+    .filter(section => section.items.length > 0)
+  const footer = items.filter(item => item.section === 'footer')
+  const settings = items.filter(item => item.section === 'settings')
+  const firstSetting = access.settings(settings)[0]?.items[0]
 
-  // The pages that are only there for some: an older backend answers 404 and they stay hidden.
-  const usage = useQuery({ queryKey: ['audit-usage-access'], queryFn: fetchUsageAccess, retry: false, staleTime: 300_000 })
-  const offered = { usage: usage.data?.available === true }
-  const { can } = usePermissions()
+  const activeSection = sections.find(section => section.items.some(isActive))?.id ?? null
 
-  const findActiveSection = () =>
-    modules.find(m =>
-      m.nav?.some(item =>
-        item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
-      )
-    )?.id ?? null
-
-  const activeSection = findActiveSection()
-
-  const [open, setOpen] = useState(() => {
-    const initial = {}
-    modules.forEach(m => { initial[m.id] = false })
-    if (activeSection) initial[activeSection] = true
-    return initial
-  })
+  const [open, setOpen] = useState(() => (activeSection ? { [activeSection]: true } : {}))
 
   useEffect(() => {
     if (activeSection) {
@@ -97,18 +89,18 @@ export default function Sidebar({ collapsed, onToggle }) {
       {/* Dashboard */}
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-1 space-y-px">
         <div className="space-y-0.5 pt-0.5 pb-1">
-          <NavItem to="/" text="Dashboard" icon={LayoutDashboard} end collapsed={collapsed} textSize="14px" />
+          <NavItem to="/" text="Dashboard" icon={LayoutDashboard} active={location.pathname === '/'} collapsed={collapsed} textSize="14px" />
         </div>
 
-        {modules.map(m => {
-          const isOpen = collapsed || open[m.id]
-          const SectionIcon = m.icon
+        {sections.map(section => {
+          const isOpen = collapsed || open[section.id]
+          const SectionIcon = section.icon
 
           return (
-            <div key={m.id}>
+            <div key={section.id}>
               {!collapsed && (
                 <button
-                  onClick={() => toggle(m.id)}
+                  onClick={() => toggle(section.id)}
                   className={[
                     'flex items-center justify-between w-full px-2 py-1 mt-2',
                     'text-[12px] font-semibold uppercase tracking-widest rounded transition-colors',
@@ -117,7 +109,7 @@ export default function Sidebar({ collapsed, onToggle }) {
                 >
                   <div className="flex items-center gap-1.5">
                     <SectionIcon size={10} />
-                    <span>{m.label}</span>
+                    <span>{section.label}</span>
                   </div>
                   <ChevronDown size={10} className={['transition-transform duration-200', isOpen ? '' : '-rotate-90'].join(' ')} />
                 </button>
@@ -127,8 +119,16 @@ export default function Sidebar({ collapsed, onToggle }) {
 
               <div className="overflow-hidden transition-all duration-200 ease-in-out" style={{ maxHeight: isOpen ? '600px' : '0' }}>
                 <div className="space-y-0.5 pt-0.5">
-                  {m.nav?.filter(item => (!item.needs || offered[item.needs]) && (!item.permission || can(item.permission))).map(({ needs: _needs, permission: _permission, ...item }) => (
-                    <NavItem key={item.to} {...item} collapsed={collapsed} />
+                  {section.items.map(item => (
+                    <NavItem
+                      key={item.to}
+                      to={access.target(item)}
+                      text={item.text}
+                      icon={item.icon}
+                      badge={item.badge}
+                      active={isActive(item)}
+                      collapsed={collapsed}
+                    />
                   ))}
                 </div>
               </div>
@@ -137,9 +137,30 @@ export default function Sidebar({ collapsed, onToggle }) {
         })}
       </nav>
 
-      {/* Merge requests that wait; nothing while there are none */}
-      <div className="px-2 pb-1 empty:hidden">
-        <MergeRequestsMenu collapsed={collapsed} />
+      {/* ACEX itself: how it is set up and what it has done */}
+      <div className="border-t border-edge px-2 py-1.5 space-y-0.5 empty:hidden">
+        {firstSetting && (
+          <NavItem
+            to={firstSetting.to}
+            text="Settings"
+            icon={Settings}
+            active={settings.some(isActive)}
+            collapsed={collapsed}
+            indent={false}
+          />
+        )}
+        {footer.map(item => (
+          <NavItem
+            key={item.to}
+            to={access.target(item)}
+            text={item.text}
+            icon={item.icon}
+            badge={item.badge}
+            active={isActive(item)}
+            collapsed={collapsed}
+            indent={false}
+          />
+        ))}
       </div>
 
       {/* User footer */}
@@ -168,11 +189,18 @@ export default function Sidebar({ collapsed, onToggle }) {
                   {email && <p className="text-[11px] text-subtle truncate">{email}</p>}
                 </div>
                 <DropdownMenu.Item asChild>
-                  <Link
-                    to="/profile"
-                    className="flex items-center gap-2 px-2 py-1.5 rounded text-[12px] text-content outline-none data-[highlighted]:bg-surface-hi"
-                  >
+                  <Link to="/profile" className={MENU_ITEM_CLS}>
                     <UserCircle size={14} className="text-subtle" /> Profile
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item asChild>
+                  <Link to="/settings/changelog" className={MENU_ITEM_CLS}>
+                    <Sparkles size={14} className="text-subtle" /> What's new
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Item asChild>
+                  <Link to="/settings/about" className={MENU_ITEM_CLS}>
+                    <Info size={14} className="text-subtle" /> About
                   </Link>
                 </DropdownMenu.Item>
               </DropdownMenu.Content>

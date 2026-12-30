@@ -1,17 +1,19 @@
-import { Network, Server, MapPin, Globe, Cloud, Package, BookUser, Upload } from 'lucide-react'
+import { Server, MapPin, Cloud, Package, BookUser } from 'lucide-react'
 
 export const NetworkModule = {
   id: 'network',
-  label: 'Network',
-  icon: Network,
   nav: [
-    { to: '/network/nodes',         text: 'Nodes',         icon: Server },
-    { to: '/network/sites',         text: 'Sites',         icon: MapPin },
-    { to: '/network/regions',       text: 'Regions',       icon: Globe },
-    { to: '/network/logical-nodes', text: 'Logical Nodes', icon: Cloud },
-    { to: '/network/assets',        text: 'Assets',        icon: Package },
-    { to: '/network/contacts',      text: 'Contacts',      icon: BookUser },
-    { to: '/network/import',        text: 'Import',        icon: Upload },
+    { to: '/network/nodes',         text: 'Nodes',         icon: Server,  section: 'inventory' },
+    {
+      to: '/network/sites', text: 'Sites', icon: MapPin, section: 'inventory',
+      tabs: [
+        { to: '/network/sites',   text: 'Sites' },
+        { to: '/network/regions', text: 'Regions' },
+      ],
+    },
+    { to: '/network/logical-nodes', text: 'Logical Nodes', icon: Cloud,    section: 'inventory' },
+    { to: '/network/assets',        text: 'Assets',        icon: Package,  section: 'inventory' },
+    { to: '/network/contacts',      text: 'Contacts',      icon: BookUser, section: 'settings', group: 'catalog' },
   ],
   routes: [
     { path: '/network/nodes',             load: () => import('../../pages/network/NodesPage') },

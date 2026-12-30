@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import * as Toast from '@radix-ui/react-toast'
 import { ExternalLink, GitPullRequest, X } from 'lucide-react'
 import { takeUnseen } from './seen'
@@ -46,8 +47,13 @@ function Several({ items }) {
         {items.length} merge requests are waiting
       </Toast.Title>
       <Toast.Description className="mt-0.5 text-[11px] text-subtle">
-        For {listed(places)}. They are listed under Merge requests in the sidebar.
+        For {listed(places)}.
       </Toast.Description>
+      <Toast.Action altText="Show the merge requests that wait" asChild>
+        <Link to="/configs/merge-requests" className="mt-1.5 inline-flex text-[11px] text-brand hover:underline">
+          Show them under Authoring › Merge Requests
+        </Link>
+      </Toast.Action>
     </>
   )
 }

@@ -1,14 +1,10 @@
-import { Zap, GitBranch, ListChecks, CalendarClock } from 'lucide-react'
+import { GitBranch, ListChecks } from 'lucide-react'
 
 export const OperationsModule = {
   id: 'operations',
-  label: 'Operations',
-  icon: Zap,
   nav: [
-    { to: '/operations/run',          text: 'Run',          icon: ListChecks },
-    { to: '/operations/workflows',    text: 'Workflows',    icon: GitBranch },
-    { to: '/operations/triggers',     text: 'Triggers',     icon: Zap },
-    { to: '/operations/scheduled',    text: 'Scheduled',    icon: CalendarClock },
+    { to: '/operations/run',       text: 'Actions',   icon: ListChecks, section: 'operations' },
+    { to: '/operations/workflows', text: 'Workflows', icon: GitBranch,  section: 'operations' },
   ],
   routes: [
     { path: '/operations/workflows',               load: () => import('../../pages/operations/workflows/WorkflowsPage') },
@@ -17,7 +13,5 @@ export const OperationsModule = {
     { path: '/operations/workflows/run/:runId',    load: () => import('../../pages/operations/workflows/WorkflowRunPage') },
     { path: '/operations/run',          load: () => import('../../pages/operations/RunPage') },
     { path: '/operations/run/:section', load: () => import('../../pages/operations/RunPage') },
-    { path: '/operations/triggers',     placeholder: 'Triggers' },
-    { path: '/operations/scheduled',    placeholder: 'Scheduled' },
   ],
 }

@@ -1,18 +1,15 @@
-import { Settings, KeyRound, Radio, HardDriveDownload, GitBranch, Cpu, Brain, Sparkles, Info } from 'lucide-react'
+import { KeyRound, Radio, HardDriveDownload, GitBranch, Cpu, Brain } from 'lucide-react'
 
+// The Settings page's own pages, and What's new and About, which the user menu leads to.
 export const SettingsModule = {
   id: 'settings',
-  label: 'Settings',
-  icon: Settings,
   nav: [
-    { to: '/settings/credentials',       text: 'Credentials',       icon: KeyRound },
-    { to: '/settings/telemetry-agents',  text: 'Telemetry Agents',  icon: Radio },
-    { to: '/settings/collection-agents', text: 'Collection Agents', icon: HardDriveDownload },
-    { to: '/settings/git-repositories',  text: 'Git Repositories',  icon: GitBranch },
-    { to: '/settings/hardware-models',   text: 'Hardware Models',   icon: Cpu },
-    { to: '/settings/ai',                text: 'AI',                icon: Brain, permission: 'ai.read' },
-    { to: '/settings/changelog',         text: "What's new",        icon: Sparkles },
-    { to: '/settings/about',             text: 'About',             icon: Info },
+    { to: '/settings/credentials',       text: 'Credentials',       icon: KeyRound,          section: 'settings', group: 'connections' },
+    { to: '/settings/git-repositories',  text: 'Git Repositories',  icon: GitBranch,         section: 'settings', group: 'connections' },
+    { to: '/settings/telemetry-agents',  text: 'Telemetry Agents',  icon: Radio,             section: 'settings', group: 'collectors' },
+    { to: '/settings/collection-agents', text: 'Collection Agents', icon: HardDriveDownload, section: 'settings', group: 'collectors' },
+    { to: '/settings/hardware-models',   text: 'Hardware Models',   icon: Cpu,               section: 'settings', group: 'catalog' },
+    { to: '/settings/ai',                text: 'AI',                icon: Brain,             section: 'settings', group: 'features', permission: 'ai.read' },
   ],
   routes: [
     { path: '/settings/credentials',       load: () => import('../../pages/settings/CredentialsPage') },

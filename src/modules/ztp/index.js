@@ -1,14 +1,17 @@
-import { Zap, ListChecks, Inbox, Radar, Settings } from 'lucide-react'
+import { Rocket } from 'lucide-react'
 
 export const ZtpModule = {
   id: 'ztp',
-  label: 'ZTP',
-  icon: Zap,
   nav: [
-    { to: '/ztp/overview',  text: 'Overview',         icon: ListChecks },
-    { to: '/ztp/unclaimed', text: 'Unclaimed Assets', icon: Inbox },
-    { to: '/ztp/discovery', text: 'Discovery',        icon: Radar },
-    { to: '/ztp/settings',  text: 'Settings',         icon: Settings },
+    {
+      to: '/ztp/overview', text: 'Provisioning', icon: Rocket, section: 'inventory',
+      tabs: [
+        { to: '/ztp/overview',  text: 'Overview' },
+        { to: '/ztp/unclaimed', text: 'Unclaimed' },
+        { to: '/ztp/discovery', text: 'Discovery' },
+      ],
+    },
+    { to: '/ztp/settings', text: 'Provisioning', icon: Rocket, section: 'settings', group: 'features' },
   ],
   routes: [
     { path: '/ztp/overview',  load: () => import('../../pages/ztp/OverviewPage') },

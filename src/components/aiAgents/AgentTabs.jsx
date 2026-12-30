@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react'
 import { updateAiAgent, verifyAiAgent } from '../../api/aiAgents'
+import { fetchDestinations } from '../../api/notifications'
+import { apiErrorMessage } from '../../api/apiError'
+import { KINDS } from '../notifications/notifications'
 import { FormError } from '../ui/ApiError'
 import { Age } from '../config/ConfigSync'
 import { formatDateTime } from '../../time/time'
@@ -284,3 +287,76 @@ export function TasksTab({ agent, canRun, selectedTask, onSelectTask }) {
     />
   )
 }
+
+// The least severity a report needs to go to a destination, as people read it.
+const LEAST_SEVERITY = [
+  { value: 'ok', label: 'Every report' },
+  { value: 'info', label: 'Info and worse' },
+  { value: 'warning', label: 'Warnings and worse' },
+  { value: 'critical', label: 'Only critical' },
+]
+
+const destinationsOf = agent => Object.fromEntries((agent.destinations ?? []).map(d => [d.destination_id, d.min_severity]))
+
+// Where the agent's reports go: each notification destination it sends to, from the least severity a report needs.
+// A person who assigns a task can choose other destinations for it.
+export function DestinationsTab({ agent, canWrite, onSaved }) {
+  const destinations = useQuery({ queryKey: ['notification-destinations'], queryFn: fetchDestinations, retry: false })
+  const [chosen, setChosen] = useState(() => destinationsOf(agent))
+  const save = useMutation({
+    mutationFn: () => updateAiAgent(agent.id, {
+      destinations: Object.entries(chosen).map(([id, min_severity]) => ({ destination_id: Number(id), min_severity })),
+    }),
+    onSuccess: saved => { onSaved(saved); setChosen(destinationsOf(saved)) },
+  })
+  const dirty = JSON.stringify(chosen) !== JSON.stringify(destinationsOf(agent))
+  const toggle = (id) => setChosen(({ [id]: present, ...rest }) => (present ? rest : { ...rest, [id]: 'warning' }))
+
+  return (
+    <div className="flex-1 min-h-0 overflow-auto">
+      <div className="max-w-3xl">
+        <Heading title="Report destinations">
+          <SaveButtons dirty={dirty} mutation={save} onReset={() => setChosen(destinationsOf(agent))} />
+        </Heading>
+        <p className="mb-3 text-[11px] text-subtle">
+          When a task ends with a report, it is posted to each destination whose least severity the report reaches.
+          A task can be given other destinations when it is assigned. Destinations are kept under Settings › Notifications.
+        </p>
+        {destinations.error && (
+          <p className="text-[11px] text-bad-ink">
+            {apiErrorMessage(destinations.error, 'The destinations could not be loaded.')}
+            {destinations.error.status === 403 && ' Seeing them needs the permission notifications.read.'}
+          </p>
+        )}
+        {destinations.data?.length === 0 && <p className="text-[11px] text-subtle">No notification destinations yet.</p>}
+        <ul className="divide-y divide-edge/60 rounded border border-edge empty:hidden">
+          {(destinations.data ?? []).map(d => {
+            const kind = KINDS[d.kind]
+            const on = chosen[d.id] != null
+            return (
+              <li key={d.id} className="flex items-center gap-3 px-3 py-2 text-xs">
+                <label className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer">
+                  <input type="checkbox" checked={on} disabled={!canWrite} onChange={() => toggle(d.id)} />
+                  {kind && <kind.icon size={12} className="text-subtle shrink-0" />}
+                  <span className={`truncate ${on ? 'text-content' : 'text-subtle'}`}>{d.name}</span>
+                  {!d.enabled && <span className="text-[10px] text-subtle">(disabled)</span>}
+                </label>
+                <select
+                  value={chosen[d.id] ?? 'warning'}
+                  disabled={!canWrite || !on}
+                  onChange={e => setChosen(c => ({ ...c, [d.id]: e.target.value }))}
+                  className={`${INPUT_CLS} w-44`}
+                >
+                  {LEAST_SEVERITY.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </li>
+            )
+          })}
+        </ul>
+        <FormError error={save.error} fallback="The destinations could not be saved." className="mt-2 text-[11px] text-bad-ink" />
+        <div className="mt-2"><ReadOnly canWrite={canWrite} /></div>
+      </div>
+    </div>
+  )
+}
+

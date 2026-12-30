@@ -7,8 +7,12 @@ import { API_URL } from '../config.js'
 const BASE = '/api/v1/ai_runs'
 
 /** Give the agent a task now. The run is queued and goes on by itself. */
-export const startAiRun = (agentId, task) =>
-  apiFetch(`/api/v1/ai_agents/${agentId}/runs`, { method: 'POST', body: JSON.stringify({ task }) })
+/** `destinationIds`: where its report goes, whatever its severity; left out, the agent's destinations. */
+export const startAiRun = (agentId, task, destinationIds) =>
+  apiFetch(`/api/v1/ai_agents/${agentId}/runs`, {
+    method: 'POST',
+    body: JSON.stringify({ task, ...(destinationIds ? { destination_ids: destinationIds } : {}) }),
+  })
 
 /** Runs, the latest first: `{ items, total, limit, offset }`. */
 export const fetchAiRuns = ({ agentId, state, limit = 100, offset = 0 } = {}) => {

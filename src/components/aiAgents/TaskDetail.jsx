@@ -9,6 +9,7 @@ import { Age } from '../config/ConfigSync'
 import { BTN_CLS } from './agent'
 import TaskResult from './TaskResult'
 import TaskTranscript from './TaskTranscript'
+import { isPending } from '../notifications/notifications'
 import { ASSIGN_HINT, LIVE_REFRESH, SEVERITIES, TASK_STATES, compact, costText, duration, isLive, tokensOf } from './tasks'
 
 export function Badge({ cls, title, children }) {
@@ -50,7 +51,8 @@ export default function TaskDetail({ id, canRun, showAgent, onClose }) {
   const { data: task, isLoading, error } = useQuery({
     queryKey: ['ai-run', id],
     queryFn: () => fetchAiRun(id),
-    refetchInterval: q => (isLive(q.state.data) ? LIVE_REFRESH : false),
+    // While it works, and while its report is still on its way to a destination.
+    refetchInterval: q => (isLive(q.state.data) || q.state.data?.deliveries?.some(isPending) ? LIVE_REFRESH : false),
   })
   const cancel = useMutation({
     mutationFn: () => cancelAiRun(id),

@@ -5,6 +5,7 @@ import { fetchAiRunEvents, fetchAllAiRunEvents } from '../../api/aiRuns'
 import { fetchNode } from '../../api/inventory'
 import { BTN_CLS } from './agent'
 import { NodeLink } from './NodeName'
+import DeliveryList from '../notifications/DeliveryList'
 import PrintReport from './PrintReport'
 import { Markdown } from './TaskTranscript'
 import { SEVERITIES, TASK_STATES, isLive } from './tasks'
@@ -170,6 +171,12 @@ export default function TaskResult({ task, onTranscript }) {
         </div>
       )}
       {outcome}
+      {task.deliveries?.length > 0 && (
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1">Sent to</div>
+          <DeliveryList deliveries={task.deliveries} />
+        </div>
+      )}
       <Entities entities={task.entities ?? []} />
       {print?.entries && <PrintReport task={task} entries={print.entries} onDone={printed} />}
     </div>

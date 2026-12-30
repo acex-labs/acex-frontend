@@ -96,7 +96,9 @@
 }
 
 /* Light theme — applied via .light on <html> (see ThemeContext) */
-:root.light {
+/* The light theme; a page made to print takes it whatever the theme. */
+:root.light,
+.print-report {
   /* Brand accent — slightly deeper for contrast on light surfaces */
   --brand:       #0284C7;
   --brand-soft:  #0CA5E9;
@@ -228,3 +230,9 @@ html {
   color: var(--content);
 }
 :root.light .site-tooltip { box-shadow: 0 6px 20px rgba(16, 24, 40, 0.12); }
+
+/* Printing a page made for it, such as an AI agent's report: the app is left out and the page is printed on white. */
+@media print {
+  body:has(> .print-report) > #root { display: none !important; }
+  body:has(> .print-report) { background: white !important; }
+}

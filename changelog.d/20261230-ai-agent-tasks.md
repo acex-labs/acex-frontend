@@ -15,7 +15,8 @@ and the nodes the agent looked at. For a task that failed or stopped, Result
 says why. **Transcript** shows what the agent was told, its plan and each tool
 call with what the call returned, live while the agent works. The task opens on
 Transcript while it runs and on Result once it is done. Nodes show by their
-hostnames. A task still going can be cancelled.
+hostnames. **Download PDF** on Result prints the report, or saves it as PDF,
+without the transcript. A task still going can be cancelled.
 
 Seeing tasks needs `ai.agents.runs.read`, and everyone with it sees every
 agent's tasks. Assigning and cancelling them needs `ai.agents.run`.

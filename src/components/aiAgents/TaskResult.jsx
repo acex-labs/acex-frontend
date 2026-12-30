@@ -1,7 +1,10 @@
+import { useCallback, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Loader2 } from 'lucide-react'
+import { FileDown, Loader2 } from 'lucide-react'
 import { fetchAiRunEvents } from '../../api/aiRuns'
+import { BTN_CLS } from './agent'
 import { NodeLink } from './NodeName'
+import PrintReport from './PrintReport'
 import { Markdown } from './TaskTranscript'
 import { SEVERITIES, TASK_STATES, isLive } from './tasks'
 
@@ -101,6 +104,8 @@ function Entities({ entities }) {
 
 // What came of the task: its report, worst finding first; why it failed or stopped; or that it is still going.
 export default function TaskResult({ task, onTranscript }) {
+  const [printing, setPrinting] = useState(false)
+  const printed = useCallback(() => setPrinting(false), [])
   const state = TASK_STATES[task.state]?.label ?? task.state
   let outcome
   if (task.report) outcome = <Report report={task.report} />
@@ -128,8 +133,16 @@ export default function TaskResult({ task, onTranscript }) {
   }
   return (
     <div className="max-w-4xl space-y-4">
+      {!isLive(task) && (
+        <div className="flex justify-end -mb-2">
+          <button onClick={() => setPrinting(true)} disabled={printing} title="Print the report or save it as PDF" className={BTN_CLS}>
+            <FileDown size={11} /> Download PDF
+          </button>
+        </div>
+      )}
       {outcome}
       <Entities entities={task.entities ?? []} />
+      {printing && <PrintReport task={task} onDone={printed} />}
     </div>
   )
 }

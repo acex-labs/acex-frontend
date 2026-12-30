@@ -21,6 +21,10 @@ export const fetchAiRuns = ({ agentId, state, limit = 100, offset = 0 } = {}) =>
 /** A run with its report and the nodes, sites and regions it asked about. */
 export const fetchAiRun = (id) => apiFetch(`${BASE}/${id}`)
 
+/** The run's transcript after entry `after`, in order: `[{ seq, step, kind, data, created_at }]`. */
+export const fetchAiRunEvents = (id, { after = 0, limit = 1000 } = {}) =>
+  apiFetch(`${BASE}/${id}/events?after=${after}&limit=${limit}`)
+
 /** Stop a run between its steps. */
 export const cancelAiRun = (id) => apiFetch(`${BASE}/${id}/cancel`, { method: 'POST' })
 

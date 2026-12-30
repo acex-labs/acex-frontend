@@ -37,6 +37,7 @@ export default function TaskBrowser({ agentId, state, selectedId, onSelect, canR
                 ].join(' ')}
               >
                 <div className="text-xs text-content truncate" title={task.task}>{task.task}</div>
+                {task.summary && <div className="mt-0.5 text-[11px] text-subtle line-clamp-2" title={task.summary}>{task.summary}</div>}
                 <div className="mt-1 flex items-center gap-1.5 text-[10px] text-subtle min-w-0">
                   <StateBadge state={task.state} />
                   <SeverityBadge severity={task.severity} />

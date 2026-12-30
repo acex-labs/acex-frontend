@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { Check, ChevronDown, ChevronRight, Circle, FileText, Loader2, Minus, TriangleAlert } from 'lucide-react'
 import { formatClock } from '../../time/time'
+import { NodeName } from './NodeName'
 import { TASK_STATES, argumentsText, compact, isLive, toolOutput } from './tasks'
 import { useTranscript } from './useTranscript'
 
@@ -34,19 +35,41 @@ function StatusIcon({ status }) {
   return <Circle size={11} className="text-subtle/40" />
 }
 
+// The arguments that name nodes by id.
+const NODE_ARGUMENTS = ['node_id', 'node_ids']
+
+// A tool call's arguments in a line, with the nodes it names by their hostnames.
+function Arguments({ call }) {
+  const args = call.arguments
+  if (!args) return <span className="font-mono text-subtle truncate">{call.raw_arguments}</span>
+  const entries = Object.entries(args)
+  return (
+    <span className="font-mono text-subtle truncate" title={argumentsText(call)}>
+      {entries.map(([key, value], n) => (
+        <span key={key}>
+          {n > 0 && ', '}
+          {key}=
+          {NODE_ARGUMENTS.includes(key)
+            ? [value].flat().map((id, i) => <span key={id} className="text-content">{i > 0 && ','}<NodeName id={id} /></span>)
+            : typeof value === 'string' ? value : JSON.stringify(value)}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 // One tool call: its name and arguments in a line, and what it returned when opened.
 function ToolCallRow({ call, result, live }) {
   const [open, setOpen] = useState(false)
   const output = result ? toolOutput(result.output) : null
   const status = output ? (output.error ? 'error' : 'ok') : live ? 'running' : 'skipped'
-  const args = argumentsText(call)
   return (
     <li className="text-[11px]">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center gap-1.5 text-left hover:bg-surface-hi rounded px-1 py-0.5">
         {open ? <ChevronDown size={11} className="text-subtle shrink-0" /> : <ChevronRight size={11} className="text-subtle shrink-0" />}
         <StatusIcon status={status} />
         <span className="font-mono text-content shrink-0">{call.name}</span>
-        {args && <span className="font-mono text-subtle truncate" title={args}>{args}</span>}
+        <Arguments call={call} />
         {output?.error && <span className="ml-auto text-warn-ink truncate max-w-[40%]" title={output.error}>{output.error}</span>}
       </button>
       {open && (

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Square, X } from 'lucide-react'
@@ -6,7 +7,8 @@ import { apiErrorMessage } from '../../api/apiError'
 import { FormError } from '../ui/ApiError'
 import { Age } from '../config/ConfigSync'
 import { BTN_CLS } from './agent'
-import TaskTranscript, { Markdown } from './TaskTranscript'
+import TaskResult from './TaskResult'
+import TaskTranscript from './TaskTranscript'
 import { ASSIGN_HINT, LIVE_REFRESH, SEVERITIES, TASK_STATES, compact, costText, duration, isLive, tokensOf } from './tasks'
 
 export function Badge({ cls, title, children }) {
@@ -34,61 +36,17 @@ function Used({ label, used, limit, children }) {
   )
 }
 
-function NodeLink({ id }) {
-  return <Link to={`/network/nodes/${id}`} className="font-mono text-brand hover:underline">node {id}</Link>
-}
+const TABS = [
+  { key: 'result', label: 'Result' },
+  { key: 'transcript', label: 'Transcript' },
+]
 
-// The report the agent ended with: what it found, worst first, with the nodes each finding concerns.
-function Report({ report }) {
-  return (
-    <div className="rounded border border-edge">
-      <div className="flex items-center gap-2 px-3 py-2 border-b border-edge">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-subtle">Report</span>
-        <SeverityBadge severity={report.severity} />
-        <span className="text-[11px] text-subtle">{report.findings.length ? `${report.findings.length} finding${report.findings.length !== 1 ? 's' : ''}` : 'Nothing to report'}</span>
-      </div>
-      <div className="px-3 py-2 text-xs text-content"><Markdown>{report.summary}</Markdown></div>
-      {report.findings.length > 0 && (
-        <ul className="border-t border-edge divide-y divide-edge">
-          {report.findings.map((finding, n) => (
-            <li key={n} className="px-3 py-2 space-y-1">
-              <div className="flex items-start gap-2">
-                <SeverityBadge severity={finding.severity} />
-                <span className="text-xs font-medium text-content">{finding.title}</span>
-              </div>
-              {finding.detail && <div className="text-[11px] text-subtle"><Markdown>{finding.detail}</Markdown></div>}
-              {finding.nodes.length > 0 && (
-                <div className="flex flex-wrap gap-x-2 text-[11px]">{finding.nodes.map(id => <NodeLink key={id} id={id} />)}</div>
-              )}
-              {finding.suggested_action && (
-                <p className="text-[11px]"><span className="text-subtle">Suggested: </span><span className="text-content">{finding.suggested_action}</span></p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-// The nodes, sites and regions the agent asked about.
-function Entities({ entities }) {
-  if (!entities.length) return null
-  return (
-    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-      <span className="text-subtle">Looked at</span>
-      {entities.map(e => (
-        <span key={`${e.kind}:${e.ref}`} className="px-1.5 py-0.5 rounded bg-surface-hi border border-edge">
-          {e.kind === 'node' && /^\d+$/.test(e.ref) ? <NodeLink id={e.ref} /> : <span className="text-content">{e.kind} {e.ref}</span>}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-// One task: how it stands and what it used, its report, and its transcript as the agent works.
+// One task: what it was, how it stands and what it used on top; below, what came of it (Result) and how the agent
+// worked on it (Transcript). The transcript shows while the agent works, the result once it is done, unless a tab was
+// picked.
 export default function TaskDetail({ id, canRun, showAgent, onClose }) {
   const queryClient = useQueryClient()
+  const [chosen, setChosen] = useState(null)
   const { data: task, isLoading, error } = useQuery({
     queryKey: ['ai-run', id],
     queryFn: () => fetchAiRun(id),
@@ -106,14 +64,17 @@ export default function TaskDetail({ id, canRun, showAgent, onClose }) {
   if (error) return <p className="px-4 py-4 text-xs text-bad-ink">{apiErrorMessage(error, `Task ${id} could not be loaded.`)}</p>
 
   const live = isLive(task)
+  const tab = chosen ?? (live ? 'transcript' : 'result')
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <div className="px-4 py-2.5 border-b border-edge shrink-0 space-y-1.5">
+      <div className="px-4 pt-2.5 border-b border-edge shrink-0 space-y-1.5">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex items-center gap-2">
-            <StateBadge state={task.state} />
-            <SeverityBadge severity={task.severity} />
-            <span className="text-xs font-medium text-content truncate" title={task.task}>{task.task}</span>
+          <div className="min-w-0 flex items-start gap-2">
+            <div className="flex items-center gap-1 shrink-0 mt-px">
+              <StateBadge state={task.state} />
+              <SeverityBadge severity={task.severity} />
+            </div>
+            <p className="text-xs text-content whitespace-pre-wrap line-clamp-3" title={task.task}>{task.task}</p>
           </div>
           <div className="flex items-center gap-1 shrink-0">
             {live && (
@@ -151,23 +112,26 @@ export default function TaskDetail({ id, canRun, showAgent, onClose }) {
           <span className="text-subtle">persona revision {task.revision}</span>
         </div>
         <FormError error={cancel.error} fallback="The task could not be cancelled." className="text-[11px] text-bad-ink" />
+        <div className="flex -mb-px">
+          {TABS.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setChosen(key)}
+              className={[
+                'px-3 py-1.5 text-xs border-b-2 transition-colors',
+                tab === key ? 'border-brand text-content' : 'border-transparent text-subtle hover:text-content',
+              ].join(' ')}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-auto px-4 py-3 space-y-3">
-        <div className="rounded border border-edge px-3 py-2">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-1">Task</div>
-          <p className="text-xs text-content whitespace-pre-wrap">{task.task}</p>
-        </div>
-        {task.error && <p className="text-[11px] text-bad-ink">{TASK_STATES[task.state]?.label ?? task.state}: {task.error}</p>}
-        {task.report && <Report report={task.report} />}
-        <Entities entities={task.entities ?? []} />
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-subtle">Transcript</span>
-            <div className="flex-1 h-px bg-edge" />
-          </div>
-          <TaskTranscript key={task.id} task={task} />
-        </div>
+      <div className="flex-1 min-h-0 overflow-auto px-4 py-4">
+        {tab === 'result'
+          ? <TaskResult task={task} onTranscript={() => setChosen('transcript')} />
+          : <TaskTranscript key={task.id} task={task} />}
       </div>
     </div>
   )

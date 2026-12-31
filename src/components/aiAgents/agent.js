@@ -20,6 +20,7 @@ export const LIMITS = [
 export const AGENT_TABS = [
   { key: 'persona', label: 'Persona' },
   { key: 'models', label: 'Model & limits' },
+  { key: 'skills', label: 'Skills' },
   { key: 'identity', label: 'Identity' },
   { key: 'destinations', label: 'Destinations' },
   { key: 'tasks', label: 'Tasks' },

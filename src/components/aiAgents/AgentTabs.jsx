@@ -1,8 +1,11 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, ShieldCheck, XCircle } from 'lucide-react'
 import { updateAiAgent, verifyAiAgent } from '../../api/aiAgents'
 import { fetchDestinations } from '../../api/notifications'
+import { fetchAiSkills } from '../../api/aiSkills'
+import { AllAiBadge } from '../aiSkills/SkillDetail'
 import { apiErrorMessage } from '../../api/apiError'
 import { KINDS } from '../notifications/notifications'
 import { FormError } from '../ui/ApiError'
@@ -360,3 +363,37 @@ export function DestinationsTab({ agent, canWrite, onSaved }) {
   )
 }
 
+
+// The skills the agent has: those assigned to it and those of every AI. They are assigned in the skill library.
+export function SkillsTab({ agent }) {
+  const skills = useQuery({ queryKey: ['ai-skills', { agentId: agent.id }], queryFn: () => fetchAiSkills({ agentId: agent.id }) })
+  const list = skills.data ?? []
+
+  return (
+    <div className="flex-1 min-h-0 flex flex-col max-w-3xl">
+      <Heading title="Skills">
+        <Link to="/autopilot/skills" className="text-[11px] text-brand hover:underline">Skill library</Link>
+      </Heading>
+      <p className="mb-3 text-[11px] text-subtle">
+        The agent is told each skill's name and description, and loads its instructions when a task matches. Skills are
+        written and assigned in the skill library.
+      </p>
+      {skills.error && <p className="text-[11px] text-bad-ink">{apiErrorMessage(skills.error, 'The skills could not be loaded.')}</p>}
+      {skills.isLoading && <p className="text-[11px] text-subtle">Loading…</p>}
+      {skills.data && list.length === 0 && <p className="text-[11px] text-subtle">The agent has no skills.</p>}
+      <ul className="flex-1 min-h-0 overflow-auto rounded border border-edge divide-y divide-edge/60 empty:hidden">
+        {list.map(skill => (
+          <li key={skill.id}>
+            <Link to={`/autopilot/skills/${skill.id}`} className="block px-3 py-2 hover:bg-surface-hi transition-colors">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-content">{skill.name}</span>
+                {skill.all_ai ? <AllAiBadge /> : <span className="text-[10px] text-subtle">assigned</span>}
+              </div>
+              <p className="text-[11px] text-subtle mt-0.5 line-clamp-2">{skill.description}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

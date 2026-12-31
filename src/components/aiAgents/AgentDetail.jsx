@@ -5,7 +5,7 @@ import { deleteAiAgent } from '../../api/aiAgents'
 import { AuditSummary } from '../ui/AuditFields'
 import { FormError } from '../ui/ApiError'
 import AgentAvatar from './AgentAvatar'
-import { DestinationsTab, IdentityTab, ModelsTab, PersonaTab, TasksTab } from './AgentTabs'
+import { DestinationsTab, IdentityTab, ModelsTab, PersonaTab, SkillsTab, TasksTab } from './AgentTabs'
 import { AGENT_TABS, BTN_CLS, READ_ONLY_HINT, identityStatus } from './agent'
 
 function Badge({ cls, title, children }) {
@@ -105,6 +105,7 @@ export default function AgentDetail({
       <div className="flex-1 min-h-0 px-6 py-4 flex flex-col">
         {tab === 'persona' && <PersonaTab key={agent.id} {...props} />}
         {tab === 'models' && <ModelsTab key={agent.id} {...props} />}
+        {tab === 'skills' && <SkillsTab key={agent.id} agent={agent} />}
         {tab === 'identity' && <IdentityTab key={agent.id} {...props} onVerified={onVerified} />}
         {tab === 'destinations' && <DestinationsTab key={agent.id} {...props} />}
         {tab === 'tasks' && canReadTasks && (

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { fetchOrganizationContext, saveOrganizationContext } from '../../api/aiSettings'
 import { usePermissions } from '../../auth/usePermissions'
 import GeneralPromptPreview from '../../components/ai/GeneralPromptPreview'
+import TaskChains from '../../components/ai/TaskChains'
 import PageHeader from '../../components/ui/PageHeader'
 import { AuditSummary } from '../../components/ui/AuditFields'
 import { FormError } from '../../components/ui/ApiError'
@@ -41,10 +42,11 @@ export default function AiSettingsPage() {
     <div className="flex flex-col h-full overflow-hidden">
       <PageHeader
         title="AI"
-        description="What every AI in ACE-X is told about the organization that runs it: the assistant, the configuration analysis and the AI agents."
+        description="The models of the assistant and the configuration analysis, and what every AI in ACE-X is told about the organization that runs it."
       />
       <div className="flex-1 min-h-0 overflow-auto p-6">
         <div className="max-w-4xl flex flex-col gap-4 h-full">
+          <TaskChains canWrite={canWrite} />
           <div className="flex flex-col gap-2 flex-1 min-h-[16rem]">
             <div className="flex items-center justify-between gap-3 min-h-7">
               <div>

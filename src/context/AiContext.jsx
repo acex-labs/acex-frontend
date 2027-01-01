@@ -31,6 +31,11 @@ export function AiProvider({ children }) {
     return () => { cancelled = true }
   }, [])
 
+  // Load the providers and chains again, e.g. after the models of the chat were changed under Settings › AI.
+  const reloadAiProviders = () => fetchAiProviders()
+    .then(data => { setAiProviders(data); setSelectedModel(null) })
+    .catch(() => setAiProviders('error'))
+
   useEffect(() => {
     if (!aiProviders || aiProviders === 'error' || selectedModel) return
     const chain = aiProviders.chains?.chat ?? aiProviders.chains?.default
@@ -43,7 +48,7 @@ export function AiProvider({ children }) {
       pageContext, setPageContext, pageName, setPageName, tabName, setTabName,
       starters, setStarters, placeholder, setPlaceholder,
       taskPayload, setTaskPayload,
-      aiProviders, selectedModel,
+      aiProviders, selectedModel, reloadAiProviders,
     }}>
       {children}
     </AiCtx.Provider>

@@ -8,7 +8,7 @@ import { BTN_CLS, EMPTY_LEVEL, INPUT_CLS, LIMITS, REASONING_EFFORTS, limitValid,
 const ICON_BTN = 'p-1 rounded text-subtle hover:text-content hover:bg-surface-hi disabled:opacity-30 disabled:hover:bg-transparent transition-colors'
 
 // One level of the chain: a provider of AI Ops, one of its models (or any other name), and an effort if wanted.
-function LevelRow({ index, level, count, providers, disabled, onChange, onMove, onRemove }) {
+function LevelRow({ index, level, count, providers, efforts, disabled, onChange, onMove, onRemove }) {
   const provider = providers?.find(p => p.name === level.provider)
   const models = useQuery({
     queryKey: ['ai-ops', 'models', level.provider],
@@ -46,7 +46,7 @@ function LevelRow({ index, level, count, providers, disabled, onChange, onMove, 
           className={`${INPUT_CLS} font-mono`}
         />
       </div>
-      <select
+      {efforts && <select
         value={level.reasoning_effort ?? ''}
         onChange={e => set('reasoning_effort', e.target.value || null)}
         disabled={disabled}
@@ -58,7 +58,7 @@ function LevelRow({ index, level, count, providers, disabled, onChange, onMove, 
         {level.reasoning_effort && !REASONING_EFFORTS.includes(level.reasoning_effort) && (
           <option value={level.reasoning_effort}>Effort: {level.reasoning_effort}</option>
         )}
-      </select>
+      </select>}
       {!disabled && (
         <div className="flex items-center shrink-0">
           <button type="button" onClick={() => onMove(-1)} disabled={index === 0} title="Try earlier" className={ICON_BTN}><ArrowUp size={12} /></button>
@@ -96,8 +96,9 @@ function DefaultChain({ providers }) {
   )
 }
 
-// The failover chain of an agent: tried in order, the next level when one fails. Empty means the default chain.
-export function ChainEditor({ levels, onChange, disabled = false }) {
+// A failover chain: tried in order, the next level when one fails. For an agent, empty means the default chain; another
+// use says what empty means with `empty`, and leaves out the reasoning effort with `efforts={false}`.
+export function ChainEditor({ levels, onChange, disabled = false, efforts = true, empty }) {
   // The providers and chains of AI Ops, as the app loaded them once (see AiContext): null while loading or on error.
   const { aiProviders } = useAiStore()
   const aiOps = aiProviders && aiProviders !== 'error' ? aiProviders : null
@@ -117,7 +118,7 @@ export function ChainEditor({ levels, onChange, disabled = false }) {
         <p className="text-[11px] text-bad-ink">The providers of AI Ops could not be loaded: the models can still be typed.</p>
       )}
       {levels.length === 0 ? (
-        <DefaultChain providers={aiOps} />
+        empty ?? <DefaultChain providers={aiOps} />
       ) : (
         levels.map((level, i) => (
           <LevelRow
@@ -126,6 +127,7 @@ export function ChainEditor({ levels, onChange, disabled = false }) {
             level={level}
             count={levels.length}
             providers={providers}
+            efforts={efforts}
             disabled={disabled}
             onChange={l => update(i, l)}
             onMove={step => move(i, step)}

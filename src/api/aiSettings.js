@@ -11,3 +11,12 @@ export const saveOrganizationContext = (text) =>
   apiFetch(`${BASE}/organization_context`, { method: 'PUT', body: JSON.stringify({ text }) })
 
 export const fetchGeneralPrompt = () => apiFetch(`${BASE}/general_prompt`)
+
+// The models of the assistant (chat) and the analysis: for each, the chain it uses, its default from the environment and
+// the chain chosen in ACE-X in its place (null while it uses the default).
+export const fetchAiChains = () => apiFetch(`${BASE}/chains`)
+
+export const saveAiChain = (task, levels) =>
+  apiFetch(`${BASE}/chains/${task}`, { method: 'PUT', body: JSON.stringify({ levels }) })
+
+export const resetAiChain = (task) => apiFetch(`${BASE}/chains/${task}`, { method: 'DELETE' })

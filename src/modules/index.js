@@ -4,6 +4,7 @@ import { OperationsModule } from './operations'
 import { ObserveModule }    from './observe'
 import { ComplianceModule } from './compliance'
 import { AutopilotModule }  from './autopilot'
+import { TicketsModule }    from './tickets'
 import { ZtpModule }        from './ztp'
 import { SettingsModule }   from './settings'
 import { ActivityModule }   from './activity'
@@ -37,6 +38,7 @@ export const MODULES = [
   ObserveModule,
   ComplianceModule,
   AutopilotModule,
+  TicketsModule,
   ZtpModule,
   VulnerabilitiesModule,
   SamruaiModule,

@@ -11,6 +11,7 @@ import { FormError } from '../../components/ui/ApiError'
 import { BTN_CLS, PRIMARY_CLS } from '../../components/aiAgents/agent'
 import DeliveryList from '../../components/notifications/DeliveryList'
 import DestinationFormModal from '../../components/notifications/DestinationFormModal'
+import TicketRuleEditor from '../../components/notifications/TicketRuleEditor'
 import { KINDS, READ_ONLY_HINT, WRITE_PERMISSION, isPending } from '../../components/notifications/notifications'
 
 const BASE = '/settings/notifications'
@@ -79,11 +80,17 @@ function DestinationDetail({ destination, canWrite, onEdit, onDeleted, onClose }
         </div>
       </div>
       <FormError error={test.error ?? remove.error} fallback="That did not work." className="px-6 pt-2 text-[11px] text-bad-ink" />
-      <div className="flex-1 min-h-0 overflow-auto px-6 py-4">
+      <div className="flex-1 min-h-0 overflow-auto px-6 py-4 space-y-5">
+        <div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-2">Tickets</div>
+          <TicketRuleEditor destination={destination} canWrite={canWrite} />
+        </div>
+        <div>
         <div className="text-[10px] font-semibold uppercase tracking-wider text-subtle mb-2">Sent here</div>
         {deliveries.error
           ? <p className="text-[11px] text-bad-ink">{apiErrorMessage(deliveries.error, 'The messages could not be loaded.')}</p>
           : <DeliveryList deliveries={deliveries.data ?? []} show="source" empty={deliveries.isLoading ? 'Loading…' : 'Nothing has been sent here yet.'} />}
+        </div>
       </div>
     </div>
   )
@@ -108,7 +115,7 @@ export default function NotificationsPage() {
     <div className="flex flex-col h-full overflow-hidden">
       <PageHeader
         title="Notifications"
-        description="Where ACE-X posts messages, such as the reports of AI agents: Teams and Slack channels, and webhooks"
+        description="Where ACE-X posts messages, such as the reports of AI agents and what happens to tickets: Teams and Slack channels, and webhooks"
         actions={canWrite && <button onClick={() => setModal('create')} className={PRIMARY_CLS}><Plus size={12} /> Add destination</button>}
       />
       <div className={selected ? 'h-48 shrink-0 overflow-auto border-b border-edge' : 'flex-1 min-h-0 overflow-auto'}>
